@@ -1,7 +1,7 @@
 <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&h=300&fit=crop" alt="Code on a screen" width="100%">
 
 <h2 align="center">Hi, I'm Vincent (Vũ) 👋</h2>
-<p align="center">Software developer in Ho Chi Minh City</p>
+<p align="center">Indie developer/p>
 
 ### What I'm building
 
