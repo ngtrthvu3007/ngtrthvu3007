@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="#2f81f7"><path d="M20.293,27.707l-3.586,3.586c-0.391,0.391-1.024,0.391-1.414,0l-3.586-3.586C11.077,27.077,11.523,26,12.414,26H13v-4.687c0-1.326-0.527-2.599-1.465-3.536l-5.314-5.313C4.159,10.403,3,7.606,3,4.69V1c0-0.552,0.448-1,1-1h4c0.552,0,1,0.448,1,1v3.688c0,1.325,0.527,2.596,1.464,3.533l5.315,5.314c0.078,0.078,0.146,0.164,0.221,0.244c0,0,0.001-0.001,0.001-0.001C17.919,15.815,19,18.504,19,21.31v0.004V26h0.586C20.477,26,20.923,27.077,20.293,27.707z M28,0h-4c-0.552,0-1,0.448-1,1v3.686c0,1.326-0.527,2.598-1.465,3.536l-4.837,4.837c1.53,1.612,2.565,3.571,3.024,5.702c0.21-0.352,0.448-0.688,0.743-0.983l5.313-5.313C27.841,10.402,29,7.605,29,4.688V1C29,0.448,28.552,0,28,0z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="tw-fuse">
+  <title>tw-fuse</title>
+  <defs>
+    <clipPath id="tailwind">
+      <rect x="6" y="6" width="34" height="34" rx="9" />
+    </clipPath>
+  </defs>
+  <!-- Tailwind's side and the component library's side; where they overlap, their colours fuse -->
+  <rect x="6" y="6" width="34" height="34" rx="9" fill="#38BDF8" />
+  <rect x="24" y="24" width="34" height="34" rx="9" fill="#FACC15" />
+  <rect x="24" y="24" width="34" height="34" rx="9" fill="#22C55E" clip-path="url(#tailwind)" />
+</svg>
