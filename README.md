@@ -11,8 +11,4 @@
 - <img src="assets/tw-fuse.svg" width="20" height="20" alt="" align="absmiddle"> **[tw-fuse](https://github.com/ngtrthvu3007/tw-fuse)** <img src="https://img.shields.io/github/v/release/ngtrthvu3007/tw-fuse?style=flat&color=3fb950" alt="release" align="absmiddle">: one theme for Tailwind v4 and your UI library ([npm](https://www.npmjs.com/package/tw-fuse))
 - <img src="assets/moneo-slm.svg" width="20" height="20" alt="" align="absmiddle"> **[moneo-slm](https://github.com/ngtrthvu3007/moneo-slm)** <img src="https://img.shields.io/badge/coming_soon-d29922?style=flat" alt="coming soon" align="absmiddle">: a small Vietnamese language model for my own projects
 
-### Tech
-
-<img src="https://skillicons.dev/icons?i=js,ts,vue,react,nextjs,tailwind,nodejs,go,python,docker,aws&perline=11" alt="Tech stack" align="top">&nbsp;&nbsp;<img src="assets/claude.svg" width="48" height="48" alt="Claude" align="top">&nbsp;&nbsp;<img src="assets/chatgpt.svg" width="48" height="48" alt="ChatGPT" align="top">
-
 <p>I also write and share at <a href="https://thevudev.site/writing/">thevudev.site/writing</a>.</p>
