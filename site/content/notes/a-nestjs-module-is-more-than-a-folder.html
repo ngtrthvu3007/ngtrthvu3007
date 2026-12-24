@@ -1,0 +1,46 @@
+---
+title: A NestJS module is more than a folder
+date: 2024-09-10
+updated: 2026-11-04
+tags: backend
+minutes: 3
+summary: As an application grows, a module becomes a boundary: what a feature owns, what it offers to the rest of the app, and what it needs in return.
+related: where-does-this-backend-concern-belong, how-i-make-sql-injection-harder-to-reach, a-200-ok-is-not-the-end-of-the-story
+---
+
+<p class="article-lead">When I first learned NestJS, a module felt mostly like a place to group a controller and a service. It kept files tidy, and that was enough for a small feature.</p>
+            <p>As applications grow, I have found that a module starts to mean more than its directory. It becomes a boundary around a part of the product: what that part owns, what it makes available to other parts, and which dependencies it needs in return.</p>
+
+            <h2>Start with a capability, not a technical layer</h2>
+            <p>It can be tempting to organise a project around technical categories: one module for services, another for repositories, another for helpers. Sometimes that works, but it can also make a feature harder to follow because its behaviour is spread across many places.</p>
+            <p>I tend to find feature boundaries easier to reason about. A users module, an orders module, or a notifications module can hold the controllers, providers, and internal details that belong to one capability. The goal is not to create a perfect domain model from the beginning. It is to give a feature a place where its responsibility is easier to see.</p>
+            <p>That has made code reviews simpler for me. When a change belongs to a clear capability, it is easier to ask what the module should own and which other parts of the application really need to know about it.</p>
+
+            <h2>Treat exports as a public API</h2>
+            <p>Nest modules <a href="https://docs.nestjs.com/modules" target="_blank" rel="noopener">encapsulate their providers by default</a>. A provider becomes available outside its module only when the module exports it and another module imports that boundary.</p>
+            <div class="code-block"><button type="button" class="code-copy" aria-label="Copy code"><i class="ph ph-copy"></i><span>Copy</span></button><pre tabindex="0"><code>@Module({
+  imports: [DatabaseModule],
+  controllers: [OrdersController],
+  providers: [OrdersService, OrdersRepository, PricingPolicy],
+  exports: [OrdersService], <span class="c">// the only part other modules are invited to use</span>
+})
+<span class="k">export</span> <span class="k">class</span> OrdersModule {}</code></pre></div>
+            <p>That behaviour can feel like boilerplate at first. Over time, I have come to see the <code>exports</code> array as a useful question: what is this module intentionally offering to the rest of the application?</p>
+            <p>Exporting every service makes it easy to move quickly in the moment, but it can also let unrelated features reach too deeply into one another. Exporting a smaller, deliberate surface gives a module room to change its internal implementation later. The calling code only needs to understand the part it was invited to use.</p>
+
+            <h2>Let dependency injection make dependencies visible</h2>
+            <p>Dependency injection is often introduced as a way to avoid creating classes with <code>new</code> everywhere. That is true, but the part I value most is visibility. When a constructor asks for a dependency, it gives the next reader a clue about what the class needs in order to do its job.</p>
+            <div class="code-block"><button type="button" class="code-copy" aria-label="Copy code"><i class="ph ph-copy"></i><span>Copy</span></button><pre tabindex="0"><code>@Injectable()
+<span class="k">export</span> <span class="k">class</span> OrdersService {
+  <span class="k">constructor</span>(
+    <span class="k">private</span> <span class="k">readonly</span> orders: OrdersRepository,
+    <span class="k">private</span> <span class="k">readonly</span> pricing: PricingPolicy,
+  ) {}
+}</code></pre></div>
+            <p>That visibility is useful for testing too. A dependency can be replaced at the module boundary or in a test without rewriting the class that consumes it. It does not make every design easy, but it can keep a class from quietly reaching into global state or constructing a concrete dependency by itself.</p>
+            <p>Global modules can be convenient for a small set of truly shared concerns, such as a database connection or configuration. I try to use them with care. Explicit imports make dependencies a little more verbose, but they also make the structure easier to trace later.</p>
+
+            <h2>Notice when a boundary is under pressure</h2>
+            <p>Circular module imports, a long list of exports, or a provider that seems to know too much about another feature are not always immediate problems. They can be signals that a boundary deserves another look.</p>
+            <p>Sometimes the answer is a small shared abstraction. Sometimes two features are more closely related than the module structure suggests. Sometimes the dependency is valid and simply needs to be made clearer. I have found it more useful to investigate the reason than to reach for a quick workaround straight away.</p>
+            <p>For me, modules and dependency injection are less about framework syntax than about keeping the application understandable as it changes. A good boundary does not remove every dependency. It makes the important ones visible enough for the team to discuss and maintain.</p>

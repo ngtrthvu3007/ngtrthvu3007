@@ -1,0 +1,43 @@
+---
+title: How I make SQL injection harder to reach
+date: 2025-10-14
+updated: 2026-11-04
+tags: security, backend, quality
+minutes: 4
+summary: SQL injection starts when data becomes part of a query. Parameterised queries are the core defence; validation, permissions and rate limits strengthen it.
+related: a-200-ok-is-not-the-end-of-the-story, networking-and-security-the-two-things-between-you-and-the-cloud, when-a-runtime-vulnerability-is-not-in-your-code
+---
+
+<p class="article-lead">SQL injection is one of those risks that can sound like a distant textbook example until a small shortcut turns request data into part of a database command. The useful lesson for me has been simple: data should stay data all the way to the database.</p>
+    <p>I do not think of this as one clever filter that catches bad strings. It is a boundary with several layers. The most important layer is how the query is made; the others make mistakes and abuse less likely to travel far.</p>
+    <h2>When a value becomes part of the query</h2>
+    <p>SQL injection happens when untrusted input is joined into SQL text and the database is allowed to interpret that input as syntax. A search term, route parameter, filter, login field or report option can all become the entry point if the application builds a query with string concatenation.</p>
+    <p>The problem is not that a person typed a quote or a special character. The problem is that the application gave their value a chance to change the meaning of the command. <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP&rsquo;s guidance</a> makes the same distinction: the primary defence is a parameterised query, not trying to remove every suspicious character.</p>
+    <div class="code-block"><button type="button" class="code-copy" aria-label="Copy code"><i class="ph ph-copy"></i><span>Copy</span></button><pre tabindex="0"><code><span class="c">// The value changes the SQL text: do not do this.</span>
+<span class="k">const</span> query = <span class="s">"SELECT id, email FROM users WHERE email = '"</span> + email + <span class="s">"'"</span>;
+
+<span class="c">// The SQL stays fixed; the driver binds the value separately.</span>
+<span class="k">const</span> result = <span class="k">await</span> pool.query(
+  <span class="s">"SELECT id, email FROM users WHERE email = $1"</span>,
+  [email],
+);</code></pre></div>
+    <p>Prepared statements and the parameter APIs provided by database drivers or a well-used ORM keep the command and its values separate. That is the part I do not compromise when a query needs to be written by hand.</p>
+    <h2>Make the boundary narrow and clear</h2>
+    <p>I still validate input, but for a different reason. It makes the contract explicit: which fields are accepted, which type each one has, how long it can be, and which values belong to a finite set. A page number is a positive integer; a UUID has a known shape; a status or sort direction should come from an allow-list.</p>
+    <p>In a NestJS application, I prefer to reject malformed request input at the route boundary with a validation pipe rather than let it drift into a service. A generic middleware can prepare a request, but it does not have the same handler-level knowledge of a DTO. The service can then focus on a valid application request and its business rules. This is close to the boundary approach I wrote about in <a href="where-typescript-stops-being-enough.html">Where TypeScript stops being enough</a>.</p>
+    <p>Parameters cover values, not SQL identifiers. When a query genuinely needs a dynamic column, table, direction or operator, I do not pass arbitrary text through. I map a small public input to a fixed internal choice:</p>
+    <div class="code-block"><button type="button" class="code-copy" aria-label="Copy code"><i class="ph ph-copy"></i><span>Copy</span></button><pre tabindex="0"><code><span class="k">const</span> sortColumns = {
+  newest: <span class="s">"created_at DESC"</span>,
+  name: <span class="s">"name ASC"</span>,
+};
+
+<span class="k">const</span> orderBy = sortColumns[input.sort] ?? sortColumns.newest;
+<span class="c">// orderBy is chosen by us, never supplied as SQL by the caller.</span></code></pre></div>
+    <p>That distinction has saved me from treating all dynamic queries as equally safe. A bound email address and an arbitrary <code>ORDER BY</code> fragment are different problems.</p>
+    <h2>Give a mistake less power</h2>
+    <p>Input validation and parameter binding are the main path. I add other limits so that one mistake has a smaller blast radius. The application database account gets only the permissions its job needs. Read paths do not need schema-changing privileges; a reporting connection does not need the same access as a worker that changes data.</p>
+    <p>I also keep errors useful to the caller without returning raw database details. Detailed context belongs in protected logs with a request ID, not in a response that teaches someone about tables, columns or connection settings.</p>
+    <p>Rate limiting is useful here, but I try to name its role accurately. It can slow automated probing and reduce repeated pressure on a login, search or public API. It does not make a concatenated query safe and it is not a permanent &ldquo;block this IP&rdquo; button. Behind a proxy, the real client address must be configured correctly, and a distributed application needs shared rate-limit state rather than one counter per process. A WAF or edge control can add another layer for known bad traffic; neither replaces fixing the query.</p>
+    <h2>Keep the safe path easy to review</h2>
+    <p>The review question I come back to is small: can I point to the place where input becomes a value, rather than SQL? If the answer is unclear, I slow down. I look for raw query helpers, string interpolation, dynamic filters and the database role that will run the statement.</p>
+    <p>No layer makes a product invulnerable. But parameterised queries, narrow runtime validation, deliberate permissions, understandable errors and proportionate rate limits make SQL injection much harder to reach&mdash;and make the next change easier to review with confidence.</p>

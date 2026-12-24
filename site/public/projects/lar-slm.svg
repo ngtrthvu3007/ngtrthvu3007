@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="96" height="96">
+  <title>Lar</title>
+  <rect width="128" height="128" rx="28" fill="#17141F"/>
+  <path d="M64 24L104 49V84Q104 91 97 91H58L43 104V91H31Q24 91 24 84V49Z" fill="#F2A93B" stroke="#F2A93B" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M64 46C66 58 70 62 82 64C70 66 66 70 64 82C62 70 58 66 46 64C58 62 62 58 64 46Z" fill="#17141F"/>
+</svg>

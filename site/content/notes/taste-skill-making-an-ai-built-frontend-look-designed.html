@@ -1,0 +1,73 @@
+---
+title: Taste Skill: making an AI-built frontend look designed
+date: 2026-01-20
+updated: 2026-11-04
+tags: frontend, ai
+minutes: 6
+summary: What Taste Skill is, how to install it for Claude, how to use it, and where it stops. The package that helped me build this portfolio.
+image: /img/og/taste-skill-making-an-ai-built-frontend-look-designed-v2.jpg
+related: what-is-inside-an-ai-agent, what-is-a-design-system-really, one-config-two-agents-codex-reviews-claude-executes
+---
+
+<p class="article-lead">Ask an AI for a landing page and you get one in a minute. You also get the same landing page everyone else got. Taste Skill is an open-source package that tries to fix that, and it helped me build this portfolio. Here is what it is, how to install it for Claude, and how I use it.</p>
+            <p>I did not write this to sell you a package. It is free, it is open source, and it is a pile of text files. What interests me is the idea behind it: if the problem is taste, maybe you can hand the model a better set of instructions.</p>
+
+            <h2>The problem: every AI page looks the same</h2>
+            <p>A model optimises for code that works. Left alone, it reaches for the safe defaults: a centred hero, a gradient, three cards in a row, a default font, rounded boxes inside rounded boxes. Nothing is broken, and nothing is memorable. Design is mostly decisions, and a model that has not been told what to decide will pick the average of everything it has seen.</p>
+            <p>You can fix that by writing a long brief every time. Or you can write the rules once, and let the agent load them whenever it builds an interface. That is what a skill is.</p>
+
+            <h2>What Taste Skill is</h2>
+            <p><a href="https://github.com/Leonxlnx/taste-skill" target="_blank" rel="noopener">Taste Skill</a> is a collection of Agent Skills for frontend work, released under the MIT licence. An Agent Skill is a <code>SKILL.md</code> file: plain instructions that a coding agent such as Claude Code can load when a task matches its description. Nothing is compiled and nothing runs by itself. The agent reads the rules and follows them.</p>
+            <p>The default skill, installed as <code>design-taste-frontend</code>, is a v2 that the author still marks as experimental. In short, it:</p>
+            <ul>
+              <li><strong>Reads the brief first</strong> and infers a design direction from it, instead of starting from a template.</li>
+              <li><strong>Has three dials from 1 to 10:</strong> <code>DESIGN_VARIANCE</code> (clean and centred, up to asymmetric and experimental), <code>MOTION_INTENSITY</code> (from simple hovers to scroll-driven animation) and <code>VISUAL_DENSITY</code> (airy pages up to dense dashboards).</li>
+              <li><strong>Bans the usual tells</strong> and ends with a strict checklist the agent must pass before it says it is done.</li>
+            </ul>
+            <p>It is framework agnostic: the rules describe design intent, so it applies to React, Vue or Svelte alike. The repo also ships other skills for different jobs, and you only need the ones that fit:</p>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Install name</th><th>Use it when</th></tr></thead>
+              <tbody>
+                <tr><td><code>design-taste-frontend</code></td><td>You are building something new and want a safe, general default</td></tr>
+                <tr><td><code>redesign-existing-projects</code></td><td>The project exists already: audit the UI first, then fix layout, spacing and hierarchy</td></tr>
+                <tr><td><code>high-end-visual-design</code></td><td>You want a calm, polished look with generous whitespace</td></tr>
+                <tr><td><code>minimalist-ui</code></td><td>You want an editorial product feel with a restrained palette</td></tr>
+                <tr><td><code>industrial-brutalist-ui</code></td><td>You want a hard, experimental look</td></tr>
+                <tr><td><code>full-output-enforcement</code></td><td>The agent keeps shipping half-finished files with placeholder comments</td></tr>
+              </tbody>
+            </table></div>
+            <p>There are image-generation and image-to-code skills too, for making design references first and implementing them second. I will leave those out, because they need an image generator next to the coding agent.</p>
+
+            <h2>Installing it for Claude</h2>
+            <p>The README documents one route, the <code>skills</code> command line tool. It scans the repo and installs everything:</p>
+            <div class="code-block"><button type="button" class="code-copy" aria-label="Copy code"><i class="ph ph-copy"></i><span>Copy</span></button><pre tabindex="0"><code><span class="c"># all skills in the repo</span>
+npx skills add https://github.com/Leonxlnx/taste-skill
+
+<span class="c"># only one, by its install name</span>
+npx skills add https://github.com/Leonxlnx/taste-skill --skill "design-taste-frontend"</code></pre></div>
+            <p>If you want it as a Claude Code plugin, the repo also contains a plugin manifest, so you can add it as a marketplace and install from there, inside Claude Code:</p>
+            <div class="code-block"><button type="button" class="code-copy" aria-label="Copy code"><i class="ph ph-copy"></i><span>Copy</span></button><pre tabindex="0"><code>/plugin marketplace add https://github.com/Leonxlnx/taste-skill.git
+/plugin install taste-skill@taste-skill</code></pre></div>
+            <p>That is how mine is set up. A third way is to copy a <code>SKILL.md</code> into your own project, or paste it into a chat. To go back to the original v1 behaviour, install <code>design-taste-frontend-v1</code> instead.</p>
+            <p>One habit before any of these: open the <code>SKILL.md</code> and read it. A skill is a set of instructions your agent will obey, so install it from the real repository and skim what it tells the agent to do, the same way you would check a dependency before adding it.</p>
+
+            <h2>Using it with Claude</h2>
+            <p>Once it is installed, Claude loads a skill when the task matches its description, so a request like &ldquo;build a landing page for this product&rdquo; is usually enough. You can also name it directly: &ldquo;use the taste skill for this page&rdquo;. What matters more is what you hand over:</p>
+            <ul>
+              <li><strong>A real brief.</strong> Who the page is for, the tone, two or three references you like. The skill infers a direction from the brief, so a vague one gives a vague direction.</li>
+              <li><strong>The dials, when you care.</strong> If the first result is too busy, lower <code>MOTION_INTENSITY</code> or <code>VISUAL_DENSITY</code> and run it again. This is faster than arguing in prose.</li>
+              <li><strong>The right variant.</strong> New page, start with the default. Existing site, use the redesign skill so it audits before it changes anything.</li>
+              <li><strong>A way to look.</strong> The skill works best when the agent can open the page in a browser, take a screenshot and fix what it sees. I give Claude a browser through Playwright, the same setup I describe in <a href="how-i-work-with-ai-from-task-to-review.html">How I work with AI, from task to final review</a>.</li>
+            </ul>
+
+            <h2>What it did for this portfolio</h2>
+            <p>I used it while building this site. It does not design for you: I still went through every section, looked at it, and asked for changes, and I rejected plenty of what came back. What it changed was the starting point. The first draft was closer to something I would keep, so my time went into decisions and not into removing defaults.</p>
+
+            <h2>Where it stops</h2>
+            <ul>
+              <li><strong>It is opinionated.</strong> The rules ban patterns, and they will sometimes ban something you wanted. Read them, and override them in your prompt.</li>
+              <li><strong>v2 is experimental.</strong> The author says so. Pin v1 if you need stable behaviour.</li>
+              <li><strong>Taste is still yours.</strong> A skill raises the floor. It does not choose what your product should feel like.</li>
+              <li><strong>It does not check the boring parts.</strong> Contrast, keyboard use, performance and phone layouts still need your eyes, or tests.</li>
+            </ul>
+            <div class="callout"><b>Takeaway</b>If an AI keeps giving you the average page, do not argue with each output. Write the design rules once, give the agent a way to look at what it built, and keep the final decision for yourself.</div>

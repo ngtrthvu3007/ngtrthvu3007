@@ -1,0 +1,36 @@
+---
+title: Before the handoff: working with designers
+date: 2025-09-16
+updated: 2026-11-04
+tags: design-ux, work-style
+minutes: 3
+summary: Frontend work often starts before a Figma file is ready. Treating the handoff as a conversation makes a screen easier to build, clearer to use and easier to maintain.
+related: what-is-a-design-system-really, the-real-talk-whats-actually-hard-about-a-design-system, behind-the-lines-of-code-a-developer-is-just-a-person
+---
+
+<p class="article-lead">Across a few companies and projects, I have worked as a frontend developer alongside designers, BAs, and POs. One thing I have gradually come to notice is that frontend work often starts before a Figma file is ready to hand over.</p>
+            <p>The handoff still matters, of course, but it is one moment in a longer conversation. In my experience, that conversation can make a screen easier to build, clearer for users, and easier for the team to maintain.</p>
+
+            <h2>Start with the shared problem</h2>
+            <p>Before talking about spacing, buttons, or breakpoints, I find it helpful to agree on what the screen is trying to do. What is the user trying to achieve? What does the business need from this flow? Which action matters most, and what might make the experience feel confusing?</p>
+            <p>Designers, BAs, POs, and frontend developers may answer those questions from different angles. A designer may focus on hierarchy and the feeling of the journey. A BA or PO may hold the business rule or edge case behind it. A frontend developer may see the loading state, a long piece of content, an empty result, or a smaller screen before any code has been written.</p>
+            <figure><ul class="state-homes"><li><b>Designer</b><strong>Hierarchy and feel</strong>How the journey should feel, and what people should notice first.</li><li><b>BA / PO</b><strong>Rules and intent</strong>The business rule or edge case behind the flow.</li><li><b>Frontend</b><strong>The less tidy conditions</strong>Loading, long content, empty results and smaller screens.</li></ul><figcaption>Three angles on the same screen. Each one tends to notice what the others miss.</figcaption></figure>
+            <p>Each view adds something the others may miss. Bringing them together early has often given the interface a stronger foundation than treating the design as a finished set of pixels.</p>
+
+            <h2>Turn the handoff into a conversation</h2>
+            <p>The handoffs that have worked best for me have not been one-way instructions. They left room for questions while the design was still easy to change. As a frontend developer, these are the questions I find myself asking most often:</p>
+            <ul>
+              <li>What is the primary action on this screen?</li>
+              <li>What happens while data is loading, and how does an error appear?</li>
+              <li>What should the screen do when there is nothing to show?</li>
+              <li>How does the layout change on smaller screens?</li>
+              <li>Does a component for this already exist, and how much content does it need to handle?</li>
+            </ul>
+            <p>For me, these questions are part of turning an intended experience into something that can work in the less tidy conditions of a real product.</p>
+            <p>Technical constraints can belong in the same conversation. Accessibility requirements, performance limits, existing components, and implementation time can all shape a good solution. I have found it easier to share those constraints early, with context and an alternative, rather than as a reason to stop an idea altogether.</p>
+
+            <h2>Keep the feedback loop open</h2>
+            <p>The conversation can continue after implementation starts. Designers can look at the built screen and notice where the hierarchy or spacing has changed. Frontend developers can bring back edge cases that did not appear in the original flow. BAs and POs can check whether the business intent still holds once the screen meets real data and real rules.</p>
+            <p>That loop has been valuable in the projects I have worked on. It does not mean everyone agrees immediately. It simply gives the team more context to make a better decision together.</p>
+            <p>Over time, some of the same questions may begin to repeat: which button is primary, how should a component behave, which spacing value should we use, or does this pattern already exist? For me, those repeated decisions were a useful signal that the team could benefit from a shared language across design and code.</p>
+            <p>That is where a design system begins. The next post, <a href="what-is-a-design-system-really.html">What is a design system, really?</a>, picks up from there.</p>

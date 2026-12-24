@@ -1,0 +1,46 @@
+---
+title: Testing as a developer: building confidence before handoff
+date: 2024-06-18
+updated: 2026-11-04
+tags: quality, work-style
+minutes: 3
+summary: Starting from the risk rather than the test type: unit, integration and end-to-end checks each answer a different question, and a manual pass covers the rest.
+related: before-i-hand-over-a-ui-ticket, how-i-work-with-ai-from-task-to-review, where-typescript-stops-being-enough
+---
+
+<p class="article-lead">When I first started writing tests, I tended to think of them as something added after the feature was finished. The code worked locally, so a test felt like an extra task before the pull request.</p>
+            <p>Over time, I have found testing more useful as a way to understand a change while I am making it. It does not turn a developer into a QC engineer, and it does not remove the need for manual testing or product review. It gives the developer a few earlier signals that the behaviour they changed still makes sense.</p>
+
+            <h2>Start with the risk, not the test type</h2>
+            <p>Unit, integration, and end-to-end tests are useful names, but I try not to begin by asking which label a test should have. I start with a smaller question: what could this change break, and what is the quickest meaningful way to notice it?</p>
+            <div class="table-wrap"><table>
+              <thead><tr><th>If the risk is&hellip;</th><th>A check that often fits</th></tr></thead>
+              <tbody>
+                <tr><td>A calculation, validation rule or business decision</td><td>Unit test</td></tr>
+                <tr><td>A few pieces working together</td><td>Integration test</td></tr>
+                <tr><td>A flow a user or caller depends on</td><td>End-to-end test</td></tr>
+                <tr><td>Whether it feels right with real content</td><td>A manual pass</td></tr>
+              </tbody>
+            </table></div>
+            <p>If the risk is a small calculation, validation rule, or business decision, a unit test can be enough. It runs quickly and keeps the logic close to the code that owns it.</p>
+            <p>If the risk is the way a few pieces work together, an integration test can be more useful. For backend work, that might mean a service, a repository, and database behaviour. For frontend work, it may mean a component with its data state, form validation, or a shared provider.</p>
+
+            <h2>Test the path a user or caller depends on</h2>
+            <p>End-to-end tests are where I usually check a meaningful flow through the running application. A user signs in, fills a form, searches for something, or completes an action. The goal is not to automate every click on every screen. It is to protect the paths that would cause real trouble if they stopped working.</p>
+            <p>For UI testing, I find it more helpful to check <a href="https://testing-library.com/docs/guiding-principles/" target="_blank" rel="noopener">behaviour than implementation details</a>. Can a user reach the main action? Does the screen show a useful loading, empty, or error state? Does the interface respond after an action? These checks tend to survive refactoring better than tests tied closely to a component&rsquo;s internal structure.</p>
+            <p>Tools such as <a href="https://playwright.dev/docs/writing-tests" target="_blank" rel="noopener">Playwright</a> can run these flows in a real browser. They are especially useful for catching problems at the boundary between frontend and backend, where both sides may work on their own but fail when connected.</p>
+
+            <h2>Keep backend tests close to the contract</h2>
+            <p>For backend work, tests can make a route&rsquo;s contract explicit. A unit test can cover a service rule. An integration test can check that a repository query or transaction behaves as expected. An end-to-end test can send an HTTP request and check the response, authorisation, and validation at the application&rsquo;s boundary.</p>
+            <p>I do not expect one test to prove that an API is perfect. I find it more useful when each test answers a focused question:</p>
+            <ul>
+              <li>Does invalid input fail clearly?</li>
+              <li>Does this action require the right permission?</li>
+              <li>Does this business rule still hold after a refactor?</li>
+            </ul>
+            <p>That focus also keeps tests easier to maintain. A test that tries to cover every branch in one setup can become difficult to read when the feature changes.</p>
+
+            <h2>Tests support judgement, they do not replace it</h2>
+            <p>Automated tests are good at repeating checks. They can tell us that a flow still reaches the expected result, that a regression stays fixed, or that a small piece of logic still follows its rule.</p>
+            <p>They do not always notice whether a UI feels confusing, whether real content makes a layout awkward, or whether a product flow still supports the original business intent. Those are the reasons I still value a manual pass before handoff, especially for UI work.</p>
+            <p>For me, a useful testing habit is not about reaching a particular percentage or building every kind of test. It is about choosing enough checks to make the next change less risky, then using human review for the things a test cannot judge well.</p>

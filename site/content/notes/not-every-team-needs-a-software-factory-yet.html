@@ -1,0 +1,58 @@
+---
+title: Not Every Team Needs a Software Factory Yet
+date: 2026-11-17
+tags: ai, work-style, quality
+minutes: 5
+summary: Lauren Tan’s agent environment is a strong destination. Getting there means balancing codebase ownership, verification, cost, speed and changing teams.
+description: Lauren Tan's agent environment is a strong destination. From a product builder's view, getting there means balancing codebase ownership, verification, cost, speed and changing teams.
+shareText: A good agent environment is a destination. Getting there means balancing codebase ownership, verification, cost, speed and changing teams.
+related: how-i-work-with-ai-from-task-to-review, ai-moves-fast-what-i-keep-for-myself, keeping-ai-on-a-leash-why-i-still-code-by-hand
+---
+
+<p class="article-lead">Lauren Tan&rsquo;s agent environment is a strong destination. From a product builder&rsquo;s view, getting there means balancing codebase ownership, verification, cost, speed and changing teams.</p>
+    <p>I have a bit of a soft spot for Lauren Tan: she is brilliant, beautiful, and talks about lint rules and formal verification as if they are the most interesting things in the world.</p>
+    <p>After watching <a href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener">her talk on YouTube</a> and reading <a href="https://ai.engineer/code/2026/talks/lauren-tan" target="_blank" rel="noopener">the accompanying write-up on AI Engineer</a>, I kept thinking about one thing: her framework is excellent, but it assumes conditions that many teams do not have all at once.</p>
+    <p>At AI Engineer CODE 2026, she said her team had shipped around 11,000 pull requests to production in a month. I heard that, looked back at some of my own PRs, and quietly closed the tab.</p>
+    <p>What I liked about Lauren&rsquo;s talk was not the number. It was her explanation of why high velocity does not have to turn a codebase into a slow-burning landfill.</p>
+    <p>Her framework is clear: the codebase is one of the largest sources of context for an agent. If it is full of workarounds, outdated code, and patterns that no longer fit, the agent will learn from them. Repeated mistakes should be prevented through architecture, types, lint rules, tests, and executable checks, rather than another warning added to <code>AGENTS.md</code>.</p>
+    <p>That makes a lot of sense. I think it is a direction many teams should move toward.</p>
+    <p>But when I compare it with the projects I have worked on, I see a real gap between &ldquo;this is a good framework&rdquo; and &ldquo;this is something our team can fully build right now.&rdquo;</p>
+
+    <h2>The codebase is not always our home turf</h2>
+    <p>In outsourcing and offshore work, the codebase is usually the client&rsquo;s asset.</p>
+    <p>The team may be responsible for maintaining it over a long time, but that does not always mean we can deeply refactor it, introduce a new internal framework, or add global constraints wherever we think they would help. A technical change can be completely reasonable, but still sit outside the agreed scope, budget, or deadline.</p>
+    <p>Startups have a different version of the same problem.</p>
+    <p>The repository belongs to the team, so there is often more freedom to shape it. But the product is also changing constantly. An abstraction that looks elegant today can become an unnecessary layer in a few weeks if the product direction changes. Technical debt does not always come from careless engineering. Sometimes it is the cost of moving quickly enough to learn what customers actually need.</p>
+    <p>So the advice to keep the codebase clean enough for agents to learn from is still correct. It is just competing with the next feature, the next client request, and the next deadline.</p>
+
+    <h2>Verification needs resources too</h2>
+    <p>One of the most important parts of Lauren&rsquo;s talk is verification.</p>
+    <p>AI makes generating code cheaper. But trusting that code still requires a working environment, useful test data, debugging tools, suitable access, and a clear way to see whether the product actually behaves as intended.</p>
+    <p>An agent can run the application, check a user flow, read logs, capture screenshots, and try again. That sounds great. But tokens are not unlimited, model context is not unlimited, and good models are not free.</p>
+    <p>Not every team has a staging environment that is close enough to production. Not every project has time for an agent to run several verification loops. Sometimes understanding enough context in a legacy repository already consumes most of the budget for the task.</p>
+    <p>This is not an argument against verification. It is an argument for choosing where verification matters most first.</p>
+
+    <h2>Cost and speed sit on the same scale</h2>
+    <p>I do not think the real choice is between shipping quickly and doing things properly.</p>
+    <p>Both matter.</p>
+    <p>Sometimes a team needs to ship quickly to validate an assumption with a customer. Sometimes the same bug has appeared often enough that adding a test or lint rule is cheaper than continuing to catch it manually in review. Sometimes feature work needs to pause so the team can pay down technical debt, because every new change has become too slow and risky.</p>
+    <p>The difficult part is not choosing one side forever. It is recognising which stage the project is in, which priority needs more attention now, and what trade-off we are accepting.</p>
+
+    <h2>Rules can stay. People change.</h2>
+    <p>People changing is normal.</p>
+    <p>A rule in a repository can outlive the person who wrote it. That is useful: the team does not need to keep every lesson only in individual memory.</p>
+    <p>But rules still need ownership. If nobody understands why a rule exists, it can become an annoying obstacle. New team members look for ways around it to meet a deadline. Former team members may remember the reason, but no longer be around to explain it.</p>
+    <p>A good guardrail is not only a strict one. It should solve a real problem, be clear enough for the next person to understand, and be cheap enough to maintain as the project and team change.</p>
+
+    <h2>Flexibility is an engineering skill</h2>
+    <p>I do not take Lauren&rsquo;s talk to mean that smaller teams should avoid investing in tests, lint rules, architecture, or verification.</p>
+    <p>I think the opposite is true: when resources are limited, those investments need to be chosen more carefully.</p>
+    <p>If a mistake keeps recurring, it may be time to add a lint rule, type constraint, or test. If a user flow has become central to the product, it may be time to invest in proving that its behaviour is correct. If the scope is unclear and the deadline is close, the right decision may be to keep the change small, document the risk, and come back to the debt later.</p>
+    <p>Not every project needs a software factory today.</p>
+    <p>But every project needs to know what it is prioritising.</p>
+
+    <h2>Takeaway</h2>
+    <p>A good engineering practice is not something applied at maximum strength all the time. It is something a team can deliberately scale up or down as the project changes.</p>
+    <p>For me, the key to building products over time is being able to shift priorities deliberately, understand the trade-offs being accepted, and make sure the things we postpone do not simply disappear from view.</p>
+    <p>Lauren&rsquo;s framework is a very good destination. The path towards it still has to fit the codebase, the people, the cost, and the moment each team is in.</p>
+    <div class="callout"><b>Takeaway</b>A good engineering practice is one a team can scale deliberately as the project changes, while staying honest about the trade-offs it accepts.</div>

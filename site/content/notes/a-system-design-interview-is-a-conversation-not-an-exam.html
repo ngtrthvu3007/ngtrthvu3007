@@ -1,0 +1,50 @@
+---
+title: What a 45-minute system design interview cannot tell you
+date: 2026-03-17
+tags: system-design, backend, work-style
+minutes: 6
+summary: Thirty minutes to an hour to design a system for a million requests a second, while big tech teams spend months on the same problem. What that format can and cannot tell you.
+related: a-200-ok-is-not-the-end-of-the-story, networking-and-security-the-two-things-between-you-and-the-cloud, behind-the-lines-of-code-a-developer-is-just-a-person
+---
+
+<p class="article-lead">I have sat through a few system design interviews. They taught me something about system design, and a little more about interviews. This is a note on what I think the format is good for, and what I think it should not be used for.</p>
+            <p>First, a fair warning: I am not saying system design is bad. Thinking about a system as a whole, its parts and their trade-offs, is a skill I value and use. My doubt is about how much weight a single short interview should carry.</p>
+
+            <h2>The setting</h2>
+            <p>In the interviews I have joined, I had somewhere between 30 minutes and an hour. In that time I was expected to draw a whole system on paper or a whiteboard, from a short brief. Often it is little more than one sentence: design a system that serves such-and-such, sometimes with a number like &ldquo;a million requests per second&rdquo;. In theory, with no real data, and with one to three interviewers watching, usually two.</p>
+            <p>Now think about who normally solves a problem like that. A big tech company gives it to a team of strong engineers, and they work on it for weeks or months. They measure real traffic, argue, build something, test it, break it, and change it. The interview asks one person to do an honest version of that in less time than a lunch break.</p>
+
+            <h2>Why 45 minutes is not a system</h2>
+            <div class="table-wrap"><table>
+              <thead><tr><th></th><th>In the interview</th><th>In real life</th></tr></thead>
+              <tbody>
+                <tr><td>Time</td><td>30 to 60 minutes</td><td>Weeks to months</td></tr>
+                <tr><td>People</td><td>One candidate, one to three interviewers (usually two)</td><td>A team of engineers, plus product and operations</td></tr>
+                <tr><td>Data</td><td>A one-line brief, maybe a number or two</td><td>Real traffic, real users, real failures</td></tr>
+                <tr><td>Feedback</td><td>The interviewers&rsquo; faces</td><td>Load tests, reviews, production</td></tr>
+                <tr><td>Goal</td><td>Show how you think</td><td>Build it, run it, and keep it running</td></tr>
+              </tbody>
+            </table></div>
+            <p>A number on a page is not a system. The numbers behind &ldquo;a million requests per second&rdquo; hide almost everything that matters: how many of those are reads and how many are writes, how uneven the traffic is, what the budget is, what the team can operate. In real work I would measure those. In the interview there is nothing to measure, so I either ask or I guess, and a guess has to be defended as if it were a fact.</p>
+            <p>Asking is the right move. Confirming and clarifying the problem is a very good habit, and I think it is a must before drawing anything. But not every interview is ready for it. In some of mine there was no prepared script behind the one-line question, and no prepared brief to answer from. Sometimes the interviewer could not explain what they meant when I asked. Sometimes they got irritated that I asked at all. That leaves the candidate with two bad choices: guess in silence, or keep asking and spend the little time there is.</p>
+
+            <h2>What I do not like</h2>
+            <p>What bothers me is not the question. It is the way some of these sessions turn into an interrogation: &ldquo;what if this fails?&rdquo;, &ldquo;what if that fails?&rdquo;, again and again, as if there were one correct architecture and the candidate is being tested on whether they found it. There is no such architecture. Every real design is a set of trade-offs made under constraints, and two good engineers can reasonably choose differently.</p>
+            <p>An exam has an answer key, and a design discussion does not. When the interview is run like an exam, it measures how well someone memorised a popular design, or how calm they stay under pressure, and not how well they would design something for your team.</p>
+
+            <h2>What the interview is meant to be</h2>
+            <p>Alex Xu, who wrote a well-known book on system design interviews, describes them in a more generous way, at least as I read it. They are open-ended on purpose. There is no single perfect answer, and the final diagram matters less than how you got there. What the interviewer is looking for is whether your solution is suitable and feasible for the problem, and how you think, communicate and discuss it with the people across the table.</p>
+            <p>I agree with that. If that is the goal, the interview should stop at judging three things:</p>
+            <ul>
+              <li><strong>Is the solution reasonable?</strong> Does it fit the requirements, and could it actually be built?</li>
+              <li><strong>Does the candidate think well?</strong> Do they ask about the requirements, state their assumptions and notice trade-offs?</li>
+              <li><strong>Can they talk about it?</strong> Can they explain a choice, take a challenge without freezing, and change their mind when the other person has a better point?</li>
+            </ul>
+            <p>Pushing past that, into a hunt for the one flaw, is asking a 45-minute drawing to do the job of a month of engineering.</p>
+
+            <h2>If you are the candidate</h2>
+            <p>What helps, in my experience of these sessions, is to treat it as a conversation too. Ask what the brief really means, even if the answer is short. When no answer comes, do not stall: say your assumptions out loud and keep going, so the conversation keeps moving. Start with something simple and say why, then add complexity only when a requirement asks for it. Name the trade-off of each choice. And when you do not know, say so and explain how you would find out. That is a lot closer to real work than a perfect diagram.</p>
+
+            <h2>Anyway</h2>
+            <p>Anyway, I want to end on a fair note. System design is a great way to interview, and I quite like it. It gets a person to think out loud about a whole system, which a coding puzzle never does. I just do not think it should be used to decide whether a design is right or wrong, or to press someone with questions until they run out of answers. Use it to see whether the solution is suitable and feasible, and how the candidate thinks and talks it through. That is what 45 minutes can show.</p>
+            <div class="callout"><b>Takeaway</b>A system design interview can show how someone thinks and talks about a design. It cannot show whether their design is right, because no one can know that in 45 minutes. Judge the reasoning and the conversation, and leave the answer key out of it.</div>

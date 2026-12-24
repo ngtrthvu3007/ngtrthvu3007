@@ -1,0 +1,79 @@
+@import "../tw-fuse/tw-fuse.css";
+
+@theme inline {
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, Consolas, monospace;
+  --text-name: clamp(2.25rem, 6vw, 3rem);
+  --text-tiny: 0.8125rem;
+  --color-accent-soft: #8b9bb0;
+  --color-flag-red: #da251d;
+  --color-flag-yellow: #ffcd00;
+  --animate-rise: rise calc(var(--fuse-duration) * 3.5) var(--fuse-easing) both;
+  --animate-caret: caret 1s steps(1) infinite;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--fuse-ring);
+    outline-offset: 3px;
+    border-radius: var(--fuse-radius-md);
+  }
+}
+
+@utility column {
+  width: min(100% - 2 * clamp(1.75rem, 4vw, 3rem), 40rem);
+  margin-inline: auto;
+}
+
+@utility hairline {
+  text-decoration: underline 1px var(--hairline, var(--fuse-border));
+  text-underline-offset: 0.25em;
+  transition:
+    text-decoration-color 0.2s,
+    color 0.2s;
+  &:hover {
+    text-decoration: underline 1px var(--fuse-foreground);
+  }
+}
+
+@utility hairline-slate {
+  --hairline: --theme(--color-accent-soft);
+}
+
+@utility rise-in-view {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity calc(var(--fuse-duration) * 3.5) var(--fuse-easing) 0.15s,
+      transform calc(var(--fuse-duration) * 3.5) var(--fuse-easing) 0.15s;
+    &[data-waiting] {
+      opacity: 0;
+      transform: translateY(2rem);
+    }
+  }
+}
+@utility reading-progress {
+  display: none;
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      display: block;
+      animation: grow linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}

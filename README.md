@@ -9,4 +9,4 @@
 - <img src="assets/tw-fuse.svg" width="20" height="20" alt="" align="absmiddle"> **[tw-fuse](https://github.com/ngtrthvu3007/tw-fuse)** <img src="https://img.shields.io/github/v/release/ngtrthvu3007/tw-fuse?style=flat&color=3fb950" alt="release" align="absmiddle">: one theme for Tailwind v4 and your UI library ([npm](https://www.npmjs.com/package/tw-fuse))
 - <img src="https://raw.githubusercontent.com/ngtrthvu3007/lar-slm/main/docs/logo/lar-icon.svg" width="20" height="20" alt="" align="absmiddle"> **[lar-slm](https://github.com/ngtrthvu3007/lar-slm)** <img src="https://img.shields.io/badge/coming_soon-d29922?style=flat" alt="coming soon" align="absmiddle">: a small language model I'm training from scratch on one GTX 1660 Super
 
-<p>I also write and share at <a href="https://thevudev.site/writing/">thevudev.site/writing</a>.</p>
+<p>I also write and share at <a href="https://thevudev.site/writing/">thevudev.site/writing</a>. The source of the new version of that site is in <a href="site">site/</a>: Next.js, Tailwind v4, antd and tw-fuse.</p>
