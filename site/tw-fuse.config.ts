@@ -18,6 +18,14 @@ export default {
         border: "#e2e0da",
         input: "#888782",
       },
+      dark: {
+        background: "#161616",
+        surface: "#201f1d",
+        foreground: "#f7f6f3",
+        mutedForeground: "#a8a69f",
+        border: "#34332f",
+        input: "#7d7b75",
+      },
     },
   },
   extensions: {

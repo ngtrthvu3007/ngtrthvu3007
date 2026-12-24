@@ -2,13 +2,13 @@
 import { Button, Form, Input, Typography } from "antd";
 import type { ReactNode } from "react";
 import { useContactForm } from "@/hooks/useContactForm";
-import { contactLimits } from "@/constants/contact";
+import type { ContactRules } from "@/constants/contact";
 import { hasTooManyLinks, isMockEmail } from "@/lib/contact";
 import { messages } from "@/lib/messages";
 
 const { contact } = messages;
 
-export function ContactForm({ children }: { children: ReactNode }) {
+export function ContactForm({ rules, children }: { rules: ContactRules; children: ReactNode }) {
   const { form, status, statusRef, sending, submit } = useContactForm();
 
   return (
@@ -25,7 +25,7 @@ export function ContactForm({ children }: { children: ReactNode }) {
         name="name"
         label={contact.name}
         rules={[{ required: true, validateTrigger: "onSubmit", whitespace: true, message: contact.nameMissing }]}>
-        <Input autoComplete="name" maxLength={contactLimits.name} className="py-1.5" />
+        <Input autoComplete="name" maxLength={rules.limits.name} className="py-1.5" />
       </Form.Item>
       <Form.Item
         name="email"
@@ -35,10 +35,10 @@ export function ContactForm({ children }: { children: ReactNode }) {
           { type: "email", message: contact.emailInvalid },
           {
             validator: (_, value = "") =>
-              isMockEmail(value) ? Promise.reject(new Error(contact.emailMock)) : Promise.resolve(),
+              isMockEmail(value, rules) ? Promise.reject(new Error(contact.emailMock)) : Promise.resolve(),
           },
         ]}>
-        <Input type="email" autoComplete="email" maxLength={contactLimits.email} className="py-1.5" />
+        <Input type="email" autoComplete="email" maxLength={rules.limits.email} className="py-1.5" />
       </Form.Item>
       <Form.Item
         name="message"
@@ -48,10 +48,10 @@ export function ContactForm({ children }: { children: ReactNode }) {
           { required: true, validateTrigger: "onSubmit", whitespace: true, message: contact.messageMissing },
           {
             validator: (_, value = "") =>
-              hasTooManyLinks(value) ? Promise.reject(new Error(contact.tooManyLinks)) : Promise.resolve(),
+              hasTooManyLinks(value, rules) ? Promise.reject(new Error(contact.tooManyLinks)) : Promise.resolve(),
           },
         ]}>
-        <Input.TextArea autoSize={{ minRows: 2, maxRows: 10 }} maxLength={contactLimits.message} className="py-1.5" />
+        <Input.TextArea autoSize={{ minRows: 2, maxRows: 10 }} maxLength={rules.limits.message} className="py-1.5" />
       </Form.Item>
       <div className="absolute left-[-100vw] size-px overflow-hidden" aria-hidden="true">
         <Form.Item name="website" label={contact.trap}>

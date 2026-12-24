@@ -8,6 +8,7 @@ import { ProjectPart } from "@/components/ProjectPart";
 import { Day } from "@/components/Section";
 import { noteTags } from "@/constants/noteTags";
 import { shareImageSize, site } from "@/constants/site";
+import { renderBody } from "@/lib/markdown";
 import { fill, messages } from "@/lib/messages";
 import { pageMetadata } from "@/lib/metadata";
 import { readNotes } from "@/lib/notes";
@@ -17,8 +18,6 @@ import "../prose.css";
 type NotePageProps = { params: Promise<{ file: string }> };
 
 const { locale, writing } = messages;
-
-export const dynamicParams = false;
 
 export const generateStaticParams = async () => (await readNotes()).map(({ slug }) => ({ file: `${slug}.html` }));
 
@@ -52,7 +51,7 @@ export async function generateMetadata(props: NotePageProps): Promise<Metadata> 
 
 export default async function NotePage(props: NotePageProps) {
   const { note, related } = await readNote(props);
-  const { slug, title, description, image, date, updated, minutes, tags, body } = note;
+  const { slug, title, description, image, date, updated, minutes, tags, body, format } = note;
   const url = site.url + notePath(slug);
 
   return (
@@ -108,7 +107,7 @@ export default async function NotePage(props: NotePageProps) {
           </ul>
         </div>
         <CopyCode>
-          <div className="prose" dangerouslySetInnerHTML={{ __html: body }} />
+          <div className="prose" dangerouslySetInnerHTML={{ __html: renderBody(body, format) }} />
         </CopyCode>
 
         {related.length > 0 && (

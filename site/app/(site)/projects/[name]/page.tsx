@@ -12,9 +12,9 @@ import { ProjectStatus } from "@/components/ProjectStatus";
 import { ReleaseItem } from "@/components/ReleaseItem";
 import { StackList } from "@/components/StackList";
 import { site } from "@/constants/site";
-import { projects } from "@/lib/content";
 import { fill, messages } from "@/lib/messages";
 import { pageMetadata } from "@/lib/metadata";
+import { readProjects } from "@/lib/projects";
 import { getProjectReleases } from "@/lib/releases";
 import { breadcrumb, projectPath } from "@/lib/site";
 
@@ -24,10 +24,11 @@ const { projects: text } = messages;
 
 export const dynamicParams = false;
 
-export const generateStaticParams = () => projects.map(({ name }) => ({ name }));
+export const generateStaticParams = async () => (await readProjects()).map(({ name }) => ({ name }));
 
 async function readProject({ params }: ProjectPageProps) {
   const { name } = await params;
+  const projects = await readProjects();
   return projects.find((project) => project.name === name) ?? notFound();
 }
 

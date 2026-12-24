@@ -31,7 +31,7 @@ ${tags.map((tag) => `      <category>${escapeXml(noteTags[tag])}</category>`).jo
     <link>${site.url}${site.writing}</link>
     <description>${escapeXml(fill(writing.lead, { count: notes.length }))}</description>
     <language>${locale.lang}</language>
-    <lastBuildDate>${day(notes[0].date)}</lastBuildDate>
+    <lastBuildDate>${notes[0] ? day(notes[0].date) : new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${site.url}${site.feed}" rel="self" type="application/rss+xml" />
 ${items.join("\n")}
   </channel>

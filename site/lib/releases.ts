@@ -1,4 +1,5 @@
-import { knownReleases, projects, type Release } from "./content";
+import { knownReleases, type Release } from "./content";
+import { readProjects } from "./projects";
 
 type GithubRelease = { tag_name: string; published_at: string | null; prerelease: boolean };
 
@@ -25,6 +26,7 @@ export async function getProjectReleases(project: string, count: number): Promis
 }
 
 export async function getReleases(count: number) {
+  const projects = await readProjects();
   const lists = await Promise.all(
     projects.filter((project) => !project.stage).map((project) => getProjectReleases(project.name, count)),
   );

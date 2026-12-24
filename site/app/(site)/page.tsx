@@ -9,10 +9,11 @@ import { Section } from "@/components/Section";
 import { StackList } from "@/components/StackList";
 import { TypedText } from "@/components/TypedText";
 import { site } from "@/constants/site";
-import { projects, stack } from "@/lib/content";
+import { stack } from "@/lib/content";
 import { fill, messages } from "@/lib/messages";
 import { pageMetadata } from "@/lib/metadata";
 import { readNotes } from "@/lib/notes";
+import { readProjects } from "@/lib/projects";
 import { getReleases } from "@/lib/releases";
 import { getSettings } from "@/lib/settings";
 
@@ -53,6 +54,7 @@ const jsonLd = {
 
 export default async function Home() {
   const { announcementCount, homeNoteCount } = await getSettings();
+  const projects = await readProjects();
   const releases = await getReleases(announcementCount);
   const notes = await readNotes();
 

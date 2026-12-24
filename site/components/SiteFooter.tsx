@@ -1,5 +1,6 @@
 import { site } from "@/constants/site";
 import { messages } from "@/lib/messages";
+import { getSettings } from "@/lib/settings";
 import { dependencies } from "@/package.json";
 import { Link, Paragraph, Title } from "./antd";
 import { Brand } from "./Brand";
@@ -21,7 +22,9 @@ const profileLinks = [
   { label: nav.cv, href: site.cv, external: true },
 ];
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const settings = await getSettings();
+
   return (
     <footer
       id="contact"
@@ -33,7 +36,7 @@ export function SiteFooter() {
       <Paragraph type="secondary" className="rise-in-view mt-2 mb-0">
         {contact.lead}
       </Paragraph>
-      <ContactForm>
+      <ContactForm rules={settings.contact}>
         <CopyText
           text={site.email}
           className="flex flex-wrap items-center gap-x-3 font-mono text-tiny [&_button]:min-h-11">
@@ -44,7 +47,9 @@ export function SiteFooter() {
       </ContactForm>
       <div className="rise-in-view mt-14 grid grid-cols-[1fr_auto_auto] gap-x-16 gap-y-6 border-t border-border pt-8 max-sm:grid-cols-2">
         <div className="flex flex-col items-start max-sm:col-span-full">
-          <Brand />
+          <a href="/">
+            <Brand />
+          </a>
           <p className="mt-2 text-sm/[1.7] text-foreground">{footer.madeBy}</p>
           <p className="text-sm/[1.7] text-muted-foreground">
             {footer.builtWith}{" "}

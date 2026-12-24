@@ -6,5 +6,11 @@ export const patterns = {
   placeholder: /\{(\w+)\}/g,
   iconNameSeparator: /[ ./]/g,
   svgOrTag: /<svg[\s\S]*?<\/svg>|<[^>]+>/g,
+  slug: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+  notSlug: /[^a-z0-9]+/g,
+  edgeHyphen: /^-|-$/g,
+  accent: /\p{M}/gu,
+  fileExtension: /\.[^.]*$/,
+  mediaKey: /^media\/\d{4}\/[a-z0-9-]{1,100}-(\d{1,5})x(\d{1,5})\.webp$/,
   noteFile: /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/,
 };

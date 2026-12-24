@@ -3,6 +3,7 @@ import { site } from "@/constants/site";
 import { readContactMessage } from "@/lib/contact";
 import { canReceiveMail } from "@/lib/mailDomain";
 import { fill, messages } from "@/lib/messages";
+import { defaultSettings, getSettings } from "@/lib/settings";
 
 const ses = new SESv2Client({ maxAttempts: 2 });
 
@@ -10,7 +11,8 @@ export async function POST(request: Request) {
   const input = await request.json().catch(() => null);
   if (input?.website) return Response.json({ ok: true });
 
-  const contact = readContactMessage(input);
+  const settings = await getSettings().catch(() => defaultSettings);
+  const contact = readContactMessage(input, settings.contact);
   if (!contact) return Response.json({ ok: false }, { status: 400 });
   if (!(await canReceiveMail(contact.email))) return Response.json({ ok: false, field: "email" }, { status: 400 });
 

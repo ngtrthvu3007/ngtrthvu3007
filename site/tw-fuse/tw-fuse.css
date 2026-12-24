@@ -39,13 +39,13 @@
     --fuse-danger-subtle: #fef2f2;
   }
   :root[data-mode="dark"] {
-    --fuse-background: #0c0a09;
-    --fuse-foreground: #fafaf9;
-    --fuse-surface: #1c1917;
+    --fuse-background: #161616;
+    --fuse-foreground: #f7f6f3;
+    --fuse-surface: #201f1d;
     --fuse-muted: #292524;
-    --fuse-muted-foreground: #a6a09b;
-    --fuse-border: #292524;
-    --fuse-input: #79716b;
+    --fuse-muted-foreground: #a8a69f;
+    --fuse-border: #34332f;
+    --fuse-input: #7d7b75;
     --fuse-disabled-foreground: #79716b;
     --fuse-ring: #8a98ab;
     --fuse-primary: #8a98ab;
@@ -399,11 +399,11 @@
     --ant-color-info: #8a98ab;
     --ant-color-link: #8a98ab;
     --ant-color-bg-base: #000;
-    --ant-color-split: #292524;
+    --ant-color-split: #34332f;
     --ant-color-bg-container-disabled: #292524;
     --ant-control-item-bg-active-disabled: #292524;
-    --ant-color-text-placeholder: #a6a09b;
-    --ant-color-text-description: #a6a09b;
+    --ant-color-text-placeholder: #a8a69f;
+    --ant-color-text-description: #a8a69f;
     --ant-color-text-light-solid: #000514;
     --ant-blue-1: #111a2c;
     --ant-blue-2: #112545;
@@ -457,9 +457,9 @@
     --ant-lime-2: #2e3c10;
     --ant-lime-3: #3e4f13;
     --ant-lime-6: #8bbb11;
-    --ant-color-text: #fafaf9;
-    --ant-color-text-secondary: #a6a09b;
-    --ant-color-text-tertiary: #a6a09b;
+    --ant-color-text: #f7f6f3;
+    --ant-color-text-secondary: #a8a69f;
+    --ant-color-text-tertiary: #a8a69f;
     --ant-color-text-quaternary: rgba(255, 255, 255, 0.25);
     --ant-color-fill: rgba(255, 255, 255, 0.18);
     --ant-color-fill-secondary: rgba(255, 255, 255, 0.12);
@@ -468,12 +468,12 @@
     --ant-color-bg-solid: rgba(255, 255, 255, 0.95);
     --ant-color-bg-solid-hover: rgb(255, 255, 255);
     --ant-color-bg-solid-active: rgba(255, 255, 255, 0.9);
-    --ant-color-bg-container: #1c1917;
-    --ant-color-bg-elevated: #1c1917;
+    --ant-color-bg-container: #201f1d;
+    --ant-color-bg-elevated: #201f1d;
     --ant-color-bg-spotlight: #424242;
-    --ant-color-border: #79716b;
-    --ant-color-border-disabled: #292524;
-    --ant-color-border-secondary: #292524;
+    --ant-color-border: #7d7b75;
+    --ant-color-border-disabled: #34332f;
+    --ant-color-border-secondary: #34332f;
     --ant-color-primary-bg: #000514;
     --ant-color-primary-bg-hover: #04142a;
     --ant-color-primary-border: #8a98ab;
@@ -533,16 +533,16 @@
     --ant-gold-active: #e8b339;
     --ant-color-fill-content-hover: rgba(255, 255, 255, 0.18);
     --ant-color-fill-alter: rgba(255, 255, 255, 0.04);
-    --ant-color-border-bg: #1c1917;
-    --ant-color-text-heading: #fafaf9;
-    --ant-color-text-label: #a6a09b;
+    --ant-color-border-bg: #201f1d;
+    --ant-color-text-heading: #f7f6f3;
+    --ant-color-text-label: #a8a69f;
     --ant-color-highlight: #ff6467;
     --ant-color-bg-text-hover: rgba(255, 255, 255, 0.12);
     --ant-color-bg-text-active: rgba(255, 255, 255, 0.18);
-    --ant-color-icon: #a6a09b;
-    --ant-color-icon-hover: #fafaf9;
-    --ant-color-error-outline: rgba(91, 0, 2, 0.67);
-    --ant-color-warning-outline: rgba(86, 56, 0, 0.26);
+    --ant-color-icon: #a8a69f;
+    --ant-color-icon-hover: #f7f6f3;
+    --ant-color-error-outline: rgba(83, 0, 2, 0.74);
+    --ant-color-warning-outline: rgba(59, 36, 0, 0.41);
     --ant-color-error-affix: #ff6467;
     --ant-color-warning-affix: #d89614;
     --ant-control-item-bg-hover: rgba(255, 255, 255, 0.08);
@@ -587,7 +587,7 @@
 /* antd's component variables in dark mode (its server output has light ones); outside every layer, like antd's own */
 :root[data-mode="dark"] .fuse.ant-avatar-css-var {
   --ant-color-text-light-solid: #ffffff;
-  --ant-avatar-group-border-color: #1c1917;
+  --ant-avatar-group-border-color: #201f1d;
 }
 :root[data-mode="dark"] .fuse.ant-back-top-css-var {
   --ant-color-text-light-solid: #ffffff;
@@ -597,15 +597,15 @@
   --ant-color-text-light-solid: #460809;
 }
 :root[data-mode="dark"] .fuse.ant-breadcrumb {
-  --ant-breadcrumb-item-color: #a6a09b;
-  --ant-breadcrumb-last-item-color: #fafaf9;
-  --ant-breadcrumb-link-color: #a6a09b;
-  --ant-breadcrumb-link-hover-color: #fafaf9;
-  --ant-breadcrumb-separator-color: #a6a09b;
+  --ant-breadcrumb-item-color: #a8a69f;
+  --ant-breadcrumb-last-item-color: #f7f6f3;
+  --ant-breadcrumb-link-color: #a8a69f;
+  --ant-breadcrumb-link-hover-color: #f7f6f3;
+  --ant-breadcrumb-separator-color: #a8a69f;
 }
 :root[data-mode="dark"] .fuse.ant-picker-calendar {
-  --ant-calendar-full-bg: #1c1917;
-  --ant-calendar-full-panel-bg: #1c1917;
+  --ant-calendar-full-bg: #201f1d;
+  --ant-calendar-full-panel-bg: #201f1d;
   --ant-calendar-item-active-bg: #000514;
   --ant-calendar-cell-hover-bg: rgba(255, 255, 255, 0.08);
   --ant-calendar-cell-active-with-range-bg: #000514;
@@ -616,23 +616,23 @@
   --ant-calendar-multiple-selector-bg-disabled: #292524;
 }
 :root[data-mode="dark"] .fuse.ant-card {
-  --ant-card-actions-bg: #1c1917;
-  --ant-card-extra-color: #fafaf9;
+  --ant-card-actions-bg: #201f1d;
+  --ant-card-extra-color: #f7f6f3;
 }
 :root[data-mode="dark"] .fuse.ant-cascader-css-var {
   --ant-cascader-option-selected-bg: #000514;
-  --ant-cascader-option-selected-color: #fafaf9;
+  --ant-cascader-option-selected-color: #f7f6f3;
 }
 :root[data-mode="dark"] .fuse.ant-collapse {
   --ant-collapse-header-bg: rgba(255, 255, 255, 0.04);
-  --ant-collapse-content-bg: #1c1917;
+  --ant-collapse-content-bg: #201f1d;
 }
 :root[data-mode="dark"] .fuse.ant-descriptions {
   --ant-descriptions-label-bg: rgba(255, 255, 255, 0.04);
-  --ant-descriptions-label-color: #a6a09b;
-  --ant-descriptions-title-color: #fafaf9;
-  --ant-descriptions-content-color: #fafaf9;
-  --ant-descriptions-extra-color: #fafaf9;
+  --ant-descriptions-label-color: #a8a69f;
+  --ant-descriptions-title-color: #f7f6f3;
+  --ant-descriptions-content-color: #f7f6f3;
+  --ant-descriptions-extra-color: #f7f6f3;
 }
 :root[data-mode="dark"] .fuse.ant-form-css-var {
   --ant-form-label-required-mark-color: #ff6467;
@@ -645,73 +645,73 @@
   --ant-input-active-border-color: #8a98ab;
   --ant-input-hover-border-color: #cad1db;
   --ant-input-active-shadow: 0 0 0 2px rgba(0, 5, 20, 0.99);
-  --ant-input-error-active-shadow: 0 0 0 2px rgba(91, 0, 2, 0.67);
-  --ant-input-warning-active-shadow: 0 0 0 2px rgba(86, 56, 0, 0.26);
-  --ant-input-hover-bg: #1c1917;
-  --ant-input-active-bg: #1c1917;
+  --ant-input-error-active-shadow: 0 0 0 2px rgba(83, 0, 2, 0.74);
+  --ant-input-warning-active-shadow: 0 0 0 2px rgba(59, 36, 0, 0.41);
+  --ant-input-hover-bg: #201f1d;
+  --ant-input-active-bg: #201f1d;
 }
 :root[data-mode="dark"] .fuse.ant-input-css-var {
   --ant-input-addon-bg: rgba(255, 255, 255, 0.04);
   --ant-input-active-border-color: #8a98ab;
   --ant-input-hover-border-color: #cad1db;
   --ant-input-active-shadow: 0 0 0 2px rgba(0, 5, 20, 0.99);
-  --ant-input-error-active-shadow: 0 0 0 2px rgba(91, 0, 2, 0.67);
-  --ant-input-warning-active-shadow: 0 0 0 2px rgba(86, 56, 0, 0.26);
-  --ant-input-hover-bg: #1c1917;
-  --ant-input-active-bg: #1c1917;
+  --ant-input-error-active-shadow: 0 0 0 2px rgba(83, 0, 2, 0.74);
+  --ant-input-warning-active-shadow: 0 0 0 2px rgba(59, 36, 0, 0.41);
+  --ant-input-hover-bg: #201f1d;
+  --ant-input-active-bg: #201f1d;
 }
 :root[data-mode="dark"] .fuse.ant-input-number-css-var {
   --ant-input-number-addon-bg: rgba(255, 255, 255, 0.04);
   --ant-input-number-active-border-color: #8a98ab;
   --ant-input-number-hover-border-color: #cad1db;
   --ant-input-number-active-shadow: 0 0 0 2px rgba(0, 5, 20, 0.99);
-  --ant-input-number-error-active-shadow: 0 0 0 2px rgba(91, 0, 2, 0.67);
-  --ant-input-number-warning-active-shadow: 0 0 0 2px rgba(86, 56, 0, 0.26);
-  --ant-input-number-hover-bg: #1c1917;
-  --ant-input-number-active-bg: #1c1917;
+  --ant-input-number-error-active-shadow: 0 0 0 2px rgba(83, 0, 2, 0.74);
+  --ant-input-number-warning-active-shadow: 0 0 0 2px rgba(59, 36, 0, 0.41);
+  --ant-input-number-hover-bg: #201f1d;
+  --ant-input-number-active-bg: #201f1d;
   --ant-input-number-handle-active-bg: rgba(255, 255, 255, 0.04);
-  --ant-input-number-handle-bg: #1c1917;
-  --ant-input-number-filled-handle-bg: #373533;
+  --ant-input-number-handle-bg: #201f1d;
+  --ant-input-number-filled-handle-bg: #3b3a38;
   --ant-input-number-handle-hover-color: #8a98ab;
-  --ant-input-number-handle-border-color: #79716b;
+  --ant-input-number-handle-border-color: #7d7b75;
 }
 :root[data-mode="dark"] .fuse.ant-layout {
   --ant-color-text-light-solid: #ffffff;
-  --ant-layout-color-bg-body: #0c0a09;
-  --ant-layout-body-bg: #0c0a09;
-  --ant-layout-header-color: #fafaf9;
-  --ant-layout-footer-bg: #0c0a09;
-  --ant-layout-light-sider-bg: #1c1917;
-  --ant-layout-light-trigger-bg: #1c1917;
-  --ant-layout-light-trigger-color: #fafaf9;
+  --ant-layout-color-bg-body: #161616;
+  --ant-layout-body-bg: #161616;
+  --ant-layout-header-color: #f7f6f3;
+  --ant-layout-footer-bg: #161616;
+  --ant-layout-light-sider-bg: #201f1d;
+  --ant-layout-light-trigger-bg: #201f1d;
+  --ant-layout-light-trigger-color: #f7f6f3;
 }
 :root[data-mode="dark"] .fuse.ant-mentions-css-var {
   --ant-mentions-addon-bg: rgba(255, 255, 255, 0.04);
   --ant-mentions-active-border-color: #8a98ab;
   --ant-mentions-hover-border-color: #cad1db;
   --ant-mentions-active-shadow: 0 0 0 2px rgba(0, 5, 20, 0.99);
-  --ant-mentions-error-active-shadow: 0 0 0 2px rgba(91, 0, 2, 0.67);
-  --ant-mentions-warning-active-shadow: 0 0 0 2px rgba(86, 56, 0, 0.26);
-  --ant-mentions-hover-bg: #1c1917;
-  --ant-mentions-active-bg: #1c1917;
+  --ant-mentions-error-active-shadow: 0 0 0 2px rgba(83, 0, 2, 0.74);
+  --ant-mentions-warning-active-shadow: 0 0 0 2px rgba(59, 36, 0, 0.41);
+  --ant-mentions-hover-bg: #201f1d;
+  --ant-mentions-active-bg: #201f1d;
 }
 :root[data-mode="dark"] .fuse.ant-menu-css-var {
   --ant-color-text-light-solid: #ffffff;
-  --ant-menu-color-item-text: #fafaf9;
-  --ant-menu-item-color: #fafaf9;
-  --ant-menu-color-item-text-hover: #fafaf9;
-  --ant-menu-item-hover-color: #fafaf9;
+  --ant-menu-color-item-text: #f7f6f3;
+  --ant-menu-item-color: #f7f6f3;
+  --ant-menu-color-item-text-hover: #f7f6f3;
+  --ant-menu-item-hover-color: #f7f6f3;
   --ant-menu-color-item-text-hover-horizontal: #8a98ab;
   --ant-menu-horizontal-item-hover-color: #8a98ab;
-  --ant-menu-color-group-title: #a6a09b;
-  --ant-menu-group-title-color: #a6a09b;
+  --ant-menu-color-group-title: #a8a69f;
+  --ant-menu-group-title-color: #a8a69f;
   --ant-menu-color-item-text-selected: #8a98ab;
   --ant-menu-item-selected-color: #8a98ab;
   --ant-menu-sub-menu-item-selected-color: #8a98ab;
   --ant-menu-color-item-text-selected-horizontal: #8a98ab;
   --ant-menu-horizontal-item-selected-color: #8a98ab;
-  --ant-menu-color-item-bg: #1c1917;
-  --ant-menu-item-bg: #1c1917;
+  --ant-menu-color-item-bg: #201f1d;
+  --ant-menu-item-bg: #201f1d;
   --ant-menu-color-item-bg-hover: rgba(255, 255, 255, 0.12);
   --ant-menu-item-hover-bg: rgba(255, 255, 255, 0.12);
   --ant-menu-color-item-bg-active: rgba(255, 255, 255, 0.12);
@@ -730,7 +730,7 @@
   --ant-menu-danger-item-active-bg: #460809;
   --ant-menu-color-danger-item-bg-selected: #460809;
   --ant-menu-danger-item-selected-bg: #460809;
-  --ant-menu-popup-bg: #1c1917;
+  --ant-menu-popup-bg: #201f1d;
   --ant-menu-dark-item-selected-color: #000514;
   --ant-menu-dark-item-selected-bg: #8a98ab;
   --ant-menu-dark-danger-item-selected-bg: #ff6467;
@@ -738,46 +738,46 @@
   --ant-menu-dark-danger-item-active-bg: #ff6467;
 }
 :root[data-mode="dark"] .fuse.ant-modal-css-var {
-  --ant-modal-content-bg: #1c1917;
-  --ant-modal-title-color: #fafaf9;
+  --ant-modal-content-bg: #201f1d;
+  --ant-modal-title-color: #f7f6f3;
 }
 :root[data-mode="dark"] .fuse.ant-pagination {
-  --ant-pagination-item-bg: #1c1917;
-  --ant-pagination-item-active-bg: #1c1917;
+  --ant-pagination-item-bg: #201f1d;
+  --ant-pagination-item-active-bg: #201f1d;
   --ant-pagination-item-active-color: #8a98ab;
   --ant-pagination-item-active-color-hover: #cad1db;
-  --ant-pagination-item-link-bg: #1c1917;
+  --ant-pagination-item-link-bg: #201f1d;
   --ant-pagination-item-active-bg-disabled: #292524;
-  --ant-pagination-item-input-bg: #1c1917;
+  --ant-pagination-item-input-bg: #201f1d;
   --ant-pagination-addon-bg: rgba(255, 255, 255, 0.04);
   --ant-pagination-active-border-color: #8a98ab;
   --ant-pagination-hover-border-color: #cad1db;
   --ant-pagination-active-shadow: 0 0 0 2px rgba(0, 5, 20, 0.99);
-  --ant-pagination-error-active-shadow: 0 0 0 2px rgba(91, 0, 2, 0.67);
-  --ant-pagination-warning-active-shadow: 0 0 0 2px rgba(86, 56, 0, 0.26);
-  --ant-pagination-hover-bg: #1c1917;
-  --ant-pagination-active-bg: #1c1917;
+  --ant-pagination-error-active-shadow: 0 0 0 2px rgba(83, 0, 2, 0.74);
+  --ant-pagination-warning-active-shadow: 0 0 0 2px rgba(59, 36, 0, 0.41);
+  --ant-pagination-hover-bg: #201f1d;
+  --ant-pagination-active-bg: #201f1d;
 }
 :root[data-mode="dark"] .fuse.ant-popover-css-var {
   --ant-color-text-light-solid: #ffffff;
 }
 :root[data-mode="dark"] .fuse.ant-progress {
   --ant-color-white: #000514;
-  --ant-progress-circle-text-color: #fafaf9;
+  --ant-progress-circle-text-color: #f7f6f3;
   --ant-progress-default-color: #8a98ab;
   --ant-progress-remaining-color: rgba(255, 255, 255, 0.12);
 }
 :root[data-mode="dark"] .fuse.ant-qrcode {
-  --ant-qr-code-qr-code-cover-background-color: rgba(28, 25, 23, 0.96);
+  --ant-qr-code-qr-code-cover-background-color: rgba(32, 31, 29, 0.96);
 }
 :root[data-mode="dark"] .fuse.ant-radio-css-var {
   --ant-radio-button-solid-checked-color: #000514;
   --ant-radio-button-solid-checked-bg: #8a98ab;
   --ant-radio-button-solid-checked-hover-bg: #cad1db;
   --ant-radio-button-solid-checked-active-bg: #e1e5ea;
-  --ant-radio-button-bg: #1c1917;
-  --ant-radio-button-checked-bg: #1c1917;
-  --ant-radio-button-color: #fafaf9;
+  --ant-radio-button-bg: #201f1d;
+  --ant-radio-button-checked-bg: #201f1d;
+  --ant-radio-button-color: #f7f6f3;
   --ant-radio-button-checked-bg-disabled: #292524;
   --ant-radio-radio-bg-color: #8a98ab;
 }
@@ -787,12 +787,12 @@
 }
 :root[data-mode="dark"] .fuse.ant-segmented {
   --ant-segmented-track-bg: #292524;
-  --ant-segmented-item-color: #a6a09b;
-  --ant-segmented-item-hover-color: #fafaf9;
+  --ant-segmented-item-color: #a8a69f;
+  --ant-segmented-item-hover-color: #f7f6f3;
   --ant-segmented-item-hover-bg: rgba(255, 255, 255, 0.12);
-  --ant-segmented-item-selected-bg: #1c1917;
+  --ant-segmented-item-selected-bg: #201f1d;
   --ant-segmented-item-active-bg: rgba(255, 255, 255, 0.18);
-  --ant-segmented-item-selected-color: #fafaf9;
+  --ant-segmented-item-selected-color: #f7f6f3;
 }
 :root[data-mode="dark"] .fuse.ant-slider {
   --ant-slider-rail-bg: rgba(255, 255, 255, 0.08);
@@ -802,7 +802,7 @@
   --ant-slider-handle-color: #8a98ab;
   --ant-slider-handle-active-color: #8a98ab;
   --ant-slider-handle-active-outline-color: rgba(138, 152, 171, 0.2);
-  --ant-slider-dot-border-color: #292524;
+  --ant-slider-dot-border-color: #34332f;
   --ant-slider-dot-active-border-color: #8a98ab;
   --ant-slider-track-bg-disabled: #292524;
 }
@@ -813,30 +813,30 @@
   --ant-skeleton-gradient-to-color: rgba(255, 255, 255, 0.18);
 }
 :root[data-mode="dark"] .fuse.ant-switch {
-  --ant-color-text-quaternary: #a6a09b;
+  --ant-color-text-quaternary: #7d7b75;
 }
 :root[data-mode="dark"] .fuse.ant-table-css-var {
-  --ant-table-header-bg: #252220;
-  --ant-table-header-color: #fafaf9;
-  --ant-table-header-sort-active-bg: #373533;
-  --ant-table-header-sort-hover-bg: #373533;
-  --ant-table-body-sort-bg: #252220;
-  --ant-table-row-hover-bg: #252220;
+  --ant-table-header-bg: #292826;
+  --ant-table-header-color: #f7f6f3;
+  --ant-table-header-sort-active-bg: #3b3a38;
+  --ant-table-header-sort-hover-bg: #3b3a38;
+  --ant-table-body-sort-bg: #292826;
+  --ant-table-row-hover-bg: #292826;
   --ant-table-row-selected-bg: #000514;
   --ant-table-row-selected-hover-bg: #04142a;
   --ant-table-row-expanded-bg: rgba(255, 255, 255, 0.04);
-  --ant-table-border-color: #292524;
-  --ant-table-footer-bg: #252220;
-  --ant-table-footer-color: #fafaf9;
-  --ant-table-header-split-color: #292524;
-  --ant-table-fixed-header-sort-active-bg: #373533;
+  --ant-table-border-color: #34332f;
+  --ant-table-footer-bg: #292826;
+  --ant-table-footer-color: #f7f6f3;
+  --ant-table-header-split-color: #34332f;
+  --ant-table-fixed-header-sort-active-bg: #3b3a38;
   --ant-table-header-filter-hover-bg: rgba(255, 255, 255, 0.12);
-  --ant-table-filter-dropdown-menu-bg: #1c1917;
-  --ant-table-filter-dropdown-bg: #1c1917;
-  --ant-table-expand-icon-bg: #1c1917;
-  --ant-table-sticky-scroll-bar-bg: #a6a09b;
-  --ant-table-header-icon-color: rgba(166, 160, 155, 0.65);
-  --ant-table-header-icon-hover-color: rgba(250, 250, 249, 0.65);
+  --ant-table-filter-dropdown-menu-bg: #201f1d;
+  --ant-table-filter-dropdown-bg: #201f1d;
+  --ant-table-expand-icon-bg: #201f1d;
+  --ant-table-sticky-scroll-bar-bg: #a8a69f;
+  --ant-table-header-icon-color: rgba(168, 166, 159, 0.65);
+  --ant-table-header-icon-hover-color: rgba(247, 246, 243, 0.65);
 }
 :root[data-mode="dark"] .fuse.ant-spin {
   --ant-color-text-light-solid: #ffffff;
@@ -844,15 +844,15 @@
 :root[data-mode="dark"] .fuse.ant-tabs-css-var {
   --ant-tabs-card-bg: rgba(255, 255, 255, 0.04);
   --ant-tabs-ink-bar-color: #8a98ab;
-  --ant-tabs-item-color: #fafaf9;
+  --ant-tabs-item-color: #f7f6f3;
   --ant-tabs-item-selected-color: #8a98ab;
   --ant-tabs-item-hover-color: #cad1db;
   --ant-tabs-item-active-color: #e1e5ea;
 }
 :root[data-mode="dark"] .fuse.ant-tag {
   --ant-color-info-border: #263951;
-  --ant-tag-default-bg: #2e2b2a;
-  --ant-tag-default-color: #fafaf9;
+  --ant-tag-default-bg: #32312f;
+  --ant-tag-default-color: #f7f6f3;
   --ant-tag-solid-text-color: #000;
 }
 :root[data-mode="dark"] .fuse.ant-picker-css-var {
@@ -860,10 +860,10 @@
   --ant-date-picker-active-border-color: #8a98ab;
   --ant-date-picker-hover-border-color: #cad1db;
   --ant-date-picker-active-shadow: 0 0 0 2px rgba(0, 5, 20, 0.99);
-  --ant-date-picker-error-active-shadow: 0 0 0 2px rgba(91, 0, 2, 0.67);
-  --ant-date-picker-warning-active-shadow: 0 0 0 2px rgba(86, 56, 0, 0.26);
-  --ant-date-picker-hover-bg: #1c1917;
-  --ant-date-picker-active-bg: #1c1917;
+  --ant-date-picker-error-active-shadow: 0 0 0 2px rgba(83, 0, 2, 0.74);
+  --ant-date-picker-warning-active-shadow: 0 0 0 2px rgba(59, 36, 0, 0.41);
+  --ant-date-picker-hover-bg: #201f1d;
+  --ant-date-picker-active-bg: #201f1d;
   --ant-date-picker-cell-hover-bg: rgba(255, 255, 255, 0.08);
   --ant-date-picker-cell-active-with-range-bg: #000514;
   --ant-date-picker-cell-hover-with-range-bg: #f2f3f6;
@@ -873,10 +873,10 @@
   --ant-date-picker-multiple-selector-bg-disabled: #292524;
 }
 :root[data-mode="dark"] .fuse.ant-timeline {
-  --ant-timeline-tail-color: #292524;
+  --ant-timeline-tail-color: #34332f;
 }
 :root[data-mode="dark"] .fuse.ant-steps {
-  --ant-steps-wait-icon-color: #a6a09b;
+  --ant-steps-wait-icon-color: #a8a69f;
   --ant-steps-wait-icon-bg-color: rgba(255, 255, 255, 0.12);
   --ant-steps-finish-icon-bg-color: #000514;
   --ant-steps-finish-icon-border-color: #000514;
@@ -890,37 +890,37 @@
 }
 :root[data-mode="dark"] .fuse.ant-btn {
   --ant-color-primary-border: #04142a;
-  --ant-button-blue-shadow-color: 0 2px 0 rgba(0, 28, 77, 0.39);
-  --ant-button-purple-shadow-color: 0 2px 0 rgba(20, 0, 81, 0.24);
-  --ant-button-cyan-shadow-color: 0 2px 0 rgba(0, 46, 54, 0.39);
-  --ant-button-green-shadow-color: 0 2px 0 rgba(1, 70, 0, 0.22);
-  --ant-button-magenta-shadow-color: 0 2px 0 rgba(82, 0, 65, 0.24);
-  --ant-button-pink-shadow-color: 0 2px 0 rgba(82, 0, 65, 0.24);
-  --ant-button-red-shadow-color: 0 2px 0 rgba(78, 0, 16, 0.28);
-  --ant-button-orange-shadow-color: 0 2px 0 rgba(86, 40, 0, 0.26);
-  --ant-button-yellow-shadow-color: 0 2px 0 rgba(86, 75, 0, 0.26);
-  --ant-button-volcano-shadow-color: 0 2px 0 rgba(86, 13, 0, 0.26);
-  --ant-button-geekblue-shadow-color: 0 2px 0 rgba(0, 16, 79, 0.32);
-  --ant-button-lime-shadow-color: 0 2px 0 rgba(40, 75, 0, 0.26);
-  --ant-button-gold-shadow-color: 0 2px 0 rgba(86, 56, 0, 0.26);
+  --ant-button-blue-shadow-color: 0 2px 0 rgba(0, 20, 61, 0.47);
+  --ant-button-purple-shadow-color: 0 2px 0 rgba(17, 0, 50, 0.39);
+  --ant-button-cyan-shadow-color: 0 2px 0 rgba(0, 35, 42, 0.47);
+  --ant-button-green-shadow-color: 0 2px 0 rgba(6, 42, 0, 0.38);
+  --ant-button-magenta-shadow-color: 0 2px 0 rgba(55, 0, 39, 0.39);
+  --ant-button-pink-shadow-color: 0 2px 0 rgba(55, 0, 39, 0.39);
+  --ant-button-red-shadow-color: 0 2px 0 rgba(56, 0, 10, 0.42);
+  --ant-button-orange-shadow-color: 0 2px 0 rgba(59, 26, 0, 0.41);
+  --ant-button-yellow-shadow-color: 0 2px 0 rgba(59, 48, 0, 0.41);
+  --ant-button-volcano-shadow-color: 0 2px 0 rgba(59, 9, 0, 0.41);
+  --ant-button-geekblue-shadow-color: 0 2px 0 rgba(0, 9, 59, 0.4);
+  --ant-button-lime-shadow-color: 0 2px 0 rgba(30, 48, 0, 0.41);
+  --ant-button-gold-shadow-color: 0 2px 0 rgba(59, 36, 0, 0.41);
   --ant-button-primary-color: #000514;
   --ant-button-danger-color: #460809;
-  --ant-button-border-color-disabled: #292524;
-  --ant-button-default-ghost-color: #1c1917;
-  --ant-button-default-ghost-border-color: #1c1917;
+  --ant-button-border-color-disabled: #34332f;
+  --ant-button-default-ghost-color: #201f1d;
+  --ant-button-default-ghost-border-color: #201f1d;
   --ant-button-group-border-color: #cad1db;
-  --ant-button-text-text-color: #fafaf9;
-  --ant-button-text-text-hover-color: #fafaf9;
-  --ant-button-text-text-active-color: #fafaf9;
+  --ant-button-text-text-color: #f7f6f3;
+  --ant-button-text-text-hover-color: #f7f6f3;
+  --ant-button-text-text-active-color: #f7f6f3;
   --ant-button-text-hover-bg: rgba(255, 255, 255, 0.08);
-  --ant-button-default-color: #fafaf9;
-  --ant-button-default-bg: #1c1917;
-  --ant-button-default-border-color: #79716b;
-  --ant-button-default-border-color-disabled: #79716b;
-  --ant-button-default-hover-bg: #1c1917;
+  --ant-button-default-color: #f7f6f3;
+  --ant-button-default-bg: #201f1d;
+  --ant-button-default-border-color: #7d7b75;
+  --ant-button-default-border-color-disabled: #7d7b75;
+  --ant-button-default-hover-bg: #201f1d;
   --ant-button-default-hover-color: #cad1db;
   --ant-button-default-hover-border-color: #cad1db;
-  --ant-button-default-active-bg: #1c1917;
+  --ant-button-default-active-bg: #201f1d;
   --ant-button-default-active-color: #e1e5ea;
   --ant-button-default-active-border-color: #e1e5ea;
   --ant-button-solid-text-color: #000;
@@ -932,18 +932,18 @@
 }
 :root[data-mode="dark"] .fuse.ant-tree {
   --ant-tree-node-hover-bg: rgba(255, 255, 255, 0.08);
-  --ant-tree-node-hover-color: #fafaf9;
+  --ant-tree-node-hover-color: #f7f6f3;
   --ant-tree-node-selected-bg: #000514;
-  --ant-tree-node-selected-color: #fafaf9;
+  --ant-tree-node-selected-color: #f7f6f3;
   --ant-tree-directory-node-selected-color: #000514;
   --ant-tree-directory-node-selected-bg: #8a98ab;
 }
 :root[data-mode="dark"] .fuse.ant-select-css-var {
-  --ant-select-option-selected-color: #fafaf9;
+  --ant-select-option-selected-color: #f7f6f3;
   --ant-select-option-selected-bg: #000514;
   --ant-select-option-active-bg: rgba(255, 255, 255, 0.08);
-  --ant-select-selector-bg: #1c1917;
-  --ant-select-clear-bg: #1c1917;
+  --ant-select-selector-bg: #201f1d;
+  --ant-select-clear-bg: #201f1d;
   --ant-select-multiple-item-bg: rgba(255, 255, 255, 0.12);
   --ant-select-multiple-selector-bg-disabled: #292524;
   --ant-select-hover-border-color: #cad1db;
@@ -952,12 +952,12 @@
 }
 :root[data-mode="dark"] .fuse.ant-tree-select-css-var {
   --ant-tree-select-node-hover-bg: rgba(255, 255, 255, 0.08);
-  --ant-tree-select-node-hover-color: #fafaf9;
+  --ant-tree-select-node-hover-color: #f7f6f3;
   --ant-tree-select-node-selected-bg: #000514;
-  --ant-tree-select-node-selected-color: #fafaf9;
+  --ant-tree-select-node-selected-color: #f7f6f3;
 }
 :root[data-mode="dark"] .fuse.ant-upload-wrapper {
   --ant-color-text-light-solid: #ffffff;
-  --ant-upload-actions-color: #a6a09b;
+  --ant-upload-actions-color: #a8a69f;
 }
-/* tw-fuse 3c6e80737094 */
+/* tw-fuse 9605e9903868 */

@@ -1,6 +1,6 @@
-export const contactLimits = { name: 80, email: 120, message: 4000, links: 2, minimumMs: 3000 };
+const contactLimits = { name: 80, email: 120, message: 4000, links: 2, minimumMs: 3000 };
 
-export const mockNames = [
+const mockNames = [
   "test",
   "tests",
   "testing",
@@ -30,7 +30,7 @@ export const mockNames = [
   "no-reply",
 ];
 
-export const mockDomains = [
+const mockDomains = [
   "example.com",
   "example.net",
   "example.org",
@@ -53,3 +53,7 @@ export const mockDomains = [
   "trashmail.com",
   "sharklasers.com",
 ];
+
+export const contactRules = { limits: contactLimits, mockNames, mockDomains };
+
+export type ContactRules = typeof contactRules;

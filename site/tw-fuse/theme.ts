@@ -153,18 +153,18 @@ export const theme = {
       colorPrimaryTextHover: "#cad1db",
       colorPrimaryText: "#8a98ab",
       colorPrimaryTextActive: "#e1e5ea",
-      colorBgLayout: "#0c0a09",
-      colorBgContainer: "#1c1917",
-      colorBgElevated: "#1c1917",
-      colorText: "#fafaf9",
-      colorTextSecondary: "#a6a09b",
-      colorBorder: "#79716b",
-      colorBorderSecondary: "#292524",
-      colorSplit: "#292524",
+      colorBgLayout: "#161616",
+      colorBgContainer: "#201f1d",
+      colorBgElevated: "#201f1d",
+      colorText: "#f7f6f3",
+      colorTextSecondary: "#a8a69f",
+      colorBorder: "#7d7b75",
+      colorBorderSecondary: "#34332f",
+      colorSplit: "#34332f",
       colorBgContainerDisabled: "#292524",
       controlItemBgActiveDisabled: "#292524",
       colorTextDisabled: "#79716b",
-      colorBorderDisabled: "#292524",
+      colorBorderDisabled: "#34332f",
       colorError: "#ff6467",
       colorErrorHover: "#ffa2a2",
       colorErrorActive: "#ffc9c9",
@@ -182,9 +182,9 @@ export const theme = {
       colorLink: "#8a98ab",
       colorLinkHover: "#cad1db",
       colorLinkActive: "#e1e5ea",
-      colorTextPlaceholder: "#a6a09b",
-      colorTextTertiary: "#a6a09b",
-      colorTextDescription: "#a6a09b",
+      colorTextPlaceholder: "#a8a69f",
+      colorTextTertiary: "#a8a69f",
+      colorTextDescription: "#a8a69f",
       colorTextLightSolid: "#000514",
     },
     components: {
@@ -246,7 +246,7 @@ export const theme = {
         trackBg: "#292524",
       },
       Switch: {
-        colorTextQuaternary: "#a6a09b",
+        colorTextQuaternary: "#7d7b75",
       },
       Checkbox: {
         borderRadiusSM: 4,
@@ -360,13 +360,13 @@ export const tokens = {
   },
   dark: {
     color: {
-      background: "#0c0a09",
-      surface: "#1c1917",
-      foreground: "#fafaf9",
+      background: "#161616",
+      surface: "#201f1d",
+      foreground: "#f7f6f3",
       muted: "#292524",
-      mutedForeground: "#a6a09b",
-      border: "#292524",
-      input: "#79716b",
+      mutedForeground: "#a8a69f",
+      border: "#34332f",
+      input: "#7d7b75",
       disabledForeground: "#79716b",
       ring: "#8a98ab",
       primary: {
@@ -425,4 +425,4 @@ declare module "tw-fuse/react" {
     tokens: typeof tokens.light;
   }
 }
-// tw-fuse 627f773a5c6c
+// tw-fuse 766fb83886a2

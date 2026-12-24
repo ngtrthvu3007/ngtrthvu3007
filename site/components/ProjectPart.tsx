@@ -6,7 +6,7 @@ type ProjectPartProps = { title: string; paragraphs?: string[]; children?: React
 export function ProjectPart({ title, paragraphs = [], children }: ProjectPartProps) {
   return (
     <section className="rise-in-view mt-12 max-sm:mt-10">
-      <Title level={2} className="mb-4 text-2xl/[1.25] font-medium tracking-[-0.025em] text-balance">
+      <Title level={2} className="mb-4 text-2xl/tight font-medium tracking-tight text-balance">
         {title}
       </Title>
       {paragraphs.map((paragraph) => (

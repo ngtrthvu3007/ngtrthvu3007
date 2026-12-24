@@ -1,7 +1,17 @@
-export type Settings = { announcementCount: number; homeNoteCount: number; notesPerPage: number };
+import "server-only";
+import { cache } from "react";
+import { contactRules } from "@/constants/contact";
+import { readJson } from "./storage";
 
-const defaults: Settings = { announcementCount: 5, homeNoteCount: 4, notesPerPage: 10 };
+export const settingsKey = "content/settings.json";
 
-export async function getSettings(): Promise<Settings> {
-  return defaults;
-}
+export const defaultSettings = { announcementCount: 5, homeNoteCount: 4, notesPerPage: 10, contact: contactRules };
+
+export type Settings = typeof defaultSettings;
+
+export const readStoredSettings = cache(async () => {
+  const stored = await readJson<Partial<Settings>>(settingsKey);
+  return { settings: { ...defaultSettings, ...stored?.value }, version: stored?.version ?? null };
+});
+
+export const getSettings = async (): Promise<Settings> => (await readStoredSettings()).settings;

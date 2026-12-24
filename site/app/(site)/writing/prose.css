@@ -180,6 +180,9 @@
     min-width: 35rem;
     height: auto;
     filter: invert(1) hue-rotate(180deg);
+    :root[data-mode="dark"] & {
+      filter: none;
+    }
   }
 
   .state-grid,

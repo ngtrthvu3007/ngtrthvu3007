@@ -1,10 +1,11 @@
-import { projects } from "@/lib/content";
 import { messages } from "@/lib/messages";
+import { readProjects } from "@/lib/projects";
 import { projectPath } from "@/lib/site";
 import { Link, Paragraph, Title } from "./antd";
 import { ProjectPart } from "./ProjectPart";
 
-export function OtherProjects({ name }: { name: string }) {
+export async function OtherProjects({ name }: { name: string }) {
+  const projects = await readProjects();
   const position = projects.findIndex((project) => project.name === name);
   const others = [...projects.slice(position + 1), ...projects.slice(0, position)].slice(0, 2);
 

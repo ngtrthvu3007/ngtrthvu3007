@@ -21,7 +21,7 @@ export type Project = {
 
 export const stack = ["TypeScript", "React", "Vue", "Next.js", "Node.js", "Go", "PostgreSQL", "AWS", "Claude"];
 
-export const projects: Project[] = [
+export const defaultProjects: Project[] = [
   {
     name: "local-console",
     kind: "infrastructure",
@@ -333,6 +333,8 @@ export const projects: Project[] = [
     },
   },
 ];
+
+export const stackTools = [...new Set([...stack, ...defaultProjects.flatMap((project) => project.stack)])];
 
 export type Release = { project: string; version: string; date: string; prerelease: boolean };
 

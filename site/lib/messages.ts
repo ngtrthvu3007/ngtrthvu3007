@@ -85,6 +85,7 @@ export const messages = {
     sort: "Sort notes by date",
     newest: "Newest",
     oldest: "Oldest",
+    copyCode: "Copy code",
   },
   notFound: {
     title: "Page not found",
@@ -107,7 +108,7 @@ export const messages = {
     emailMock: "Use your real email, so I can reply.",
     emailUnreachable: "This address cannot receive email. Check the part after @.",
     messageMissing: "Write a message.",
-    tooManyLinks: "Please keep it to two links.",
+    tooManyLinks: "Please use fewer links.",
     sent: "Thank you, {name}. Your message has been sent.",
     failed: "That did not go through. Your message is still here: try again, or write to {email}.",
     mailWarning: "Sent from the form on {site}. The sender is not verified: be careful with links and files.",
