@@ -1,4 +1,5 @@
-export type Stage = "released" | "beta" | "building" | "soon";
+import type { ToolsDisplay } from "@/constants/tools";
+
 export type Kind = "app" | "package" | "tool" | "infrastructure" | "experiment";
 export type Media = { src: string; width: number; height: number; alt: string; video?: string };
 export type Story = { title: string; paragraphs: string[] };
@@ -19,7 +20,13 @@ export type Project = {
   outro: Story;
 };
 
-export const stack = ["TypeScript", "React", "Vue", "Next.js", "Node.js", "Go", "PostgreSQL", "AWS", "Claude"];
+export const stack = ["typescript", "react", "vue", "nextjs", "nodejs", "go", "postgresql", "aws", "claude"];
+
+export const toolsDisplay = {
+  intro: "icon-label",
+  projects: "label",
+  outro: "icon-label",
+} satisfies Record<string, ToolsDisplay>;
 
 export const projects: Project[] = [
   {
@@ -30,7 +37,7 @@ export const projects: Project[] = [
     summary: "A web console for AWS on your own machine: S3, Lambda, SQS, SES and 20 more services.",
     description:
       "local-console is a free web console for local AWS development. Read SES emails, SQS messages, DynamoDB tables and Lambda logs on your own machine.",
-    stack: ["TypeScript", "React", "Node.js", "Docker", "Floci"],
+    stack: ["typescript", "react", "nodejs", "docker", "floci"],
     links: [
       { label: "Docs", href: "https://ngtrthvu3007.github.io/local-console/", action: "Read the docs" },
       { label: "GitHub", href: "https://github.com/ngtrthvu3007/local-console" },
@@ -111,7 +118,7 @@ export const projects: Project[] = [
     summary: "One theme for Tailwind CSS v4 and antd, MUI, Mantine or Chakra UI. This site uses it.",
     description:
       "tw-fuse keeps Tailwind CSS v4 and antd, MUI, Mantine or Chakra UI on one theme. Change a colour once, and both sides follow, in light and dark mode.",
-    stack: ["TypeScript", "React", "Tailwind CSS", "Vite", "Next.js"],
+    stack: ["typescript", "react", "tailwindcss", "vite", "nextjs"],
     links: [
       { label: "Docs", href: "https://ngtrthvu3007.github.io/tw-fuse/", action: "Read the docs" },
       { label: "npm", href: "https://www.npmjs.com/package/tw-fuse" },
@@ -168,7 +175,7 @@ export const projects: Project[] = [
     summary: "A free screenshot tool for macOS and Linux. Select, draw, then copy or save.",
     description:
       "snapit is a free, open-source screenshot tool for macOS and Linux. Press a key, select an area, add an arrow or a note, then copy or save it.",
-    stack: ["Rust", "Tauri", "TypeScript", "macOS", "Debian/Ubuntu"],
+    stack: ["rust", "tauri", "typescript", "macos", "debianubuntu"],
     links: [
       { label: "Website", href: "https://ngtrthvu3007.github.io/snapit/" },
       { label: "Download", href: "https://github.com/ngtrthvu3007/snapit/releases", action: "Download" },
@@ -244,7 +251,7 @@ export const projects: Project[] = [
     summary: "Technical docs that link to each other. I am getting it ready for the first beta.",
     description:
       "nodus is a place to write linked technical docs in markdown, with mermaid diagrams and backlinks. It is in development, before its first beta.",
-    stack: ["Go", "PostgreSQL", "Next.js", "Tailwind CSS"],
+    stack: ["go", "postgresql", "nextjs", "tailwindcss"],
     links: [
       { label: "Website", href: "https://nodus.thevudev.site/", action: "Try the early version" },
       { label: "GitHub", href: "https://github.com/ngtrthvu3007/nodus" },
@@ -293,7 +300,7 @@ export const projects: Project[] = [
     summary: "An early experiment: training a small language model from scratch on one GTX 1660 Super.",
     description:
       "lar-slm is my plan to train a small language model from scratch on one GTX 1660 Super, to answer questions about my projects. Nothing to try yet.",
-    stack: ["Python", "PyTorch", "Claude", "Hugging Face", "Ollama"],
+    stack: ["python", "pytorch", "claude", "huggingface", "ollama"],
     links: [{ label: "GitHub", href: "https://github.com/ngtrthvu3007/lar-slm" }],
     intro: {
       title: "Why train a small language model?",

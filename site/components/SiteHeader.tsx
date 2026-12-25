@@ -5,7 +5,7 @@ import { NavLinks } from "./NavLinks";
 
 const { nav } = messages;
 
-const links = [
+export const headerLinks = [
   { label: nav.projects, href: "/#projects" },
   { label: nav.writing, href: site.writing },
   { label: nav.contact, href: "#contact" },
@@ -18,7 +18,7 @@ export function SiteHeader() {
         <Brand />
       </a>
       <nav aria-label={nav.label}>
-        <NavLinks links={links} className="max-sm:gap-x-2.5" linkClassName="py-3 text-sm max-sm:text-tiny" />
+        <NavLinks links={headerLinks} className="max-sm:gap-x-2.5" linkClassName="py-3 text-sm max-sm:text-tiny" />
       </nav>
     </header>
   );

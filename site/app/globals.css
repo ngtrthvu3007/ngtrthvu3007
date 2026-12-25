@@ -4,7 +4,7 @@
   --font-mono: var(--font-geist-mono), ui-monospace, Menlo, Consolas, monospace;
   --text-name: clamp(2.25rem, 6vw, 3rem);
   --text-tiny: 0.8125rem;
-  --color-accent-soft: #8b9bb0;
+  --color-accent-soft: var(--fuse-accent-soft);
   --color-flag-red: #da251d;
   --color-flag-yellow: #ffcd00;
   --animate-rise: rise calc(var(--fuse-duration) * 3.5) var(--fuse-easing) both;
@@ -29,6 +29,13 @@
 }
 
 @layer base {
+  :root {
+    --fuse-accent-soft: #8b9bb0;
+  }
+  /* Folding a long list in the admin must not move the page sideways */
+  html:has(.ant-layout-sider) {
+    scrollbar-gutter: stable;
+  }
   :focus-visible {
     outline: 2px solid var(--fuse-ring);
     outline-offset: 3px;

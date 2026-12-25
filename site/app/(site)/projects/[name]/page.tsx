@@ -12,10 +12,11 @@ import { ProjectStatus } from "@/components/ProjectStatus";
 import { ReleaseItem } from "@/components/ReleaseItem";
 import { StackList } from "@/components/StackList";
 import { site } from "@/constants/site";
-import { projects } from "@/lib/content";
+import { projects, toolsDisplay } from "@/lib/content";
 import { fill, messages } from "@/lib/messages";
 import { pageMetadata } from "@/lib/metadata";
 import { getProjectReleases } from "@/lib/releases";
+import { projectSeo } from "@/lib/seo";
 import { breadcrumb, projectPath } from "@/lib/site";
 
 type ProjectPageProps = { params: Promise<{ name: string }> };
@@ -32,13 +33,7 @@ async function readProject({ params }: ProjectPageProps) {
 }
 
 export async function generateMetadata(props: ProjectPageProps): Promise<Metadata> {
-  const { name, tagline, description, media } = await readProject(props);
-  return pageMetadata(
-    `${name}: ${tagline}`,
-    description,
-    projectPath(name),
-    media && { url: `/img/projects/${name}.jpg`, alt: media.alt },
-  );
+  return pageMetadata(projectSeo(await readProject(props)));
 }
 
 export default async function ProjectPage(props: ProjectPageProps) {
@@ -93,7 +88,7 @@ export default async function ProjectPage(props: ProjectPageProps) {
         <ProjectPart title={intro.title} paragraphs={intro.paragraphs} />
         <ProjectFeatures features={features} />
         <ProjectPart title={outro.title} paragraphs={outro.paragraphs}>
-          <StackList tools={stack} label={text.stackLabel} className="mt-6" />
+          <StackList ids={stack} label={text.stackLabel} display={toolsDisplay.outro} className="mt-6" />
         </ProjectPart>
 
         {releases.length > 0 && (

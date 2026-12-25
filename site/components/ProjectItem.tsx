@@ -1,7 +1,9 @@
-import type { Project, Release } from "@/lib/content";
+import { type Project, type Release, toolsDisplay } from "@/lib/content";
+import { messages } from "@/lib/messages";
 import { projectPath } from "@/lib/site";
 import { Link, Paragraph, Title } from "./antd";
 import { ProjectStatus } from "./ProjectStatus";
+import { StackList } from "./StackList";
 
 export function ProjectItem({ project, release }: { project: Project; release?: Release }) {
   return (
@@ -29,7 +31,7 @@ export function ProjectItem({ project, release }: { project: Project; release?: 
           {project.summary}
         </Paragraph>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-          <p className="font-mono text-tiny/[1.4] text-muted-foreground">{project.stack.join(" · ")}</p>
+          <StackList ids={project.stack} label={messages.projects.stackLabel} display={toolsDisplay.projects} />
           <ul className="flex flex-wrap gap-x-4">
             {project.links.map((link) => (
               <li key={link.label}>

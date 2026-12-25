@@ -11,6 +11,7 @@ import { shareImageSize, site } from "@/constants/site";
 import { fill, messages } from "@/lib/messages";
 import { pageMetadata } from "@/lib/metadata";
 import { readNotes } from "@/lib/notes";
+import { noteSeo } from "@/lib/seo";
 import { breadcrumb, notePath } from "@/lib/site";
 import "../prose.css";
 
@@ -31,17 +32,12 @@ async function readNote({ params }: NotePageProps) {
 
 export async function generateMetadata(props: NotePageProps): Promise<Metadata> {
   const { note } = await readNote(props);
-  const page = pageMetadata(`${note.title} · ${site.name}`, note.description, notePath(note.slug), {
-    url: note.image,
-    alt: note.title,
-  });
+  const page = pageMetadata(noteSeo(note));
   return {
     ...page,
     openGraph: {
       ...page.openGraph,
       type: "article",
-      title: note.title,
-      description: note.shareText,
       publishedTime: note.date,
       modifiedTime: note.updated,
       authors: [`${site.url}/`],

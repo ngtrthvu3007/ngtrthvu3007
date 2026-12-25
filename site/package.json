@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "theme": "tw-fuse generate --yes",
-    "check:seo": "node checkSeo.mjs"
+    "check:seo": "node checkSeo.mjs",
+    "check:admin": "node checkAdmin.mjs"
   },
   "dependencies": {
     "@ant-design/cssinjs": "2.2.0",
@@ -22,7 +23,7 @@
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tw-fuse": "0.4.1"
+    "tw-fuse": "0.4.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",

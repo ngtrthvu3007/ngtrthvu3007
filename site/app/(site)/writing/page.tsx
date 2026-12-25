@@ -5,22 +5,21 @@ import { NoteList } from "@/components/NoteList";
 import { site } from "@/constants/site";
 import { fill, messages } from "@/lib/messages";
 import { pageMetadata } from "@/lib/metadata";
-import { type Note, readNotes } from "@/lib/notes";
+import { readNotes } from "@/lib/notes";
+import { writingSeo } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 import { breadcrumb, notePath } from "@/lib/site";
 
 const { nav, writing } = messages;
 
-const leadFor = (notes: Note[]) => fill(writing.lead, { count: notes.length });
-
 export async function generateMetadata(): Promise<Metadata> {
-  return pageMetadata(`${writing.title} · ${site.name}`, leadFor(await readNotes()), site.writing);
+  return pageMetadata(writingSeo(await readNotes()));
 }
 
 export default async function WritingPage() {
   const notes = await readNotes();
   const { notesPerPage } = await getSettings();
-  const lead = leadFor(notes);
+  const lead = fill(writing.lead, { count: notes.length });
 
   return (
     <>

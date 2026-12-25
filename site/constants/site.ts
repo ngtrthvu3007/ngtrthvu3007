@@ -10,6 +10,7 @@ export const site = {
   feed: "/feed.xml",
   cv: "https://thevudev.site/NguyenTranTheVu_Fullstack_CV.pdf",
   github: "https://github.com/ngtrthvu3007",
+  githubId: 103686648,
   githubAvatar: "https://avatars.githubusercontent.com/u/103686648?v=4&s=192",
   awsCertificate: "https://www.credly.com/badges/73cea865-26ff-427d-9a1c-998f6f9e61cc/public_url",
 };

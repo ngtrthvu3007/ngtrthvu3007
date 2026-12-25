@@ -9,16 +9,17 @@ import { Section } from "@/components/Section";
 import { StackList } from "@/components/StackList";
 import { TypedText } from "@/components/TypedText";
 import { site } from "@/constants/site";
-import { projects, stack } from "@/lib/content";
+import { projects, stack, toolsDisplay } from "@/lib/content";
 import { fill, messages } from "@/lib/messages";
 import { pageMetadata } from "@/lib/metadata";
 import { readNotes } from "@/lib/notes";
 import { getReleases } from "@/lib/releases";
+import { homeSeo } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 
 const { intro, locale, meta } = messages;
 
-export const metadata: Metadata = pageMetadata(meta.title, meta.description, "/");
+export const metadata: Metadata = pageMetadata(homeSeo);
 
 const jsonLd = {
   "@graph": [
@@ -100,7 +101,8 @@ export default async function Home() {
           .
         </Paragraph>
         <StackList
-          tools={stack}
+          ids={stack}
+          display={toolsDisplay.intro}
           label={intro.stackLabel}
           className="mt-6 motion-safe:animate-rise [animation-delay:0.9s]"
         />

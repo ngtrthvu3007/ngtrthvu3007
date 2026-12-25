@@ -1,23 +1,26 @@
-import { patterns } from "@/constants/patterns";
+import { type ToolsDisplay, tools } from "@/constants/tools";
+import { ToolIcon } from "./ToolIcon";
 
-type StackListProps = { tools: string[]; label: string; className?: string };
+type StackListProps = { ids: string[]; label: string; display: ToolsDisplay; className?: string };
 
-export function StackList({ tools, label, className = "" }: StackListProps) {
+export function StackList({ ids, label, display, className = "" }: StackListProps) {
+  const chosen = ids.flatMap((id) => tools.find((tool) => tool.id === id) ?? []);
+
+  if (display === "label")
+    return (
+      <p className={`font-mono text-tiny/[1.4] text-muted-foreground ${className}`}>
+        {chosen.map((tool) => tool.label).join(" · ")}
+      </p>
+    );
+
   return (
     <ul
       aria-label={label}
       className={`flex flex-wrap gap-5 font-mono text-tiny/none text-muted-foreground ${className}`}>
-      {tools.map((tool) => (
-        <li key={tool} className="inline-flex items-center gap-2">
-          <img
-            src={`/stack/${tool.toLowerCase().replace(patterns.iconNameSeparator, "")}.svg`}
-            width="16"
-            height="16"
-            alt=""
-            fetchPriority="low"
-            className="size-4"
-          />
-          {tool}
+      {chosen.map((tool) => (
+        <li key={tool.id} className="inline-flex items-center gap-2">
+          {tool.icon && <ToolIcon src={tool.icon} />}
+          {tool.label}
         </li>
       ))}
     </ul>

@@ -51,7 +51,7 @@ assert.ok(writing.includes('/writing/') && writing.length > 1, 'the sitemap list
 await Promise.all(writing.map(async path => {
   const page = await (await get(path)).text()
   const address = `https://thevudev.site${path}`
-  assert.match(page, /<title>[^<]+ · thevudev\.site<\/title>/, `${path} title`)
+  assert.equal(/<title>[^<]+ · thevudev\.site<\/title>/.test(page), path === '/writing/', `${path} title`)
   assert.match(page, /<meta name="description" content="[^"]+/, `${path} description`)
   assert.ok(page.includes(`<link rel="canonical" href="${address}"/>`), `${path} canonical`)
   assert.ok(page.includes(`<meta property="og:url" content="${address}"/>`), `${path} og:url`)

@@ -9,13 +9,13 @@ import { NavLinks } from "./NavLinks";
 
 const { contact, footer, nav } = messages;
 
-const siteLinks = [
+export const siteLinks = [
   { label: nav.projects, href: "/#projects" },
   { label: nav.writing, href: site.writing },
   { label: nav.rss, href: site.feed },
 ];
 
-const profileLinks = [
+export const profileLinks = [
   { label: nav.github, href: site.github, external: true },
   { label: nav.linkedin, href: site.linkedin, external: true },
   { label: nav.cv, href: site.cv, external: true },
