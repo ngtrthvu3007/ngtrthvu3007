@@ -1,13 +1,13 @@
 "use client";
 import { Form, Input, Select, type SelectProps, Switch } from "antd";
+import { useId } from "react";
 import { patterns } from "@/constants/patterns";
 import { useCatalogs } from "@/hooks/useCatalogs";
-import { useIconFile } from "@/hooks/useIconFile";
-import type { Field, Item } from "@/hooks/useItemList";
+import type { Field, Item, Value } from "@/hooks/useItemList";
 import { adminMessages } from "@/lib/adminMessages";
-import type { MasterKey } from "@/lib/masterData";
+import { fileIn, type MasterKey } from "@/lib/masterData";
 import { ToolIcon } from "../ToolIcon";
-import { useMasterData } from "./MasterDataProvider";
+import { useDraft } from "./DraftProvider";
 import { isSvg, SvgInput } from "./SvgInput";
 
 const { list: text, master: masterText } = adminMessages;
@@ -53,31 +53,33 @@ const ExtensionsInput = ({ value, onChange, ...control }: ExtensionsInputProps) 
 type Chosen = string | string[];
 type MasterSelectProps = {
   from: MasterKey;
+  only?: string;
   multiple: boolean;
   placeholder?: string;
   value?: Chosen;
   onChange?: (value: Chosen) => void;
 };
 
-function MasterSelect({ from, multiple, placeholder = text.choose, ...control }: MasterSelectProps) {
-  const { items, catalog } = useMasterData().master[from];
+function MasterSelect({ from, only = "", multiple, placeholder, ...control }: MasterSelectProps) {
+  const { master } = useDraft();
+  const { items, catalog } = master[from];
   const { catalogOf, byCatalog } = useCatalogs();
-  const fileOf = useIconFile();
   // One catalog at a time: after the first choice, the other catalogs are closed
   const chosen = items.filter(({ id }) => control.value?.includes(id)).map(catalogOf);
+  const allowed = items.filter(({ detail = "" }) => detail.startsWith(only));
   const asOption = (item: Item) => ({
     value: item.id,
     label: item.label,
     disabled: catalog && chosen.length > 0 && !chosen.includes(catalogOf(item)),
   });
   const options: SelectProps["options"] = catalog
-    ? byCatalog(items)
+    ? byCatalog(allowed)
         .filter(({ items: found }) => found.length)
         .map(({ label, items: found }) => ({ label, options: found.map(asOption) }))
-    : items.map(asOption);
+    : allowed.map(asOption);
   const renderItem = ({ value }: { value?: string | number }) => {
     const item = items.find(({ id }) => id === value);
-    const file = item && fileOf(item);
+    const file = item && fileIn(master, item);
     return (
       <span className="inline-flex items-center gap-2">
         {file && <ToolIcon src={file} />}
@@ -89,10 +91,10 @@ function MasterSelect({ from, multiple, placeholder = text.choose, ...control }:
   return (
     <Select<Chosen>
       {...control}
-      allowClear={from === "icons" || from === "images"}
+      allowClear={from === "icons" || from === "images" || Boolean(placeholder)}
       mode={multiple ? "multiple" : undefined}
       showSearch={{ optionFilterProp: "label" }}
-      placeholder={placeholder}
+      placeholder={placeholder ?? text.choose}
       options={options}
       optionRender={renderItem}
       labelRender={renderItem}
@@ -101,46 +103,84 @@ function MasterSelect({ from, multiple, placeholder = text.choose, ...control }:
 }
 
 export const FieldItems = ({ fields }: { fields: Field[] }) =>
-  fields.map((field) => (
-    <Form.Item
-      key={field.name}
-      name={field.name}
-      label={field.label}
-      extra={field.hint ?? (field.extensions && text.extensionsHint)}
-      initialValue={field.value}
-      valuePropName={field.toggle ? "checked" : undefined}
-      rules={
-        field.extensions
-          ? extensions
-          : [
-              ...(field.required ? [required] : []),
-              ...(field.link ? [link] : []),
-              ...(field.svg ? [svg] : []),
-              ...(field.taken ? [notTaken(field.taken)] : []),
-            ]
-      }>
-      {field.from ? (
-        <MasterSelect from={field.from} multiple={Array.isArray(field.value)} placeholder={field.placeholder} />
-      ) : field.options ? (
-        <Select options={field.options} />
-      ) : field.extensions ? (
-        <ExtensionsInput />
-      ) : field.svg ? (
-        <SvgInput />
-      ) : field.toggle ? (
-        <Switch />
-      ) : (
-        <Input.TextArea
-          autoSize
-          placeholder={field.placeholder}
-          count={field.limit ? { show: true, max: field.limit } : undefined}
-        />
-      )}
-    </Form.Item>
-  ));
+  fields.map((field) => {
+    const hint = field.hint ?? (field.extensions && text.extensionsHint);
+    const item = (
+      <Form.Item
+        key={field.name}
+        name={field.name}
+        label={field.label}
+        extra={hint && <span className="block text-tiny/[1.5]">{hint}</span>}
+        initialValue={field.value}
+        valuePropName={field.toggle ? "checked" : undefined}
+        rules={
+          field.extensions
+            ? extensions
+            : [
+                ...(field.required ? [required] : []),
+                ...(field.link ? [link] : []),
+                ...(field.svg ? [svg] : []),
+                ...(field.taken ? [notTaken(field.taken)] : []),
+              ]
+        }>
+        {field.from ? (
+          <MasterSelect
+            from={field.from}
+            only={field.only}
+            multiple={Array.isArray(field.value)}
+            placeholder={field.placeholder}
+          />
+        ) : field.options ? (
+          <Select
+            options={field.options}
+            mode={Array.isArray(field.value) ? "multiple" : undefined}
+            showSearch={Array.isArray(field.value) && { optionFilterProp: "label" }}
+          />
+        ) : field.extensions ? (
+          <ExtensionsInput />
+        ) : field.svg ? (
+          <SvgInput />
+        ) : field.toggle ? (
+          <Switch />
+        ) : field.day ? (
+          <Input type="date" className="w-48" />
+        ) : (
+          <Input.TextArea
+            autoSize
+            placeholder={field.placeholder}
+            count={
+              field.limit
+                ? {
+                    show: true,
+                    max: field.limit,
+                    // An empty field uses the text of its placeholder, so that is what counts
+                    strategy: (typed) => (typed.trim() || field.placeholder || "").length,
+                  }
+                : undefined
+            }
+          />
+        )}
+      </Form.Item>
+    );
+    return field.when ? (
+      <Form.Item key={field.name} noStyle shouldUpdate>
+        {({ getFieldValue }) => field.when?.(getFieldValue) && item}
+      </Form.Item>
+    ) : (
+      item
+    );
+  });
 
-export const Fields = ({ fields }: { fields: Field[] }) => (
-  <Form layout="vertical" component="div" className="flex flex-col gap-4">
+type FieldsProps = { fields: Field[]; onChange?: (values: Record<string, Value>) => void };
+
+// The name keeps the ids of two forms on one screen apart. Without it a label can point into the other form.
+export const Fields = ({ fields, onChange }: FieldsProps) => (
+  <Form
+    name={useId()}
+    layout="vertical"
+    component="div"
+    onValuesChange={(changed) => onChange?.(changed)}
+    className="flex flex-col gap-4">
     <FieldItems fields={fields} />
   </Form>
 );

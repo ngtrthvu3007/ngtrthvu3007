@@ -11,7 +11,7 @@ export default async function MasterScreen({ params }: { params: Promise<{ type:
   if (!isMasterTab(type)) notFound();
 
   return (
-    <AdminScreen title={text.title} lead={text.lead}>
+    <AdminScreen title={text.title} lead={text.lead} saves>
       <MasterTabs type={type} />
     </AdminScreen>
   );

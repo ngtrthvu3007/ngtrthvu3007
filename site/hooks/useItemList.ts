@@ -6,6 +6,7 @@ export type Field = {
   label: string;
   value?: Value;
   from?: MasterKey;
+  only?: string;
   options?: { value: string; label: string }[];
   required?: boolean;
   taken?: string[];
@@ -13,22 +14,27 @@ export type Field = {
   link?: boolean;
   extensions?: boolean;
   toggle?: boolean;
+  day?: boolean;
   placeholder?: string;
   hint?: string;
   limit?: number;
+  // Only shown while the other fields of the form allow it
+  when?: (valueOf: (name: string) => Value) => boolean;
 };
 export type Detail = Pick<Field, "label" | "required" | "link">;
 export type Item = {
   id: string;
   label: string;
+  short?: string;
   detail?: string;
   icon?: string;
+  picture?: string;
   file?: string;
   bytes?: number;
   external?: boolean;
+  version?: string;
   extensions?: string[];
   catalog?: string;
-  topics?: string[];
   href?: string;
   hidden?: boolean;
   fixed?: boolean;

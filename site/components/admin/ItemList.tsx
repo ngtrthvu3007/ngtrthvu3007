@@ -1,28 +1,27 @@
 "use client";
-import { Fragment, type ReactNode, useState } from "react";
+import { Fragment, useState } from "react";
 import {
   ArrowDownOutlined,
   ArrowUpOutlined,
   DeleteOutlined,
-  EditOutlined,
   ExportOutlined,
   PlusOutlined,
   RightOutlined,
 } from "@ant-design/icons";
-import { Button, Empty, Flex, Popconfirm, Select, Switch, Tag } from "antd";
+import { Button, Empty, Flex, Popconfirm, Switch, Tag } from "antd";
 import { useCatalogs } from "@/hooks/useCatalogs";
-import { useIconFile } from "@/hooks/useIconFile";
 import { type Detail, type Field, type Item, type ItemsUpdate, useItemList } from "@/hooks/useItemList";
 import { adminMessages } from "@/lib/adminMessages";
-import type { MasterKey } from "@/lib/masterData";
+import { fileIn, type MasterKey, type MasterType } from "@/lib/masterData";
 import { fill } from "@/lib/messages";
 import { ToolIcon } from "../ToolIcon";
-import { LinkButton } from "./LinkButton";
-import { useMasterData } from "./MasterDataProvider";
+import { HiddenIcon } from "./HiddenIcon";
+import { useDraft } from "./DraftProvider";
+import { EditButton } from "./EditButton";
 import { SearchBox } from "./SearchBox";
 import { useSidePanel } from "./SidePanel";
 
-const { list: text, master: masterText } = adminMessages;
+const { links: linksText, list: text, master: masterText } = adminMessages;
 
 type ListOptions = {
   canAdd?: boolean;
@@ -30,39 +29,52 @@ type ListOptions = {
   newFields?: Field[];
   detail?: Detail;
 };
-type ItemEditorProps = ListOptions & {
-  items: Item[];
-  onChange: (update: ItemsUpdate) => void;
-  icon?: boolean;
-  external?: boolean;
-  extensions?: boolean;
-  catalog?: boolean;
-  canHide?: boolean;
-  removeAsk?: string;
-  picker?: ReactNode;
-  searchLabel?: string;
-};
+type PlainOptions = Omit<MasterType, "label" | "items">;
+type ItemEditorProps = ListOptions &
+  PlainOptions & {
+    items: Item[];
+    onChange: (update: ItemsUpdate) => void;
+    canHide?: boolean;
+    removeAsk?: string;
+    searchLabel?: string;
+  };
 
 const lineBelow = ({ label, detail, fields }: Item) => {
   const title = fields?.find(({ name }) => name === "title")?.value;
   return detail || (title !== label && title);
 };
 
-function ItemEditor({
+export const plainFields = (
+  item: Item,
+  { short, catalog, detail, extensions, external, icon, picture, version }: PlainOptions,
+): Field[] => [
+  { name: "label", label: text.label, value: item.label, required: true },
+  ...(short ? [{ name: "short", label: text.short, value: item.short, required: true }] : []),
+  ...(catalog
+    ? [{ name: "catalog", label: text.catalog, value: item.catalog, from: "catalogs" as const, required: true }]
+    : []),
+  ...(detail ? [{ ...detail, name: "detail", value: item.detail }] : []),
+  ...(extensions
+    ? [{ name: "extensions", label: text.extensions, value: item.extensions ?? [], extensions: true, required: true }]
+    : []),
+  ...(external ? [{ name: "external", label: text.external, value: item.external, toggle: true }] : []),
+  ...(icon ? [{ name: "icon", label: text.icon, value: item.icon, from: "icons" as const }] : []),
+  ...(picture ? [{ name: "picture", label: text.picture, value: item.picture, from: "images" as const }] : []),
+  ...(version
+    ? [{ name: "version", label: linksText.version, value: item.version, hint: linksText.versionHint }]
+    : []),
+];
+
+export function ItemEditor({
   items,
   onChange,
   canAdd = true,
   addLabel = text.add,
   newFields,
-  detail,
-  icon,
-  external,
-  extensions,
-  catalog,
   canHide = true,
   removeAsk = text.removeAsk,
-  picker,
   searchLabel,
+  ...options
 }: ItemEditorProps) {
   const { save, remove, toggle, move } = useItemList(onChange);
   const { openId, openPanel, closePanel } = useSidePanel();
@@ -73,30 +85,17 @@ function ItemEditor({
     [item.label, item.detail, ...(item.extensions ?? [])].some((part) => part?.toLowerCase().includes(wanted)),
   );
   const { byCatalog } = useCatalogs();
-  const fileOf = useIconFile();
   const groups =
-    catalog || items.some(({ topics }) => topics)
-      ? byCatalog(shown).filter(({ id, items: found }) => found.length || (catalog && id && !wanted))
+    options.catalog
+      ? byCatalog(shown).filter(({ id, items: found }) => found.length || (id && !wanted))
       : [{ id: undefined, label: undefined, items: shown }];
-  const { tools } = useMasterData().master;
+  const { master } = useDraft();
 
-  const plainFields = (item: Item): Field[] => [
-    { name: "label", label: text.label, value: item.label, required: true },
-    ...(catalog
-      ? [{ name: "catalog", label: text.catalog, value: item.catalog, from: "catalogs" as const, required: true }]
-      : []),
-    ...(detail ? [{ ...detail, name: "detail", value: item.detail }] : []),
-    ...(extensions
-      ? [{ name: "extensions", label: text.extensions, value: item.extensions ?? [], extensions: true, required: true }]
-      : []),
-    ...(external ? [{ name: "external", label: text.external, value: item.external, toggle: true }] : []),
-    ...(icon ? [{ name: "icon", label: text.icon, value: item.icon, from: "icons" as const }] : []),
-  ];
   const edit = (item: Item, afterSave?: () => void) =>
     openPanel({
       id: item.id,
       title: item.label ? fill(text.edit, { name: item.label }) : addLabel,
-      fields: item.fields ?? plainFields(item),
+      fields: item.fields ?? plainFields(item, options),
       onSave: (values) => {
         save(item, values);
         afterSave?.();
@@ -118,7 +117,7 @@ function ItemEditor({
   const chosenTools = ({ fields = [] }: Item) =>
     fields.flatMap(({ from, value }) =>
       from === "tools" && Array.isArray(value)
-        ? value.flatMap((id) => tools.items.find((tool) => tool.id === id) ?? [])
+        ? value.flatMap((id) => master.tools.items.find((tool) => tool.id === id) ?? [])
         : [],
     );
 
@@ -126,8 +125,7 @@ function ItemEditor({
     <>
       <Flex wrap justify="end" gap="small" className="mb-3 empty:hidden">
         {searchLabel && <SearchBox label={searchLabel} value={query} onChange={setQuery} />}
-        {picker}
-        {canAdd && !picker && (
+        {canAdd && (
           <Button icon={<PlusOutlined />} onClick={add}>
             {addLabel}
           </Button>
@@ -142,17 +140,21 @@ function ItemEditor({
             {found.map((item, index) => {
               const name = item.label;
               const below = lineBelow(item);
-              const iconFile = fileOf(item);
-              const chosen = chosenTools(item).map((tool) => ({ ...tool, src: fileOf(tool) }));
+              const iconFile = fileIn(master, item);
+              const chosen = chosenTools(item).map((tool) => ({ ...tool, src: fileIn(master, tool) }));
               const display = item.fields?.find((field) => field.name === "toolsDisplay")?.value;
               return (
                 <li
                   key={item.id}
                   data-item={item.id}
-                  className={`-mx-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-border px-3 py-2 ${
+                  className={`row-line -mx-3 flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 ${
                     item.id === openId ? "bg-surface" : ""
                   }`}>
-                  {iconFile && <ToolIcon src={iconFile} />}
+                  {iconFile && (
+                    <span className={item.hidden ? "opacity-50" : ""}>
+                      <ToolIcon src={iconFile} />
+                    </span>
+                  )}
                   <div className={`min-w-0 flex-1 basis-60 ${item.hidden ? "opacity-50" : ""}`}>
                     <p className="text-sm font-medium wrap-anywhere">
                       {name}
@@ -191,10 +193,15 @@ function ItemEditor({
                     )}
                   </div>
                   <Flex align="center" className="ms-auto">
+                    {item.hidden && (
+                      <span className="me-2 text-sm">
+                        <HiddenIcon />
+                      </span>
+                    )}
                     {canHide && (
                       <Switch
                         size="small"
-                        className="me-2"
+                        className="me-2 after:absolute after:-inset-2"
                         checked={!item.hidden}
                         onChange={() => toggle(item.id)}
                         aria-label={fill(text.visible, { name })}
@@ -214,21 +221,7 @@ function ItemEditor({
                       disabled={index === found.length - 1 || Boolean(wanted)}
                       onClick={() => move(items.indexOf(item), items.indexOf(found[index + 1]))}
                     />
-                    {item.href ? (
-                      <LinkButton
-                        type="text"
-                        icon={<EditOutlined />}
-                        aria-label={fill(text.edit, { name })}
-                        href={item.href}
-                      />
-                    ) : (
-                      <Button
-                        type="text"
-                        icon={<EditOutlined />}
-                        aria-label={fill(text.edit, { name })}
-                        onClick={() => edit(item)}
-                      />
-                    )}
+                    <EditButton name={name} href={item.href} onClick={() => edit(item)} />
                     {!item.fixed && (
                       <Popconfirm
                         title={fill(removeAsk, { name })}
@@ -275,7 +268,7 @@ export function ItemList({ items: initial, ...options }: ListOptions & { items: 
 }
 
 export function MasterList({ type }: { type: MasterKey }) {
-  const { master, updateMaster } = useMasterData();
+  const { master, updateMaster } = useDraft();
   const { items, label, ...options } = master[type];
 
   return (
@@ -286,35 +279,6 @@ export function MasterList({ type }: { type: MasterKey }) {
       canHide={false}
       searchLabel={fill(masterText.search, { name: label })}
       removeAsk={masterText.removeAsk}
-    />
-  );
-}
-
-// A list of items chosen from master data: names and addresses are only edited there
-export function PickedList({ from, ids }: { from: MasterKey; ids: string[] }) {
-  const { items: choices, label } = useMasterData().master[from];
-  const [picked, setPicked] = useState<Pick<Item, "id" | "hidden">[]>(ids.map((id) => ({ id })));
-  const items = picked.flatMap(({ id, hidden }) => {
-    const choice = choices.find((item) => item.id === id);
-    return choice ? [{ ...choice, hidden, href: `/admin/master/${from}/` }] : [];
-  });
-  const unused = choices.filter(({ id }) => !items.some((item) => item.id === id));
-
-  return (
-    <ItemEditor
-      items={items}
-      onChange={(update) => setPicked(update(items))}
-      picker={
-        <Select
-          value={null}
-          showSearch={{ optionFilterProp: "label" }}
-          placeholder={fill(text.pick, { name: label })}
-          aria-label={fill(text.pick, { name: label })}
-          options={unused.map(({ id, label: name }) => ({ value: id, label: name }))}
-          onChange={(id) => id && setPicked([...items, { id }])}
-          className="w-72 max-w-full"
-        />
-      }
     />
   );
 }

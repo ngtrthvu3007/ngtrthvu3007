@@ -4,10 +4,16 @@ import { useRouter } from "next/navigation";
 import { isMasterTab, type MasterKey } from "@/lib/masterData";
 import { IconStore } from "./IconStore";
 import { MasterList } from "./ItemList";
-import { useMasterData } from "./MasterDataProvider";
+import { LogoSettings } from "./LogoSettings";
+import { useDraft } from "./DraftProvider";
+
+const contentOf = (type: MasterKey) => {
+  if (type === "logo") return <LogoSettings />;
+  return type === "icons" ? <IconStore /> : <MasterList type={type} />;
+};
 
 export function MasterTabs({ type }: { type: MasterKey }) {
-  const { master } = useMasterData();
+  const { master } = useDraft();
   const router = useRouter();
 
   return (
@@ -19,8 +25,8 @@ export function MasterTabs({ type }: { type: MasterKey }) {
         .filter(([key]) => isMasterTab(key))
         .map(([key, { label, items }]) => ({
           key,
-          label: `${label} (${items.length})`,
-          children: key === type && (type === "icons" ? <IconStore /> : <MasterList type={type} />),
+          label: key === "logo" ? label : `${label} (${items.length})`,
+          children: key === type && contentOf(type),
         }))}
     />
   );

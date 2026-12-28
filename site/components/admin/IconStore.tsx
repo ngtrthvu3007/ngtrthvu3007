@@ -6,25 +6,28 @@ import { adminMessages } from "@/lib/adminMessages";
 import { copyPicture, copySvgCode, readSvgCode } from "@/lib/copyIcon";
 import { fill } from "@/lib/messages";
 import { CopyButton } from "./CopyButton";
-import { useMasterData } from "./MasterDataProvider";
+import { useDraft } from "./DraftProvider";
 import { useSidePanel } from "./SidePanel";
 import { StoreBar } from "./StoreBar";
 
 const { list, master: text } = adminMessages;
 
+// The code itself is the address, so an icon is saved together with the rest
+const asFile = (code: string) => `data:image/svg+xml,${encodeURIComponent(code.trim())}`;
+
 // A store of files and nothing else. An icon starts with the name of its file; importing that name again replaces the file.
 // Other items point at the id, so a new name breaks nothing.
 export function IconStore() {
-  const { master, updateMaster } = useMasterData();
+  const { master, updateMaster } = useDraft();
   const { openId, openPanel, closePanel } = useSidePanel();
   const [query, setQuery] = useState("");
   const { items, label } = master.icons;
   const types = master.files.items.find(({ id }) => id === "icon")?.extensions ?? [".svg"];
   const shown = items.filter((icon) => icon.label.toLowerCase().includes(query.trim().toLowerCase()));
 
-  const importFile = (file: File, type: string) => {
+  const importFile = async (file: File, type: string) => {
     const name = file.name.slice(0, -type.length);
-    const icon = { id: crypto.randomUUID(), label: name, file: URL.createObjectURL(file) };
+    const icon = { id: crypto.randomUUID(), label: name, file: asFile(await file.text()) };
     updateMaster("icons", (icons) =>
       icons.some((old) => old.label === name)
         ? icons.map((old) => (old.label === name ? { ...icon, id: old.id } : old))
@@ -50,10 +53,7 @@ export function IconStore() {
       onSave: (values) => {
         const next = {
           label: String(values.label).trim(),
-          file:
-            values.code === code
-              ? file
-              : URL.createObjectURL(new Blob([String(values.code).trim()], { type: "image/svg+xml" })),
+          file: values.code === code ? file : asFile(String(values.code)),
         };
         updateMaster("icons", (icons) => icons.map((icon) => (icon.id === id ? { ...icon, ...next } : icon)));
       },
