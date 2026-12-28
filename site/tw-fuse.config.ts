@@ -33,13 +33,6 @@ export default {
       token: {
         fontSize: 16,
         fontWeightStrong: 500,
-        colorPrimaryBgHover: "var(--fuse-primary-subtle)",
-        colorInfoBgHover: "var(--fuse-primary-subtle)",
-        colorErrorBgHover: "var(--fuse-danger-subtle)",
-        colorErrorBgFilledHover: "var(--fuse-danger-subtle)",
-        colorErrorBgActive: "var(--fuse-danger-subtle)",
-        colorSuccessBgHover: "var(--fuse-success-subtle)",
-        colorWarningBgHover: "var(--fuse-warning-subtle)",
       },
       components: {
         Typography: {
