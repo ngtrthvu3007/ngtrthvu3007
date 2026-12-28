@@ -1,5 +1,5 @@
 "use client";
-import { useTypedText } from "@/hooks/useTypedText";
+import { useTypedText } from "@/hooks";
 
 export function TypedText({ text }: { text: string }) {
   const typed = useTypedText(text);

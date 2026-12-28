@@ -1,9 +1,9 @@
 import { AdminScreen } from "@/components/admin/AdminScreen";
 import { ImageStore } from "@/components/admin/ImageStore";
-import { adminMessages } from "@/lib/adminMessages";
-import { imageUses } from "@/lib/images";
+import { adminMessages } from "@/constants/adminMessages";
 import { readNotes } from "@/lib/notes";
 import { getDraft } from "@/lib/siteStore";
+import { imageUses } from "@/utils/imageUses";
 
 const { images: text } = adminMessages;
 

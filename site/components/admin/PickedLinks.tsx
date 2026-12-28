@@ -11,11 +11,12 @@ import {
   MoreOutlined,
   PlusOutlined,
 } from "@ant-design/icons";
-import { type Item, useItemList } from "@/hooks/useItemList";
-import { adminMessages } from "@/lib/adminMessages";
-import type { PickedLink } from "@/lib/layoutRows";
-import { fileIn, linksIn } from "@/lib/masterData";
-import { fill } from "@/lib/messages";
+import { adminMessages } from "@/constants/adminMessages";
+import type { Item } from "@/types/item";
+import type { PickedLink } from "@/types/layout";
+import { itemActions } from "@/utils/itemActions";
+import { fileIn, linksIn } from "@/utils/masterData";
+import { fill } from "@/utils/text";
 import { versionOf } from "../BuiltWith";
 import { ToolIcon } from "../ToolIcon";
 import { ActionMenu, giveFocusBack, hideItem } from "./ActionMenu";
@@ -46,8 +47,8 @@ export function PickedLinks({ id: listId, picked, onChange, inRow, full }: Picke
   const unused = links.filter(({ id }) => !items.some((item) => item.id === id));
   const pick = (chosen: PickedLink[]) => onChange(() => chosen.map(({ id, hidden }) => ({ id, hidden })));
   const add = (id: string) => onChange((old) => [...old, { id }]);
-  const { remove, toggle, move } = useItemList((update) => pick(update(items)));
-  const { save } = useItemList((update) => updateMaster("links", update));
+  const { remove, toggle, move } = itemActions((update) => pick(update(items)));
+  const { save } = itemActions((update) => updateMaster("links", update));
 
   const edit = (item: Item, opener: string, isNew = false) =>
     openPanel({

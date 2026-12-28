@@ -14,21 +14,13 @@ import {
 } from "@ant-design/icons";
 import { Button, Segmented } from "antd";
 import { type CSSProperties, useState } from "react";
-import { adminMessages } from "@/lib/adminMessages";
-import {
-  type Block,
-  blocksOf,
-  changeBlock,
-  fillsColumn,
-  holdsContent,
-  type Kind,
-  placeBlock,
-  levelClass,
-  type Row,
-  shares,
-  sideClass,
-} from "@/lib/layoutRows";
-import { fill } from "@/lib/messages";
+import { adminMessages } from "@/constants/adminMessages";
+import { levelClass, sideClass } from "@/constants/layout";
+import type { Block, Kind, Row } from "@/types/layout";
+import { moved } from "@/utils/items";
+import { blocksOf, changeBlock, fillsColumn, gridColumns, holdsContent, placeBlock } from "@/utils/layout";
+import { optionsOf } from "@/utils/object";
+import { fill } from "@/utils/text";
 import { ActionMenu, giveFocusBack, hideItem } from "./ActionMenu";
 import { useDraft } from "./DraftProvider";
 import { HiddenIcon } from "./HiddenIcon";
@@ -45,7 +37,7 @@ const kinds: Kind[] = ["logo", "links", "text", "contact", "image", "notes", "bu
 const onlyOnce: Kind[] = ["contact"];
 
 type View = keyof typeof text.views;
-const views = Object.entries(text.views).map(([value, label]) => ({ value: value as View, label }));
+const views = optionsOf(text.views);
 
 export function LayoutEditor({ content }: { content: HomeContent }) {
   const { rows, setRows } = useDraft();
@@ -55,7 +47,7 @@ export function LayoutEditor({ content }: { content: HomeContent }) {
 
   const changeRow = (id: string, change: (row: Row) => Row) =>
     setRows((old) => old.map((row) => (row.id === id ? change(row) : row)));
-  const moveRow = (from: number, to: number) => setRows(rows.toSpliced(from, 1).toSpliced(to, 0, rows[from]));
+  const moveRow = (from: number, to: number) => setRows(moved(rows, from, to));
   const confirmed = (name: string) => window.confirm(fill(list.removeAsk, { name }));
 
   // What the open panel says so far. Only for the eye: the menus work on the saved rows.
@@ -142,7 +134,8 @@ export function LayoutEditor({ content }: { content: HomeContent }) {
           if (!confirmed(row.name)) return;
           if ([row, ...blocksOf([row])].some(({ id }) => id === openId)) closePanel();
           setRows(rows.filter(({ id }) => id !== row.id));
-          giveFocusBack((rows[index + 1] ?? rows[index - 1]).id);
+          const next = rows[index + 1] ?? rows[index - 1];
+          if (next) giveFocusBack(next.id);
         },
       },
     ];
@@ -176,7 +169,7 @@ export function LayoutEditor({ content }: { content: HomeContent }) {
         key: "down",
         icon: <ArrowDownOutlined />,
         label: menu.down,
-        disabled: index === row.columns[column].length - 1,
+        disabled: !row.columns[column]?.[index + 1],
         onClick: () => place(row.id, column, index + 1),
       },
       {
@@ -267,7 +260,7 @@ export function LayoutEditor({ content }: { content: HomeContent }) {
               className={`relative grid gap-x-5 gap-y-8 @xl:grid-cols-(--shares) ${levelClass[row.level ?? "top"]} ${
                 row.hidden ? "opacity-50" : ""
               }`}
-              style={{ "--shares": shares(row.widths) } as CSSProperties}>
+              style={{ "--shares": gridColumns(row.widths) } as CSSProperties}>
               {row.columns.map((blocks, column) => (
                 <div
                   key={column}

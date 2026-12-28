@@ -1,10 +1,13 @@
 "use client";
 import { Empty, Flex, Switch, Tag } from "antd";
 import { useState } from "react";
-import type { Field } from "@/hooks/useItemList";
-import { adminMessages } from "@/lib/adminMessages";
-import { fill } from "@/lib/messages";
-import { fallbackSeo, limits, type SeoPage, type SeoValues, seoProblems, withSaved } from "@/lib/seo";
+import { adminMessages } from "@/constants/adminMessages";
+import { limits } from "@/constants/seo";
+import type { Field } from "@/types/item";
+import type { SeoNote, SeoPage, SeoValues } from "@/types/seo";
+import { shown } from "@/utils/items";
+import { fallbackSeo, seoPages, seoProblems, withSaved } from "@/utils/seo";
+import { fill, matches } from "@/utils/text";
 import { useDraft } from "./DraftProvider";
 import { EditButton } from "./EditButton";
 import { SearchBox } from "./SearchBox";
@@ -34,23 +37,21 @@ export const seoFields = (values: SeoValues, own: ReturnType<typeof fallbackSeo>
   { name: "imageAlt", label: text.imageAlt, value: values.imageAlt, placeholder: own.imageAlt },
 ];
 
-export function SeoPages({ pages: original }: { pages: SeoPage[] }) {
-  const { seo, setSeo } = useDraft();
+export function SeoPages({ notes }: { notes: SeoNote[] }) {
+  const { seo, setSeo, projects } = useDraft();
   const { site } = seo;
-  const pages = original.map((page) => withSaved(page, seo));
+  const pages = seoPages(notes, shown(projects)).map((page) => withSaved(page, seo));
   const [query, setQuery] = useState("");
   const [onlyProblems, setOnlyProblems] = useState(false);
   const { openId, openPanel } = useSidePanel();
 
-  const wanted = query.trim().toLowerCase();
   const problems = Object.fromEntries(pages.map((page) => [page.path, seoProblems(page, pages, site)]));
-  const count = pages.filter(({ path }) => problems[path].length).length;
-  const shown = pages.filter(
-    (page) =>
-      (!onlyProblems || problems[page.path].length) &&
-      [page.name, page.path].some((part) => part.toLowerCase().includes(wanted)),
+  const problemsOf = ({ path }: SeoPage) => problems[path] ?? [];
+  const count = pages.filter((page) => problemsOf(page).length).length;
+  const foundPages = pages.filter(
+    (page) => (!onlyProblems || problemsOf(page).length) && matches(query, [page.name, page.path]),
   );
-  const groups = [...new Set(shown.map(({ group }) => group))];
+  const groups = [...new Set(foundPages.map(({ group }) => group))];
 
   const edit = (page: SeoPage) =>
     openPanel({
@@ -71,9 +72,11 @@ export function SeoPages({ pages: original }: { pages: SeoPage[] }) {
           {fill(text.onlyProblems, { count })}
         </label>
       </Flex>
-      {shown.length === 0 && <Empty description={list.noMatch} image={Empty.PRESENTED_IMAGE_SIMPLE} className="mt-6" />}
+      {foundPages.length === 0 && (
+        <Empty description={list.noMatch} image={Empty.PRESENTED_IMAGE_SIMPLE} className="mt-6" />
+      )}
       {groups.map((group) => {
-        const found = shown.filter((page) => page.group === group);
+        const found = foundPages.filter((page) => page.group === group);
         return (
           <section key={group}>
             <h3 className="pt-6 pb-2 text-sm text-muted-foreground">
@@ -92,7 +95,7 @@ export function SeoPages({ pages: original }: { pages: SeoPage[] }) {
                   </div>
                   <Flex wrap align="center" gap={6}>
                     {!page.values.visible && <Tag className="m-0">{text.hiddenShort}</Tag>}
-                    {problems[page.path].map((problem) => (
+                    {problemsOf(page).map((problem) => (
                       <Tag key={problem} color="warning" className="m-0">
                         {problem}
                       </Tag>

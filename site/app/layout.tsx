@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
+import { messages } from "@/constants/messages";
 import { live, site } from "@/constants/site";
-import { messages } from "@/lib/messages";
 import { getSiteData } from "@/lib/siteStore";
 import { FuseProvider } from "@/tw-fuse/provider";
 import "./globals.css";

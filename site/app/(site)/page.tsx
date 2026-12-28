@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import { HomeSections } from "@/components/HomeSections";
 import { JsonLd } from "@/components/JsonLd";
+import { messages } from "@/constants/messages";
+import { homeSeo } from "@/constants/seo";
 import { site } from "@/constants/site";
-import { projects } from "@/lib/content";
-import { messages } from "@/lib/messages";
-import { pageMetadata } from "@/lib/metadata";
 import { readNotes } from "@/lib/notes";
 import { getReleases } from "@/lib/releases";
-import { homeSeo, shownSeo, withSaved } from "@/lib/seo";
-import { author } from "@/lib/site";
-import type { SiteData } from "@/lib/siteData";
 import { getSiteData } from "@/lib/siteStore";
+import type { SiteData } from "@/types/site";
+import { shown } from "@/utils/items";
+import { author } from "@/utils/jsonLd";
+import { pageMetadata } from "@/utils/metadata";
+import { shownSeo, withSaved } from "@/utils/seo";
+import { partsOf } from "@/utils/text";
 
 const { locale } = messages;
 
@@ -39,7 +41,7 @@ const jsonLd = ({ master, seo }: SiteData) => ({
     },
     {
       ...author(seo),
-      alternateName: seo.site.otherNames.split(",").flatMap((name) => name.trim() || []),
+      alternateName: partsOf(seo.site.otherNames, ","),
       jobTitle: seo.site.jobTitle,
       image: site.url + seo.site.portrait,
       sameAs: master.links.items.filter(({ id }) => seo.site.profiles.includes(id)).map(({ detail }) => detail),
@@ -50,8 +52,9 @@ const jsonLd = ({ master, seo }: SiteData) => ({
 export default async function Home() {
   const data = await getSiteData();
   const { home, master } = data;
+  const projects = shown(data.projects);
   const count = Number(home.find(({ id }) => id === "announcements")?.values.count) || 0;
-  const releases = await getReleases(count);
+  const releases = await getReleases(projects, count);
 
   return (
     <>

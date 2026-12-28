@@ -2,19 +2,10 @@
 import { ConfigProvider } from "antd";
 import { createContext, type ReactNode, useContext, useState } from "react";
 import { useTheme } from "tw-fuse/react";
-import {
-  antdTokens,
-  type Area,
-  type ColorId,
-  type Mode,
-  originalPalette,
-  type Palette,
-  paletteCss,
-  type Source,
-  sourceModes,
-  withShades,
-} from "@/lib/colors";
-import type { SiteData } from "@/lib/siteData";
+import { originalPalette, sourceModes } from "@/constants/colors";
+import type { Area, ColorId, Mode, Palette, Source } from "@/types/colors";
+import type { SiteData } from "@/types/site";
+import { antdTokens, paletteCss, withShades } from "@/utils/colors";
 
 type ColorsControl = {
   draft: Palette;

@@ -2,9 +2,9 @@
 import { CodeOutlined, CopyOutlined, DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { Button, Empty, Popconfirm } from "antd";
 import { useState } from "react";
-import { adminMessages } from "@/lib/adminMessages";
-import { copyPicture, copySvgCode, readSvgCode } from "@/lib/copyIcon";
-import { fill } from "@/lib/messages";
+import { adminMessages } from "@/constants/adminMessages";
+import { copyPicture, copySvgCode, readSvgCode } from "@/utils/copyIcon";
+import { fill, matches } from "@/utils/text";
 import { CopyButton } from "./CopyButton";
 import { useDraft } from "./DraftProvider";
 import { useSidePanel } from "./SidePanel";
@@ -23,7 +23,7 @@ export function IconStore() {
   const [query, setQuery] = useState("");
   const { items, label } = master.icons;
   const types = master.files.items.find(({ id }) => id === "icon")?.extensions ?? [".svg"];
-  const shown = items.filter((icon) => icon.label.toLowerCase().includes(query.trim().toLowerCase()));
+  const shown = items.filter((icon) => matches(query, [icon.label]));
 
   const importFile = async (file: File, type: string) => {
     const name = file.name.slice(0, -type.length);

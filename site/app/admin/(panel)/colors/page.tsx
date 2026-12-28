@@ -1,6 +1,6 @@
 import { AdminScreen } from "@/components/admin/AdminScreen";
 import { ColorSettings } from "@/components/admin/ColorSettings";
-import { adminMessages } from "@/lib/adminMessages";
+import { adminMessages } from "@/constants/adminMessages";
 
 const { colors: text } = adminMessages;
 

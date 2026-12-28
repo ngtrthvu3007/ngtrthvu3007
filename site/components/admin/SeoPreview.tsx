@@ -1,10 +1,12 @@
 "use client";
 import { WarningOutlined } from "@ant-design/icons";
 import { useState } from "react";
+import { adminMessages } from "@/constants/adminMessages";
+import { limits } from "@/constants/seo";
 import { shareImageSize, site as address } from "@/constants/site";
-import { adminMessages } from "@/lib/adminMessages";
-import { fill } from "@/lib/messages";
-import { canShare, limits, type SeoPage, shownSeo, type SiteSeo } from "@/lib/seo";
+import type { SeoPage, SiteSeo } from "@/types/seo";
+import { canShare, shownSeo } from "@/utils/seo";
+import { fill } from "@/utils/text";
 
 const { seo: text } = adminMessages;
 

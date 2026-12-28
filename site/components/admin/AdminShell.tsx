@@ -18,8 +18,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, startTransition, useState } from "react";
 import { useTheme } from "tw-fuse/react";
+import { adminMessages } from "@/constants/adminMessages";
 import { signOut } from "@/lib/adminActions";
-import { adminMessages } from "@/lib/adminMessages";
 import { SidePanel } from "./SidePanel";
 import { SiteBrand } from "./SiteBrand";
 

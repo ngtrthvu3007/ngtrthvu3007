@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import { Link, Paragraph, Title } from "@/components/antd";
 import { JsonLd } from "@/components/JsonLd";
 import { NoteList } from "@/components/NoteList";
+import { messages } from "@/constants/messages";
 import { site } from "@/constants/site";
-import { fill, messages } from "@/lib/messages";
-import { pageMetadata } from "@/lib/metadata";
-import { plainNote, summaryOf, topicsIn } from "@/lib/noteData";
 import { readNotes } from "@/lib/notes";
-import { writingSeo } from "@/lib/seo";
-import { author, breadcrumb, notePath } from "@/lib/site";
 import { getSiteData } from "@/lib/siteStore";
+import { author, breadcrumb } from "@/utils/jsonLd";
+import { pageMetadata } from "@/utils/metadata";
+import { plainNote, summaryOf, topicsIn } from "@/utils/note";
+import { notePath } from "@/utils/paths";
+import { writingSeo } from "@/utils/seo";
+import { fill } from "@/utils/text";
 
 const { nav, writing } = messages;
 

@@ -1,5 +1,5 @@
 "use client";
-import { adminMessages } from "@/lib/adminMessages";
+import { adminMessages } from "@/constants/adminMessages";
 import { AdminSection } from "./AdminSection";
 import { useDraft } from "./DraftProvider";
 import { Fields } from "./Fields";

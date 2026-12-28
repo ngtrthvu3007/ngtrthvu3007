@@ -2,8 +2,8 @@
 import { UploadOutlined } from "@ant-design/icons";
 import { Button, Flex, Typography, Upload } from "antd";
 import { useState } from "react";
-import { adminMessages } from "@/lib/adminMessages";
-import { fill } from "@/lib/messages";
+import { adminMessages } from "@/constants/adminMessages";
+import { fill } from "@/utils/text";
 import { SearchBox } from "./SearchBox";
 
 const { master: text } = adminMessages;

@@ -1,5 +1,6 @@
 "use client";
 import {
+  AppstoreOutlined,
   BlockOutlined,
   BoldOutlined,
   CodeOutlined,
@@ -13,23 +14,25 @@ import {
   TableOutlined,
   UndoOutlined,
   UnorderedListOutlined,
+  VideoCameraOutlined,
 } from "@ant-design/icons";
 import { type Editor, EditorContent, type JSONContent, useEditor, useEditorState } from "@tiptap/react";
 import { Alert, Button, Select } from "antd";
 import { type ReactNode, useState } from "react";
-import { adminMessages } from "@/lib/adminMessages";
-import { drawingHtml, pictureSize, sameContent, toEditor, toSite } from "@/lib/noteHtml";
-import { uploadImage } from "@/lib/uploadImage";
-import "@/app/(site)/writing/prose.css";
+import { adminMessages } from "@/constants/adminMessages";
+import { useImageUpload } from "@/hooks/admin";
+import { drawingHtml, sameContent, toEditor, toSite } from "@/utils/noteHtml";
+import { optionsOf } from "@/utils/object";
+import { pictureSize } from "@/utils/picture";
+import "../prose.css";
 import { ActionMenu } from "./ActionMenu";
-import { useDraft } from "./DraftProvider";
 import { noteExtensions } from "./noteExtensions";
 import { useSidePanel } from "./SidePanel";
 
 const { editor: text } = adminMessages;
 
 type Style = keyof typeof text.styles;
-const styles = Object.entries(text.styles).map(([value, label]) => ({ value: value as Style, label }));
+const styles = optionsOf(text.styles);
 
 const styleOf = (editor: Editor): Style | undefined => {
   if (editor.isActive("heading", { level: 2 })) return "h2";
@@ -43,12 +46,21 @@ const setStyle = (editor: Editor, style: Style) => {
   else chain.setParagraph().updateAttributes("paragraph", { lead: style === "lead" }).run();
 };
 
+const emptyColumn: JSONContent = { type: "column", content: [{ type: "paragraph" }] };
+// How deep the column around this place is, or -1
+const columnDepth = (editor: Editor, at: number) => {
+  const spot = editor.state.doc.resolve(at);
+  return Array.from({ length: spot.depth + 1 }, (_, depth) => spot.node(depth).type.name).lastIndexOf("column");
+};
+
 // Goes after the part with the cursor, or in its place when that is an empty line. Not inside: a caption or a cell has
-// no room for it.
+// no room for it. A column does, so there it stays in the column.
 const insertBlock = (editor: Editor, block: JSONContent, at = editor.state.selection.to) => {
   const spot = editor.state.doc.resolve(at);
-  const to = spot.depth ? spot.after(1) : at;
-  const from = spot.depth === 1 && spot.parent.type.name === "paragraph" && !spot.parent.childCount ? spot.before(1) : to;
+  const depth = 1 + Math.max(0, columnDepth(editor, at));
+  const to = spot.depth >= depth ? spot.after(depth) : at;
+  const inEmptyLine = spot.depth === depth && spot.parent.type.name === "paragraph" && !spot.parent.childCount;
+  const from = inEmptyLine ? spot.before(depth) : to;
   editor.chain().focus().insertContentAt({ from, to }, block).run();
 };
 const insertPicture = async (editor: Editor, src: string, alt = "", at?: number) =>
@@ -70,6 +82,8 @@ function Tools({ editor }: { editor: Editor }) {
       callout: editor.isActive("callout"),
       table: editor.isActive("table"),
       picture: editor.isActive("picture"),
+      video: editor.isActive("video"),
+      columns: editor.isActive("columns"),
       nothingChosen: editor.state.selection.empty,
       undo: editor.can().undo(),
       redo: editor.can().redo(),
@@ -115,7 +129,7 @@ function Tools({ editor }: { editor: Editor }) {
       },
     });
   const editPicture = () => {
-    const { src, alt } = now.picture ? editor.getAttributes("picture") : {};
+    const { src, alt }: { src?: string; alt?: string } = now.picture ? editor.getAttributes("picture") : {};
     openPanel({
       id: "note-picture",
       title: text.picture,
@@ -133,6 +147,35 @@ function Tools({ editor }: { editor: Editor }) {
           .run();
       },
     });
+  };
+  const editVideo = () => {
+    const video: Record<string, string | undefined> = now.video ? editor.getAttributes("video") : {};
+    const { src, poster, "aria-label": label } = video;
+    openPanel({
+      id: "note-video",
+      title: text.video,
+      fields: [
+        { name: "src", label: text.videoAddress, value: src, required: true, link: true, hint: text.videoHint },
+        { name: "poster", label: text.poster, value: poster ?? undefined, from: "images", required: true },
+        { name: "label", label: text.videoLabel, value: label ?? "", required: true },
+      ],
+      onSave: async (values) => {
+        const cover = String(values.poster);
+        const next = {
+          src: String(values.src).trim(),
+          poster: cover,
+          "aria-label": String(values.label),
+          ...(await pictureSize(cover)),
+        };
+        if (now.video) chain().updateAttributes("video", next).run();
+        else insertBlock(editor, { type: "video", attrs: next });
+      },
+    });
+  };
+  const addColumn = () => {
+    const { to } = editor.state.selection;
+    const depth = columnDepth(editor, to);
+    if (depth > 0) chain().insertContentAt(editor.state.doc.resolve(to).after(depth), emptyColumn).run();
   };
   const addDrawing = () =>
     openPanel({
@@ -206,7 +249,38 @@ function Tools({ editor }: { editor: Editor }) {
           },
         ]}
       />
+      <ActionMenu
+        id="note-columns"
+        icon={<AppstoreOutlined />}
+        aria-label={text.columns}
+        title={text.columns}
+        className={now.columns ? "bg-primary-subtle text-primary" : ""}
+        items={[
+          {
+            key: "add",
+            label: text.addColumns,
+            disabled: now.columns,
+            onClick: () => insertBlock(editor, { type: "columns", content: [emptyColumn, emptyColumn] }),
+          },
+          { type: "divider" },
+          { key: "box", label: text.addBox, disabled: !now.columns, onClick: addColumn },
+          {
+            key: "lessBox",
+            label: text.removeBox,
+            disabled: !now.columns,
+            onClick: () => chain().deleteNode("column").run(),
+          },
+          {
+            key: "remove",
+            label: text.removeColumns,
+            danger: true,
+            disabled: !now.columns,
+            onClick: () => chain().deleteNode("columns").run(),
+          },
+        ]}
+      />
       {tool(text.picture, <PictureOutlined />, editPicture, now.picture)}
+      {tool(text.video, <VideoCameraOutlined />, editVideo, now.video)}
       {tool(text.drawing, <HighlightOutlined />, addDrawing)}
       {tool(text.undo, <UndoOutlined />, () => chain().undo().run(), undefined, !now.undo)}
       {tool(text.redo, <RedoOutlined />, () => chain().redo().run(), undefined, !now.redo)}
@@ -214,28 +288,22 @@ function Tools({ editor }: { editor: Editor }) {
   );
 }
 
-type RichTextProps = { label: string; html: string; onReady: () => void; onChange: (html: string) => void };
+type RichTextProps = { label: string; html: string; onChange: (html: string) => void };
 
 // The text as the site shows it. It starts with the given HTML and hands back HTML for the site.
-export function RichText({ label, html, onReady, onChange }: RichTextProps) {
-  const { updateMaster } = useDraft();
+export function RichText({ label, html, onChange }: RichTextProps) {
+  const { uploading, upload } = useImageUpload();
   const [locked, setLocked] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [problem, setProblem] = useState("");
 
   const addFiles = (editor: Editor, files: FileList | undefined, at?: number) => {
     const file = [...(files ?? [])].find(({ type }) => type.startsWith("image/"));
     if (!file) return false;
     setProblem("");
-    setUploading(true);
-    uploadImage(file)
-      .then(async ({ image, problem = "" }) => {
-        setProblem(problem);
-        if (!image) return;
-        updateMaster("images", (images) => [image, ...images.filter(({ id }) => id !== image.id)]);
-        await insertPicture(editor, image.id, "", at);
-      })
-      .finally(() => setUploading(false));
+    upload(file).then(({ image, problem = "" }) => {
+      setProblem(problem);
+      if (image) insertPicture(editor, image.id, "", at);
+    });
     return true;
   };
 
@@ -258,7 +326,8 @@ export function RichText({ label, html, onReady, onChange }: RichTextProps) {
     },
     // A text that would come out with something missing is only shown
     onCreate: ({ editor }) => {
-      onReady();
+      // The browser looks for the section of the address before it is there, and the text pushes it down
+      if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
       if (!html || sameContent(html, toSite(editor.getHTML()))) return;
       editor.setEditable(false);
       setLocked(true);
@@ -278,7 +347,7 @@ export function RichText({ label, html, onReady, onChange }: RichTextProps) {
         </div>
       </div>
       <p role="status" className="mt-2 text-tiny text-muted-foreground">
-        {uploading && text.uploading}
+        {uploading > 0 && text.uploading}
       </p>
     </>
   );

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { paletteCss } from "@/lib/colors";
-import { messages } from "@/lib/messages";
+import { messages } from "@/constants/messages";
 import { readNotes } from "@/lib/notes";
 import { getSiteData } from "@/lib/siteStore";
+import { paletteCss } from "@/utils/colors";
 import { ScrollEffects } from "./ScrollEffects";
 import { SiteRows } from "./SiteRows";
 

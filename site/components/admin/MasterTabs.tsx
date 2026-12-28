@@ -1,7 +1,8 @@
 "use client";
 import { Tabs } from "antd";
 import { useRouter } from "next/navigation";
-import { isMasterTab, type MasterKey } from "@/lib/masterData";
+import type { MasterKey } from "@/types/masterData";
+import { isMasterTab } from "@/utils/masterData";
 import { IconStore } from "./IconStore";
 import { MasterList } from "./ItemList";
 import { LogoSettings } from "./LogoSettings";

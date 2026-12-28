@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { LoginCard } from "@/components/admin/LoginCard";
-import { adminMessages } from "@/lib/adminMessages";
+import { adminMessages } from "@/constants/adminMessages";
 import { isAdmin, readLoginConfig } from "@/lib/auth";
 
 type LoginPageProps = { searchParams: Promise<{ error?: string }> };

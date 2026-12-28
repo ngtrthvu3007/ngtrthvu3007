@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Button, Link, Result, Title } from "@/components/antd";
 import { SiteShell } from "@/components/SiteShell";
+import { messages } from "@/constants/messages";
 import { site } from "@/constants/site";
-import { messages } from "@/lib/messages";
 import { getSiteData } from "@/lib/siteStore";
 
 const { nav, notFound } = messages;

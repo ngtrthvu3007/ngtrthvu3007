@@ -1,14 +1,16 @@
 import { SendEmailCommand, SESv2Client } from "@aws-sdk/client-sesv2";
+import { messages } from "@/constants/messages";
 import { site } from "@/constants/site";
-import { readContactMessage } from "@/lib/contact";
 import { canReceiveMail } from "@/lib/mailDomain";
-import { fill, messages } from "@/lib/messages";
+import { isRecord } from "@/utils/check";
+import { readContactMessage } from "@/utils/contact";
+import { fill } from "@/utils/text";
 
 const ses = new SESv2Client({ maxAttempts: 2 });
 
 export async function POST(request: Request) {
-  const input = await request.json().catch(() => null);
-  if (input?.website) return Response.json({ ok: true });
+  const input: unknown = await request.json().catch(() => null);
+  if (isRecord(input) && input.website) return Response.json({ ok: true });
 
   const contact = readContactMessage(input);
   if (!contact) return Response.json({ ok: false }, { status: 400 });

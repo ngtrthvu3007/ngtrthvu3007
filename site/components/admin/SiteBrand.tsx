@@ -1,5 +1,5 @@
 "use client";
-import { fileIn } from "@/lib/masterData";
+import { fileIn } from "@/utils/masterData";
 import { Brand } from "../Brand";
 import { useDraft } from "./DraftProvider";
 
@@ -7,5 +7,5 @@ import { useDraft } from "./DraftProvider";
 export function SiteBrand() {
   const { master } = useDraft();
   const [logo] = master.logo.items;
-  return <Brand name={logo.label} ending={logo.detail} image={fileIn(master, logo)} />;
+  return logo && <Brand name={logo.label} ending={logo.detail} image={fileIn(master, logo)} />;
 }

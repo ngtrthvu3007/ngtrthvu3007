@@ -1,8 +1,8 @@
 "use client";
+import { adminMessages } from "@/constants/adminMessages";
 import { site as siteDetails } from "@/constants/site";
-import type { Value } from "@/hooks/useItemList";
-import { adminMessages } from "@/lib/adminMessages";
-import type { SeoPage } from "@/lib/seo";
+import type { Values } from "@/types/item";
+import type { SeoNote } from "@/types/seo";
 import { AdminSection } from "./AdminSection";
 import { useDraft } from "./DraftProvider";
 import { Fields } from "./Fields";
@@ -13,10 +13,10 @@ const { seo: text } = adminMessages;
 const files = ["/sitemap.xml", "/robots.txt", siteDetails.feed, "/site.webmanifest"];
 
 // The pages fall back to the values of the whole site, so a change there shows on every page at once
-export function SeoEditor({ live, pages }: { live: boolean; pages: SeoPage[] }) {
+export function SeoEditor({ live, notes }: { live: boolean; notes: SeoNote[] }) {
   const { seo, setSeo } = useDraft();
   const { site } = seo;
-  const change = (values: Record<string, Value>) => setSeo((old) => ({ ...old, site: { ...old.site, ...values } }));
+  const change = (values: Values) => setSeo((old) => ({ ...old, site: { ...old.site, ...values } }));
 
   return (
     <>
@@ -46,7 +46,7 @@ export function SeoEditor({ live, pages }: { live: boolean; pages: SeoPage[] }) 
         />
       </AdminSection>
       <AdminSection title={text.allPages}>
-        <SeoPages pages={pages} />
+        <SeoPages notes={notes} />
       </AdminSection>
       <AdminSection title={text.person}>
         <Fields

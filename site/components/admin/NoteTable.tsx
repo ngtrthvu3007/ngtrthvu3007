@@ -4,12 +4,13 @@ import { Alert, Table, Tag } from "antd";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useCatalogs } from "@/hooks/useCatalogs";
-import { adminMessages } from "@/lib/adminMessages";
-import { fill } from "@/lib/messages";
+import { adminMessages } from "@/constants/adminMessages";
+import { useCatalogs } from "@/hooks/admin";
 import { takeNote } from "@/lib/noteActions";
-import { type NoteStatus, type PlainNote, topicsIn } from "@/lib/noteData";
-import { notePath } from "@/lib/site";
+import type { NoteStatus, PlainNote } from "@/types/note";
+import { topicsIn } from "@/utils/note";
+import { notePath } from "@/utils/paths";
+import { fill, matches } from "@/utils/text";
 import { ActionMenu } from "./ActionMenu";
 import { useDraft } from "./DraftProvider";
 import { SearchBox } from "./SearchBox";
@@ -26,11 +27,8 @@ export function NoteTable({ rows }: { rows: NoteRow[] }) {
   const { byCatalog } = useCatalogs();
   const [query, setQuery] = useState("");
   const [problem, setProblem] = useState("");
-  const wanted = query.trim().toLowerCase();
   const labelsOf = ({ tags }: NoteRow) => topicsIn(master, tags).map(({ label }) => label);
-  const shown = rows.filter((row) =>
-    [row.title, row.slug, row.summary, ...labelsOf(row)].some((part) => part.toLowerCase().includes(wanted)),
-  );
+  const shown = rows.filter((row) => matches(query, [row.title, row.slug, row.summary, ...labelsOf(row)]));
   // Topics in their catalog, once there is more than one
   const catalogs = byCatalog(master.topics.items).filter(({ items }) => items.length);
   const topics = catalogs.map(({ id = "", label, items }) => ({
@@ -56,7 +54,7 @@ export function NoteTable({ rows }: { rows: NoteRow[] }) {
         rowKey="slug"
         size="small"
         dataSource={shown}
-        locale={{ emptyText: wanted ? list.noMatch : list.empty }}
+        locale={{ emptyText: query.trim() ? list.noMatch : list.empty }}
         scroll={{ x: "max-content" }}
         pagination={{
           defaultPageSize: 20,

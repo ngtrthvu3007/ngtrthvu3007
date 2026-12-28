@@ -2,20 +2,12 @@
 import { CheckOutlined, CopyOutlined, WarningOutlined } from "@ant-design/icons";
 import { Alert, Button, ColorPicker, Flex } from "antd";
 import { Fragment } from "react";
-import {
-  type Area,
-  colorGroups,
-  colorIds,
-  type ColorId,
-  type Colors,
-  hardestToRead,
-  modes,
-  paletteCss,
-  type Source,
-  sourceModes,
-} from "@/lib/colors";
-import { adminMessages } from "@/lib/adminMessages";
-import { fill } from "@/lib/messages";
+import { adminMessages } from "@/constants/adminMessages";
+import { colorGroups, colorIds, modes, sourceModes } from "@/constants/colors";
+import type { Area, ColorId, Colors, Source } from "@/types/colors";
+import { hardestToRead, paletteCss } from "@/utils/colors";
+import { keysOf } from "@/utils/object";
+import { fill } from "@/utils/text";
 import { AdminSection } from "./AdminSection";
 import { useColors } from "./ColorsProvider";
 import { CopyButton } from "./CopyButton";
@@ -24,7 +16,7 @@ import { SitePreview } from "./SitePreview";
 const { colors: text } = adminMessages;
 const areas: Area[] = ["public", "admin"];
 const allSources: Source[] = [...areas, "original"];
-const groups = Object.keys(colorGroups) as (keyof typeof colorGroups)[];
+const groups = keysOf(colorGroups);
 
 const Contrast = ({ colors, id }: { colors: Colors; id: ColorId }) => {
   const found = hardestToRead(colors, id);

@@ -1,12 +1,11 @@
-import type { Field, Value } from "@/hooks/useItemList";
-import { adminMessages } from "@/lib/adminMessages";
-import { type Block, type Kind, type Level, resizeRow, type Row, type Side } from "@/lib/layoutRows";
-import { fill } from "@/lib/messages";
+import { adminMessages } from "@/constants/adminMessages";
+import type { Field, Value, Values } from "@/types/item";
+import type { Block, Kind, Row } from "@/types/layout";
+import { columnCount, resizeRow } from "@/utils/layout";
+import { keysOf, oneOf, optionsOf } from "@/utils/object";
+import { fill } from "@/utils/text";
 
 const { layout: text, list } = adminMessages;
-
-const optionsOf = (labels: Record<string, string>) =>
-  Object.entries(labels).map(([value, label]) => ({ value, label }));
 
 // What can be set for each kind of block. The others have nothing to set.
 const blockFields: Partial<Record<Kind, Field[]>> = {
@@ -52,7 +51,7 @@ export const newBlock = (kind: Kind): Block => ({
   values: Object.fromEntries((blockFields[kind] ?? []).flatMap(({ name, value }) => (value ? [[name, value]] : []))),
 });
 
-const mostColumns = Math.max(...Object.keys(text.widths).map((widths) => widths.split(":").length));
+const mostColumns = Math.max(...keysOf(text.widths).map(columnCount));
 
 export const rowFields = ({ name, widths, sides = [], level = "top" }: Row): Field[] => [
   { name: "name", label: text.rowName, value: name, required: true },
@@ -63,16 +62,16 @@ export const rowFields = ({ name, widths, sides = [], level = "top" }: Row): Fie
     label: fill(text.side, { number: column + 1 }),
     value: sides[column] ?? "left",
     options: optionsOf(text.sides),
-    when: (valueOf: (name: string) => Value) => column < String(valueOf("widths")).split(":").length,
+    when: (valueOf: (name: string) => Value) => column < columnCount(String(valueOf("widths"))),
   })),
 ];
 
-export const rowFrom = (row: Row, values: Record<string, Value>): Row => {
-  const next = resizeRow(row, String(values.widths));
+export const rowFrom = (row: Row, values: Values): Row => {
+  const next = resizeRow(row, oneOf(values.widths, text.widths, row.widths));
   return {
     ...next,
     name: String(values.name),
-    level: values.level as Level,
-    sides: next.columns.map((_, column) => (values[`side-${column}`] ?? "left") as Side),
+    level: oneOf(values.level, text.levels, "top"),
+    sides: next.columns.map((_, column) => oneOf(values[`side-${column}`], text.sides, "left")),
   };
 };

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { messages } from "@/lib/messages";
+import { messages } from "@/constants/messages";
 import { Title } from "./antd";
 
 const day = new Intl.DateTimeFormat(messages.locale.date, {

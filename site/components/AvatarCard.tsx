@@ -1,8 +1,9 @@
 "use client";
 import dynamic from "next/dynamic";
+import { useState } from "react";
+import { portraitImage } from "@/constants/images";
+import { messages } from "@/constants/messages";
 import { site } from "@/constants/site";
-import { useProfileModal } from "@/hooks/useProfileModal";
-import { messages } from "@/lib/messages";
 
 const ProfileModal = dynamic(() => import("./ProfileModal").then((module) => module.ProfileModal), { ssr: false });
 
@@ -15,7 +16,8 @@ const badge =
   "absolute right-1.5 bottom-1.5 grid size-6 place-items-center rounded-md bg-background text-foreground transition-colors group-hover/card:bg-foreground group-hover/card:text-background group-focus-visible/card:bg-foreground group-focus-visible/card:text-background";
 
 export function AvatarCard() {
-  const { open, show, hide } = useProfileModal();
+  // Undefined until the first click, so that nobody loads the modal without opening it
+  const [open, setOpen] = useState<boolean>();
 
   return (
     <div className="group relative size-24 flex-none transition-[margin] duration-500 ease-(--fuse-easing) hover:mr-14 has-focus-visible:mr-14 motion-safe:animate-rise motion-reduce:transition-none [animation-delay:0.1s]">
@@ -40,13 +42,13 @@ export function AvatarCard() {
       </a>
       <button
         type="button"
-        onClick={show}
+        onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={profile.open}
         title={profile.open}
         className={`${card} cursor-pointer group-hover:-rotate-6 group-has-focus-visible:-rotate-6`}>
         <img
-          src="/img/avatar.webp"
+          src={portraitImage}
           width="256"
           height="256"
           alt=""
@@ -66,7 +68,7 @@ export function AvatarCard() {
           </svg>
         </span>
       </button>
-      {open !== undefined && <ProfileModal open={open} onClose={hide} />}
+      {open !== undefined && <ProfileModal open={open} onClose={() => setOpen(false)} />}
     </div>
   );
 }

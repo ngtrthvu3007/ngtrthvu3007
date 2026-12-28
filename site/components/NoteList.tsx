@@ -1,10 +1,10 @@
 "use client";
 import { SearchOutlined } from "@ant-design/icons";
 import { Input, Pagination, Select } from "antd";
-import { useNoteList } from "@/hooks/useNoteList";
-import { messages } from "@/lib/messages";
-import type { NoteSummary, Topic } from "@/lib/noteData";
-import type { NoteSort, WritingSettings } from "@/lib/siteData";
+import { messages } from "@/constants/messages";
+import { useNoteList } from "@/hooks";
+import type { NoteListData } from "@/types/note";
+import type { NoteSort } from "@/types/site";
 import { NoteItem } from "./NoteItem";
 
 const { writing } = messages;
@@ -23,23 +23,8 @@ const pickerProps = {
   className: picker,
 };
 
-type Option = { value: string; label: string };
-type NoteListProps = { notes: NoteSummary[]; topics: Topic[]; catalogs: Option[]; settings: WritingSettings };
-
-export function NoteList({ notes, topics, catalogs, settings }: NoteListProps) {
-  const list = useNoteList(notes, settings);
-  const topicOptions = topics
-    .filter(({ catalog }) => !list.catalog || catalog === list.catalog)
-    .map(({ key, label }) => ({
-      value: key,
-      label,
-      count: notes.filter((note) => note.topics.some((topic) => topic.key === key)).length,
-    }))
-    .filter(({ count }) => count)
-    .map(({ value, label, count }) => ({ value, label: `${label} (${count})` }));
-  const catalogOptions = catalogs.filter(({ value }) =>
-    notes.some((note) => note.topics.some(({ catalog }) => catalog === value)),
-  );
+export function NoteList({ settings, ...data }: NoteListData) {
+  const list = useNoteList({ settings, ...data });
 
   return (
     <>
@@ -51,7 +36,7 @@ export function NoteList({ notes, topics, catalogs, settings }: NoteListProps) {
           value={list.query}
           placeholder={writing.search}
           aria-label={writing.search}
-          onChange={({ target }) => list.set({ query: target.value })}
+          onChange={({ target }) => list.filter({ query: target.value })}
           className="mt-8 border-border bg-transparent py-1.5 hover:not-focus-within:border-input focus-within:border-primary noscript:hidden"
         />
       )}
@@ -60,14 +45,14 @@ export function NoteList({ notes, topics, catalogs, settings }: NoteListProps) {
           {list.position}
         </p>
         <div className="flex flex-wrap gap-x-5">
-          {settings.filter && catalogOptions.length > 1 && (
+          {settings.filter && list.catalogOptions.length > 1 && (
             <Select
               {...pickerProps}
               value={list.catalog}
               aria-label={writing.catalog}
-              options={[{ value: "", label: writing.allCatalogs }, ...catalogOptions]}
+              options={[{ value: "", label: writing.allCatalogs }, ...list.catalogOptions]}
               // A topic belongs to one catalog, so another catalog starts with all of its topics
-              onChange={(catalog) => list.set({ catalog, tag: "" })}
+              onChange={(catalog) => list.filter({ catalog, tag: "" })}
             />
           )}
           {settings.filter && (
@@ -76,8 +61,8 @@ export function NoteList({ notes, topics, catalogs, settings }: NoteListProps) {
               listHeight={400}
               value={list.tag}
               aria-label={writing.filter}
-              options={[{ value: "", label: writing.allTags }, ...topicOptions]}
-              onChange={(tag) => list.set({ tag })}
+              options={[{ value: "", label: writing.allTags }, ...list.topicOptions]}
+              onChange={(tag) => list.filter({ tag })}
             />
           )}
           {settings.sorter && (
@@ -86,14 +71,14 @@ export function NoteList({ notes, topics, catalogs, settings }: NoteListProps) {
               value={list.sort}
               aria-label={writing.sort}
               options={sorts}
-              onChange={(sort) => list.set({ sort })}
+              onChange={(sort) => list.filter({ sort })}
             />
           )}
         </div>
       </div>
       <ol ref={list.listRef} tabIndex={-1} hidden={!list.total} className="mt-2 border-t border-border outline-none">
         {list.ordered.map((note) => (
-          <NoteItem key={note.slug} note={note} level={2} hidden={!list.shown.has(note.slug)} />
+          <NoteItem key={note.slug} note={note} level={2} hidden={!list.isOnPage(note)} />
         ))}
       </ol>
       <Pagination

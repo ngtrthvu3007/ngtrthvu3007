@@ -1,14 +1,15 @@
 "use client";
 import { createContext, type Dispatch, type ReactNode, type SetStateAction, useContext, useState } from "react";
-import type { ItemsUpdate } from "@/hooks/useItemList";
-import type { MasterKey } from "@/lib/masterData";
-import type { SiteData } from "@/lib/siteData";
+import type { ItemsUpdate } from "@/types/item";
+import type { MasterKey } from "@/types/masterData";
+import type { SiteData } from "@/types/site";
 
 type Parts = Omit<SiteData, "colors">;
 type Draft = Parts & {
   updateMaster: (key: MasterKey, update: ItemsUpdate) => void;
   setRows: Dispatch<SetStateAction<Parts["rows"]>>;
   setHome: Dispatch<SetStateAction<Parts["home"]>>;
+  setProjects: Dispatch<SetStateAction<Parts["projects"]>>;
   setWriting: Dispatch<SetStateAction<Parts["writing"]>>;
   setSeo: Dispatch<SetStateAction<Parts["seo"]>>;
 };
@@ -20,6 +21,7 @@ export function DraftProvider({ initial, children }: { initial: Parts; children:
   const [master, setMaster] = useState(initial.master);
   const [rows, setRows] = useState(initial.rows);
   const [home, setHome] = useState(initial.home);
+  const [projects, setProjects] = useState(initial.projects);
   const [writing, setWriting] = useState(initial.writing);
   const [seo, setSeo] = useState(initial.seo);
   const updateMaster: Draft["updateMaster"] = (key, update) =>
@@ -27,7 +29,10 @@ export function DraftProvider({ initial, children }: { initial: Parts; children:
 
   return (
     <DraftContext
-      value={{ master, updateMaster, rows, setRows, home, setHome, writing, setWriting, seo, setSeo }}>
+      value={{
+        ...{ master, updateMaster, rows, setRows, home, setHome },
+        ...{ projects, setProjects, writing, setWriting, seo, setSeo },
+      }}>
       {children}
     </DraftContext>
   );

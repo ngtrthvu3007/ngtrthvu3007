@@ -1,5 +1,5 @@
 "use client";
-import { adminMessages } from "@/lib/adminMessages";
+import { adminMessages } from "@/constants/adminMessages";
 import { Fields } from "./Fields";
 import { useDraft } from "./DraftProvider";
 import { SiteBrand } from "./SiteBrand";
@@ -8,7 +8,7 @@ const { master: text } = adminMessages;
 
 export function LogoSettings() {
   const { master, updateMaster } = useDraft();
-  const [{ label, detail, icon }] = master.logo.items;
+  const [logo] = master.logo.items;
 
   return (
     <div className="flex max-w-104 flex-col gap-6">
@@ -20,15 +20,15 @@ export function LogoSettings() {
           {
             name: "icon",
             label: text.logoPicture,
-            value: icon,
+            value: logo?.icon,
             from: "icons",
             placeholder: text.logoOriginal,
             hint: text.logoPictureHint,
           },
-          { name: "label", label: text.logoName, value: label, required: true },
-          { name: "detail", label: text.logoEnding, value: detail, hint: text.logoEndingHint },
+          { name: "label", label: text.logoName, value: logo?.label, required: true },
+          { name: "detail", label: text.logoEnding, value: logo?.detail, hint: text.logoEndingHint },
         ]}
-        onChange={(values) => updateMaster("logo", ([logo]) => [{ ...logo, ...values }])}
+        onChange={(values) => updateMaster("logo", (items) => items.map((item) => ({ ...item, ...values })))}
       />
     </div>
   );

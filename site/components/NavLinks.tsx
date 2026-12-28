@@ -1,4 +1,4 @@
-import type { Item } from "@/hooks/useItemList";
+import type { Item } from "@/types/item";
 import { Link } from "./antd";
 
 export function NavLinks({

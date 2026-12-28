@@ -1,9 +1,10 @@
+import { messages } from "@/constants/messages";
 import { site } from "@/constants/site";
-import { fill, messages } from "@/lib/messages";
-import { topicsIn } from "@/lib/noteData";
 import { readNotes } from "@/lib/notes";
-import { notePath } from "@/lib/site";
 import { getSiteData } from "@/lib/siteStore";
+import { topicsIn } from "@/utils/note";
+import { notePath } from "@/utils/paths";
+import { fill } from "@/utils/text";
 
 const { locale, writing } = messages;
 
@@ -28,6 +29,7 @@ ${topicsIn(master, tags)
   .join("\n")}
     </item>`;
   });
+  const [newest] = notes;
   const feed = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
@@ -35,7 +37,7 @@ ${topicsIn(master, tags)
     <link>${site.url}${site.writing}</link>
     <description>${escapeXml(fill(writing.lead, { count: notes.length }))}</description>
     <language>${locale.lang}</language>
-${notes.length ? `    <lastBuildDate>${day(notes[0].date)}</lastBuildDate>\n` : ""}    <atom:link href="${site.url}${site.feed}" rel="self" type="application/rss+xml" />
+${newest ? `    <lastBuildDate>${day(newest.date)}</lastBuildDate>\n` : ""}    <atom:link href="${site.url}${site.feed}" rel="self" type="application/rss+xml" />
 ${items.join("\n")}
   </channel>
 </rss>

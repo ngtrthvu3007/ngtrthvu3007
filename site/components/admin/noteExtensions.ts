@@ -87,6 +87,42 @@ const Picture = Node.create({
   ],
 });
 
+const Video = Node.create({
+  name: "video",
+  group: "block",
+  atom: true,
+  draggable: true,
+  addAttributes: () => ({
+    src: { default: null },
+    poster: { default: null },
+    width: { default: null },
+    height: { default: null },
+    "aria-label": { default: null },
+  }),
+  parseHTML: () => [{ tag: "video[src]" }],
+  renderHTML: ({ HTMLAttributes }) => [
+    "video",
+    mergeAttributes(HTMLAttributes, { controls: "", muted: "", loop: "", playsinline: "", preload: "none" }),
+  ],
+});
+
+// Boxes beside each other, two in a row. On a phone they stand below each other.
+const Columns = Node.create({
+  name: "columns",
+  group: "block",
+  content: "column+",
+  isolating: true,
+  parseHTML: () => [{ tag: "div.columns" }],
+  renderHTML: () => ["div", { class: "columns" }, 0],
+});
+const Column = Node.create({
+  name: "column",
+  content: "block+",
+  isolating: true,
+  parseHTML: () => [{ tag: "div.columns-box" }],
+  renderHTML: () => ["div", { class: "columns-box" }, 0],
+});
+
 // Drawings, and the few parts made by hand for one note: kept as they are, to move or to delete
 const Locked = Node.create({
   name: "locked",
@@ -124,5 +160,8 @@ export const noteExtensions = [
   Callout,
   CalloutTitle,
   Picture,
+  Video,
+  Columns,
+  Column,
   Locked,
 ];

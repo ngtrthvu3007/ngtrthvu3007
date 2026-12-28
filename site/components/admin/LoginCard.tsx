@@ -1,7 +1,7 @@
 "use client";
 import { GithubOutlined } from "@ant-design/icons";
 import { Alert, Button, Flex, Typography } from "antd";
-import { adminMessages } from "@/lib/adminMessages";
+import { adminMessages } from "@/constants/adminMessages";
 import { Brand } from "../Brand";
 
 const { login } = adminMessages;

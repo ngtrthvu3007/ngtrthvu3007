@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
 import { site } from "@/constants/site";
 import { loginCookie, loginCookieOptions, loginPath, readLoginConfig, startSession } from "@/lib/auth";
-import { isSameText } from "@/lib/session";
+import { isSameText } from "@/utils/session";
 
 async function readGithubId(code: string, verifier: string, clientId: string, clientSecret: string) {
   const signal = AbortSignal.timeout(10_000);
@@ -14,7 +14,7 @@ async function readGithubId(code: string, verifier: string, clientId: string, cl
     cache: "no-store",
     signal,
   });
-  const { access_token: token } = await exchange.json();
+  const { access_token: token }: { access_token?: string } = await exchange.json();
   if (!token) return null;
 
   const response = await fetch("https://api.github.com/user", {
@@ -22,7 +22,9 @@ async function readGithubId(code: string, verifier: string, clientId: string, cl
     cache: "no-store",
     signal,
   });
-  return response.ok ? ((await response.json()).id as unknown) : null;
+  if (!response.ok) return null;
+  const { id }: { id?: unknown } = await response.json();
+  return id;
 }
 
 export async function GET({ nextUrl }: NextRequest) {

@@ -1,19 +1,21 @@
 "use client";
-import { Form, Input, Select, type SelectProps, Switch } from "antd";
+import { Form, Input, Select, Switch } from "antd";
 import { useId } from "react";
+import { adminMessages } from "@/constants/adminMessages";
 import { patterns } from "@/constants/patterns";
-import { useCatalogs } from "@/hooks/useCatalogs";
-import type { Field, Item, Value } from "@/hooks/useItemList";
-import { adminMessages } from "@/lib/adminMessages";
-import { fileIn, type MasterKey } from "@/lib/masterData";
+import type { Field, Values } from "@/types/item";
+import type { MasterKey } from "@/types/masterData";
+import { fileIn } from "@/utils/masterData";
 import { ToolIcon } from "../ToolIcon";
 import { useDraft } from "./DraftProvider";
 import { isSvg, SvgInput } from "./SvgInput";
+import { TopicSelect } from "./TopicSelect";
 
 const { list: text, master: masterText } = adminMessages;
 
 const required = { required: true, whitespace: true, message: text.required };
 const link = { pattern: patterns.link, message: text.linkWrong };
+const address = { pattern: patterns.projectName, message: text.addressWrong };
 const extensions = [
   { required: true, type: "array" as const, message: text.required },
   {
@@ -62,21 +64,10 @@ type MasterSelectProps = {
 
 function MasterSelect({ from, only = "", multiple, placeholder, ...control }: MasterSelectProps) {
   const { master } = useDraft();
-  const { items, catalog } = master[from];
-  const { catalogOf, byCatalog } = useCatalogs();
-  // One catalog at a time: after the first choice, the other catalogs are closed
-  const chosen = items.filter(({ id }) => control.value?.includes(id)).map(catalogOf);
-  const allowed = items.filter(({ detail = "" }) => detail.startsWith(only));
-  const asOption = (item: Item) => ({
-    value: item.id,
-    label: item.label,
-    disabled: catalog && chosen.length > 0 && !chosen.includes(catalogOf(item)),
-  });
-  const options: SelectProps["options"] = catalog
-    ? byCatalog(allowed)
-        .filter(({ items: found }) => found.length)
-        .map(({ label, items: found }) => ({ label, options: found.map(asOption) }))
-    : allowed.map(asOption);
+  const { items } = master[from];
+  const options = items
+    .filter(({ detail = "" }) => detail.startsWith(only))
+    .map(({ id, label }) => ({ value: id, label }));
   const renderItem = ({ value }: { value?: string | number }) => {
     const item = items.find(({ id }) => id === value);
     const file = item && fileIn(master, item);
@@ -119,11 +110,14 @@ export const FieldItems = ({ fields }: { fields: Field[] }) =>
             : [
                 ...(field.required ? [required] : []),
                 ...(field.link ? [link] : []),
+                ...(field.address ? [address] : []),
                 ...(field.svg ? [svg] : []),
                 ...(field.taken ? [notTaken(field.taken)] : []),
               ]
         }>
-        {field.from ? (
+        {field.from === "topics" ? (
+          <TopicSelect />
+        ) : field.from ? (
           <MasterSelect
             from={field.from}
             only={field.only}
@@ -171,7 +165,7 @@ export const FieldItems = ({ fields }: { fields: Field[] }) =>
     );
   });
 
-type FieldsProps = { fields: Field[]; onChange?: (values: Record<string, Value>) => void };
+type FieldsProps = { fields: Field[]; onChange?: (values: Values) => void };
 
 // The name keeps the ids of two forms on one screen apart. Without it a label can point into the other form.
 export const Fields = ({ fields, onChange }: FieldsProps) => (

@@ -1,5 +1,5 @@
 import { site } from "@/constants/site";
-import type { Release } from "@/lib/content";
+import type { Release } from "@/types/project";
 import { Link } from "./antd";
 import { Day } from "./Section";
 

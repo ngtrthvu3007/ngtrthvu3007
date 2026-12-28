@@ -1,7 +1,7 @@
 "use client";
-import { adminMessages } from "@/lib/adminMessages";
-import type { Block } from "@/lib/layoutRows";
-import type { PlainNote } from "@/lib/noteData";
+import { adminMessages } from "@/constants/adminMessages";
+import type { Block } from "@/types/layout";
+import type { PlainNote } from "@/types/note";
 import { SiteBlock } from "../SiteBlock";
 import { useDraft } from "./DraftProvider";
 import { PickedLinks, type PickedUpdate } from "./PickedLinks";

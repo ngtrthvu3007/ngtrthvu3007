@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 import { NoteEditor } from "@/components/admin/NoteEditor";
-import { type NoteData, statusOf } from "@/lib/noteData";
+import { emptySeo } from "@/constants/seo";
 import { readNoteFiles } from "@/lib/notes";
-import { emptySeo } from "@/lib/seo";
+import type { NoteData } from "@/types/note";
+import { dayOf } from "@/utils/day";
+import { statusOf } from "@/utils/note";
 
 const newNote = (): NoteData => {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = dayOf(new Date());
   return { title: "", summary: "", date: today, updated: today, minutes: 1, tags: [], related: [], body: "", seo: emptySeo };
 };
 

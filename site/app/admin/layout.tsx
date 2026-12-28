@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { adminMessages } from "@/lib/adminMessages";
+import { adminMessages } from "@/constants/adminMessages";
 import { ModeScript } from "@/tw-fuse/provider";
 
 export const metadata: Metadata = { title: adminMessages.title, robots: { index: false, follow: false } };

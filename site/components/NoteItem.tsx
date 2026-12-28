@@ -1,6 +1,7 @@
-import { fill, messages } from "@/lib/messages";
-import type { NoteSummary } from "@/lib/noteData";
-import { notePath } from "@/lib/site";
+import { messages } from "@/constants/messages";
+import type { NoteSummary } from "@/types/note";
+import { notePath } from "@/utils/paths";
+import { fill } from "@/utils/text";
 import { Link, Paragraph, Title } from "./antd";
 import { Day } from "./Section";
 

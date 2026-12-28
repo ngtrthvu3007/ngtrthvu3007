@@ -1,15 +1,16 @@
 "use client";
 import { type ComponentProps, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { adminMessages } from "@/lib/adminMessages";
-import { paletteCss } from "@/lib/colors";
-import type { Row } from "@/lib/layoutRows";
+import { adminMessages } from "@/constants/adminMessages";
+import type { Row } from "@/types/layout";
+import { paletteCss } from "@/utils/colors";
+import { shown } from "@/utils/items";
 import { HomeSections } from "../HomeSections";
 import { SiteRows } from "../SiteRows";
 import { useColors } from "./ColorsProvider";
 import { useDraft } from "./DraftProvider";
 
-export type HomeContent = Pick<ComponentProps<typeof HomeSections>, "projects" | "releases" | "notes">;
+export type HomeContent = Pick<ComponentProps<typeof HomeSections>, "releases" | "notes">;
 type LayoutPreviewProps = { rows: Row[]; content: HomeContent; phone: boolean };
 
 // The home page as the server sends it, emptied: only its styles are used
@@ -24,7 +25,7 @@ const readShell = async () => {
 export function LayoutPreview({ rows, content, phone }: LayoutPreviewProps) {
   const [shell, setShell] = useState("");
   const [body, setBody] = useState<HTMLElement>();
-  const { master, home } = useDraft();
+  const { master, home, projects } = useDraft();
   const { sources } = useColors();
 
   useEffect(() => {
@@ -46,7 +47,7 @@ export function LayoutPreview({ rows, content, phone }: LayoutPreviewProps) {
             <style>{paletteCss(sources.public)}</style>
             <SiteRows rows={rows} master={master} notes={content.notes}>
               <main>
-                <HomeSections home={home} master={master} {...content} />
+                <HomeSections home={home} master={master} projects={shown(projects)} {...content} />
               </main>
             </SiteRows>
           </div>,

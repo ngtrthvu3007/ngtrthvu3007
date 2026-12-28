@@ -1,14 +1,13 @@
 "use client";
 import { Button, Drawer, Flex, Form } from "antd";
 import { createContext, type ReactNode, useContext, useRef, useState } from "react";
-import type { Field, Value } from "@/hooks/useItemList";
-import { adminMessages } from "@/lib/adminMessages";
+import { adminMessages } from "@/constants/adminMessages";
+import type { Field, Values } from "@/types/item";
 import { giveFocusBack } from "./ActionMenu";
 import { FieldItems } from "./Fields";
 
 const { list: text } = adminMessages;
 
-type Values = Record<string, Value>;
 type Preview = (values: Values) => ReactNode;
 type Panel = {
   id: string;
@@ -72,7 +71,7 @@ export function SidePanel({ children }: { children: ReactNode }) {
           </Flex>
         }>
         {panel && (
-          <Form
+          <Form<Values>
             id="panel"
             name="panel"
             key={panel.id}

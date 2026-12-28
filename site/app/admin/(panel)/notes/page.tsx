@@ -1,10 +1,10 @@
 import { AdminScreen } from "@/components/admin/AdminScreen";
 import { NoteTable } from "@/components/admin/NoteTable";
 import { WritingSettings } from "@/components/admin/WritingSettings";
+import { adminMessages } from "@/constants/adminMessages";
 import { site } from "@/constants/site";
-import { adminMessages } from "@/lib/adminMessages";
-import { plainNote, statusOf } from "@/lib/noteData";
 import { readNoteFiles } from "@/lib/notes";
+import { plainNote, statusOf } from "@/utils/note";
 
 const { notes: text } = adminMessages;
 

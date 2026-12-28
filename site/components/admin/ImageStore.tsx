@@ -2,14 +2,13 @@
 import { CopyOutlined, DeleteOutlined, ExportOutlined } from "@ant-design/icons";
 import { Alert, Button, Empty, Modal, Popconfirm } from "antd";
 import { Fragment, type ReactNode, useState } from "react";
+import { adminMessages } from "@/constants/adminMessages";
+import { widestImage } from "@/constants/images";
 import { patterns } from "@/constants/patterns";
-import type { Item } from "@/hooks/useItemList";
-import { adminMessages } from "@/lib/adminMessages";
-import { removeImage } from "@/lib/imageActions";
-import { widestImage } from "@/lib/imageFile";
-import type { ImageUse } from "@/lib/images";
-import { fill } from "@/lib/messages";
-import { uploadImage } from "@/lib/uploadImage";
+import { useImageStore } from "@/hooks/admin";
+import type { ImageUse } from "@/types/image";
+import type { Item } from "@/types/item";
+import { fill, matches } from "@/utils/text";
 import { CopyButton } from "./CopyButton";
 import { useDraft } from "./DraftProvider";
 import { StoreBar } from "./StoreBar";
@@ -71,37 +70,25 @@ function ImageDetails({ image, usedBy, children }: { image: Item; usedBy: ImageU
 }
 
 export function ImageStore({ uses }: { uses: Record<string, ImageUse[]> }) {
-  const { master, updateMaster, rows, home, seo } = useDraft();
+  const { master, rows, home, projects, seo } = useDraft();
   const [query, setQuery] = useState("");
-  const [uploading, setUploading] = useState(0);
-  const [problems, setProblems] = useState<string[]>([]);
+  const { uploading, problems, add, remove } = useImageStore();
   const [viewed, setViewed] = useState({ id: "", open: false });
   const { items } = master.images;
   const types = master.files.items.find(({ id }) => id === "image")?.extensions ?? [];
-  const wanted = query.trim().toLowerCase();
-  const shown = items.filter(({ id }) => id.toLowerCase().includes(wanted));
+  const shown = items.filter(({ id }) => matches(query, [id]));
 
   const viewedImage = items.find(({ id }) => id === viewed.id);
   const viewedName = viewed.id.slice(folderOf(viewed.id).length);
   const closeModal = () => setViewed(({ id }) => ({ id, open: false }));
   const usedBy = uses[viewed.id] ?? [];
 
-  const add = async (file: File) => {
-    if (!uploading) setProblems([]);
-    setUploading((count) => count + 1);
-    const { image, problem } = await uploadImage(file);
-    if (image) updateMaster("images", (images) => [image, ...images.filter(({ id }) => id !== image.id)]);
-    if (problem) setProblems((old) => [...old, fill(text.uploadFailed, { name: file.name, problem })]);
-    setUploading((count) => count - 1);
-  };
-  const remove = async (path: string) => {
+  const removeViewed = () => {
     closeModal();
-    const { problem } = await removeImage(path).catch(() => ({ problem: text.failed }));
-    if (problem) return setProblems([fill(text.uploadFailed, { name: path, problem })]);
-    updateMaster("images", (images) => images.filter(({ id }) => id !== path));
+    remove(viewed.id);
   };
   // Also what was chosen a moment ago and is not saved yet
-  const chosenNow = JSON.stringify([{ ...master, images: undefined }, rows, home, seo]).includes(viewed.id);
+  const chosenNow = JSON.stringify([{ ...master, images: undefined }, rows, home, projects, seo]).includes(viewed.id);
   const reason = !patterns.uploadedImage.test(viewed.id)
     ? text.original
     : (usedBy.length > 0 || chosenNow) && text.stillUsed;
@@ -134,7 +121,11 @@ export function ImageStore({ uses }: { uses: Record<string, ImageUse[]> }) {
         />
       )}
       {shown.length === 0 && (
-        <Empty description={wanted ? list.noMatch : list.empty} image={Empty.PRESENTED_IMAGE_SIMPLE} className="mt-6" />
+        <Empty
+          description={query.trim() ? list.noMatch : list.empty}
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+          className="mt-6"
+        />
       )}
       {[...new Set(shown.map(({ id }) => folderOf(id)))].map((folder) => {
         const found = shown.filter(({ id }) => folderOf(id) === folder);
@@ -198,7 +189,7 @@ export function ImageStore({ uses }: { uses: Record<string, ImageUse[]> }) {
             <Popconfirm
               title={fill(list.removeAsk, { name: viewedName })}
               disabled={Boolean(reason)}
-              onConfirm={() => remove(viewed.id)}>
+              onConfirm={removeViewed}>
               <Button
                 disabled={Boolean(reason)}
                 type="text"

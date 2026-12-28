@@ -2,7 +2,7 @@
 import { CheckOutlined, CloseOutlined } from "@ant-design/icons";
 import { Button } from "antd";
 import { type ReactNode, useState } from "react";
-import { adminMessages } from "@/lib/adminMessages";
+import { adminMessages } from "@/constants/adminMessages";
 
 const { master: text } = adminMessages;
 

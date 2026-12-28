@@ -1,7 +1,7 @@
 "use client";
 import { EyeInvisibleOutlined, EyeOutlined } from "@ant-design/icons";
 import { Button, type ButtonProps, Dropdown, type MenuProps } from "antd";
-import { adminMessages } from "@/lib/adminMessages";
+import { adminMessages } from "@/constants/adminMessages";
 
 const { menu } = adminMessages;
 

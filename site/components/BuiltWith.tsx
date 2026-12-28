@@ -1,6 +1,7 @@
-import type { Item } from "@/hooks/useItemList";
-import { fileIn, type MasterData } from "@/lib/masterData";
 import { dependencies } from "@/package.json";
+import type { Item } from "@/types/item";
+import type { MasterData } from "@/types/masterData";
+import { fileIn } from "@/utils/masterData";
 import { Link } from "./antd";
 
 // The code knows the version of tw-fuse it runs on. Any other version is typed.

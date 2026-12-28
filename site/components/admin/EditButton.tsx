@@ -1,7 +1,7 @@
 import { EditOutlined } from "@ant-design/icons";
 import { Button } from "antd";
-import { adminMessages } from "@/lib/adminMessages";
-import { fill } from "@/lib/messages";
+import { adminMessages } from "@/constants/adminMessages";
+import { fill } from "@/utils/text";
 import { LinkButton } from "./LinkButton";
 
 type EditButtonProps = { name: string; href?: string; onClick: () => void };

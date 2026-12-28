@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import type { Release } from "@/lib/content";
-import { fill, messages } from "@/lib/messages";
+import { messages } from "@/constants/messages";
+import type { Release } from "@/types/project";
+import { fill } from "@/utils/text";
 import { Title } from "./antd";
 import { ReleaseItem } from "./ReleaseItem";
 

@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Link, Title } from "@/components/antd";
-import { CopyCode } from "@/components/CopyCode";
 import { JsonLd } from "@/components/JsonLd";
 import { NoteItem } from "@/components/NoteItem";
 import { ProjectPart } from "@/components/ProjectPart";
+import { Prose } from "@/components/Prose";
 import { Day } from "@/components/Section";
+import { messages } from "@/constants/messages";
 import { shareImageSize, site } from "@/constants/site";
-import { fill, messages } from "@/lib/messages";
-import { pageMetadata } from "@/lib/metadata";
-import { plainNote, summaryOf, topicsIn } from "@/lib/noteData";
 import { readNotes } from "@/lib/notes";
-import { noteSeo, shownSeo } from "@/lib/seo";
-import { author, breadcrumb, notePath } from "@/lib/site";
 import { getSiteData } from "@/lib/siteStore";
-import "../prose.css";
+import { author, breadcrumb } from "@/utils/jsonLd";
+import { pageMetadata } from "@/utils/metadata";
+import { plainNote, summaryOf, topicsIn } from "@/utils/note";
+import { notePath } from "@/utils/paths";
+import { noteSeo, shownSeo } from "@/utils/seo";
+import { fill } from "@/utils/text";
 
 type NotePageProps = { params: Promise<{ file: string }> };
 
@@ -107,9 +108,7 @@ export default async function NotePage(props: NotePageProps) {
             ))}
           </ul>
         </div>
-        <CopyCode>
-          <div className="prose" dangerouslySetInnerHTML={{ __html: body }} />
-        </CopyCode>
+        <Prose html={body} />
 
         {related.length > 0 && (
           <ProjectPart title={writing.related}>

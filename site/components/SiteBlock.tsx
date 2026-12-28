@@ -1,7 +1,10 @@
-import type { Block } from "@/lib/layoutRows";
-import { fileIn, linksIn, type MasterData } from "@/lib/masterData";
-import { type PlainNote, topicsIn } from "@/lib/noteData";
-import { notePath } from "@/lib/site";
+import type { Block } from "@/types/layout";
+import type { MasterData } from "@/types/masterData";
+import type { PlainNote } from "@/types/note";
+import { shown } from "@/utils/items";
+import { fileIn, linksIn } from "@/utils/masterData";
+import { topicsIn } from "@/utils/note";
+import { notePath } from "@/utils/paths";
 import { Link, Paragraph, Title } from "./antd";
 import { Brand } from "./Brand";
 import { BuiltWith } from "./BuiltWith";
@@ -12,12 +15,13 @@ import { NavLinks } from "./NavLinks";
 type SiteBlockProps = { block: Block; master: MasterData; notes: PlainNote[] };
 
 export function SiteBlock({ block: { kind, values, links = [] }, master, notes }: SiteBlockProps) {
-  const shown = linksIn(master, links).filter(({ hidden }) => !hidden);
+  const shownLinks = shown(linksIn(master, links));
   const title = values.title && <p className="text-sm/[1.7] font-medium text-foreground">{values.title}</p>;
 
   switch (kind) {
     case "logo": {
       const [logo] = master.logo.items;
+      if (!logo) return null;
       const brand = <Brand name={logo.label} ending={logo.detail} image={fileIn(master, logo)} />;
       return values.home ? <a href="/">{brand}</a> : brand;
     }
@@ -26,7 +30,7 @@ export function SiteBlock({ block: { kind, values, links = [] }, master, notes }
       return (
         <nav aria-label={String(values.name ?? "") || undefined}>
           <NavLinks
-            links={shown}
+            links={shownLinks}
             className={inRow ? "max-sm:gap-x-2.5" : "flex-col"}
             linkClassName={inRow ? "py-3 text-sm max-sm:text-tiny" : undefined}
           />
@@ -96,6 +100,6 @@ export function SiteBlock({ block: { kind, values, links = [] }, master, notes }
         </>
       );
     case "builtWith":
-      return <BuiltWith text={String(values.text ?? "")} links={shown} master={master} />;
+      return <BuiltWith text={String(values.text ?? "")} links={shownLinks} master={master} />;
   }
 }

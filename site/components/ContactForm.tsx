@@ -1,10 +1,10 @@
 "use client";
 import { Button, Form, Input, Typography } from "antd";
 import type { ReactNode } from "react";
-import { useContactForm } from "@/hooks/useContactForm";
 import { contactLimits } from "@/constants/contact";
-import { hasTooManyLinks, isMockEmail } from "@/lib/contact";
-import { messages } from "@/lib/messages";
+import { messages } from "@/constants/messages";
+import { useContactForm } from "@/hooks";
+import { hasTooManyLinks, isMockEmail } from "@/utils/contact";
 
 const { contact } = messages;
 
@@ -34,7 +34,7 @@ export function ContactForm({ children }: { children: ReactNode }) {
           { required: true, validateTrigger: "onSubmit", message: contact.emailMissing },
           { type: "email", message: contact.emailInvalid },
           {
-            validator: (_, value = "") =>
+            validator: (_, value: string = "") =>
               isMockEmail(value) ? Promise.reject(new Error(contact.emailMock)) : Promise.resolve(),
           },
         ]}>
@@ -47,7 +47,7 @@ export function ContactForm({ children }: { children: ReactNode }) {
         rules={[
           { required: true, validateTrigger: "onSubmit", whitespace: true, message: contact.messageMissing },
           {
-            validator: (_, value = "") =>
+            validator: (_, value: string = "") =>
               hasTooManyLinks(value) ? Promise.reject(new Error(contact.tooManyLinks)) : Promise.resolve(),
           },
         ]}>

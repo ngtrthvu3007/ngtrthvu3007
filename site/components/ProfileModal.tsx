@@ -1,7 +1,8 @@
 "use client";
 import { Modal, QRCode, Typography } from "antd";
+import { portraitImage } from "@/constants/images";
+import { messages } from "@/constants/messages";
 import { site } from "@/constants/site";
-import { messages } from "@/lib/messages";
 
 const { intro, nav, profile: text } = messages;
 
@@ -23,7 +24,7 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
       wrapProps={{ "data-lenis-prevent": true }}>
       <div className="flex flex-col items-center gap-6 pt-3">
         <img
-          src="/img/avatar.webp"
+          src={portraitImage}
           width="112"
           height="112"
           alt={intro.portraitAlt}

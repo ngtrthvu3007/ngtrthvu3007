@@ -1,10 +1,10 @@
 "use client";
 import { Alert, Button } from "antd";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
-import { adminMessages } from "@/lib/adminMessages";
+import { adminMessages } from "@/constants/adminMessages";
 import { publishDraft, saveDraft } from "@/lib/siteActions";
-import { pack } from "@/lib/siteData";
-import type { DraftState } from "@/lib/siteStore";
+import type { DraftState } from "@/types/site";
+import { pack } from "@/utils/siteData";
 import { useColors } from "./ColorsProvider";
 import { useDraft } from "./DraftProvider";
 
@@ -22,14 +22,15 @@ type SaveControl = {
 
 const SaveContext = createContext<SaveControl | null>(null);
 
-// Home, Layout, Master data, Colors, SEO and the settings of Writing are one draft: saved together and published together
+// Home, Projects, Layout, Master data, Colors, SEO and the settings of Writing are one draft: saved together and published together
 export function SaveProvider({ state, children }: { state: Omit<DraftState, "data">; children: ReactNode }) {
-  const { master, rows, home, writing, seo } = useDraft();
+  const { master, rows, home, projects, writing, seo } = useDraft();
   const { draft, sources } = useColors();
   const site = pack({
     master,
     rows,
     home,
+    projects,
     writing,
     seo,
     colors: { draft, public: sources.public, admin: sources.admin },

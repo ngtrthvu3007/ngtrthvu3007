@@ -1,12 +1,16 @@
 import type { ReactNode } from "react";
+import { messages } from "@/constants/messages";
 import { site } from "@/constants/site";
-import type { ToolsDisplay } from "@/constants/tools";
-import type { Item, Value } from "@/hooks/useItemList";
-import type { Project, Release } from "@/lib/content";
-import { fileIn, type MasterData, toolsOf } from "@/lib/masterData";
-import { fill, messages } from "@/lib/messages";
-import { type PlainNote, summaryOf } from "@/lib/noteData";
-import type { SiteData } from "@/lib/siteData";
+import type { Item, Value, Values } from "@/types/item";
+import type { MasterData } from "@/types/masterData";
+import type { PlainNote } from "@/types/note";
+import type { Project, Release } from "@/types/project";
+import type { SiteData } from "@/types/site";
+import type { ToolsDisplay } from "@/types/tools";
+import { pickByIds, shown } from "@/utils/items";
+import { fileIn, toolsOf } from "@/utils/masterData";
+import { summaryOf } from "@/utils/note";
+import { fill } from "@/utils/text";
 import { Link, Paragraph, Title } from "./antd";
 import { AvatarCard } from "./AvatarCard";
 import { NoteItem } from "./NoteItem";
@@ -25,9 +29,9 @@ type HomeSectionsProps = Pick<SiteData, "home" | "master"> & {
 };
 
 const chosen = (items: Item[], ids: Value | undefined) =>
-  Array.isArray(ids) ? ids.flatMap((id) => items.find((item) => item.id === id) ?? []) : [];
+  Array.isArray(ids) ? pickByIds(items, ids) : [];
 
-function Intro({ values, master, stack }: { values: Record<string, Value>; master: MasterData; stack: ReactNode }) {
+function Intro({ values, master, stack }: { values: Values; master: MasterData; stack: ReactNode }) {
   return (
     <section aria-labelledby="intro-h" className="pt-[clamp(4rem,12vw,7rem)]">
       <p className="font-mono text-sm/[1.4] text-muted-foreground motion-safe:animate-rise">
@@ -87,88 +91,86 @@ function Intro({ values, master, stack }: { values: Record<string, Value>; maste
 export function HomeSections({ home, master, projects, releases, notes }: HomeSectionsProps) {
   const tools = toolsOf(master);
 
-  return home
-    .filter(({ hidden }) => !hidden)
-    .map(({ id, values }) => {
-      const title = String(values.title);
-      const count = Number(values.count) || 0;
-      const display = values.toolsDisplay as ToolsDisplay;
-      const ids = chosen(master.tools.items, values.tools).map((tool) => tool.id);
-      const stack = (className: string) =>
-        ids.length > 0 && (
-          <StackList ids={ids} tools={tools} display={display} label={intro.stackLabel} className={className} />
-        );
+  return shown(home).map(({ id, values }) => {
+    const title = String(values.title);
+    const count = Number(values.count) || 0;
+    const display: ToolsDisplay = values.toolsDisplay === "label" ? "label" : "icon-label";
+    const ids = chosen(master.tools.items, values.tools).map((tool) => tool.id);
+    const stack = (className: string) =>
+      ids.length > 0 && (
+        <StackList ids={ids} tools={tools} display={display} label={intro.stackLabel} className={className} />
+      );
 
-      switch (id) {
-        case "intro":
-          return (
-            <Intro
-              key={id}
-              values={values}
-              master={master}
-              stack={stack("mt-6 motion-safe:animate-rise [animation-delay:0.9s]")}
-            />
-          );
-        case "projects":
-          return (
-            <Section key={id} id={id} title={title} count={projects.length} after={stack("mt-4")}>
-              {projects.map((project) => (
-                <ProjectItem
-                  key={project.name}
-                  project={project}
-                  tools={tools}
-                  display={display}
-                  release={releases.find((release) => release.project === project.name)}
-                />
-              ))}
-            </Section>
-          );
-        case "announcements":
-          return (
-            count > 0 && (
-              <ReleaseList key={id} title={title} releases={releases.slice(0, count)} after={stack("mt-4")} />
-            )
-          );
-        case "writing":
-          return (
-            <Section
-              key={id}
-              id={id}
-              title={title}
-              count={notes.length}
-              after={
-                <>
-                  <Link
-                    href={site.writing}
-                    className="mt-4 inline-block py-2 font-mono text-tiny/[1.4] text-muted-foreground hairline hover:text-foreground">
-                    {fill(writing.all, { count: notes.length })}
-                  </Link>
-                  {stack("mt-4")}
-                </>
-              }>
-              {notes.slice(0, count).map((note) => (
-                <NoteItem key={note.slug} note={summaryOf(note, master)} />
-              ))}
-            </Section>
-          );
-        default:
-          return (
-            <Section
-              key={id}
-              id={id}
-              title={title}
-              after={
-                <>
-                  {values.text && (
-                    <Paragraph type="secondary" className="mt-4 mb-0 whitespace-pre-line">
-                      {values.text}
-                    </Paragraph>
-                  )}
-                  {stack("mt-4")}
-                </>
-              }
-            />
-          );
-      }
-    });
+    switch (id) {
+      case "intro":
+        return (
+          <Intro
+            key={id}
+            values={values}
+            master={master}
+            stack={stack("mt-6 motion-safe:animate-rise [animation-delay:0.9s]")}
+          />
+        );
+      case "projects":
+        return (
+          <Section key={id} id={id} title={title} count={projects.length} after={stack("mt-4")}>
+            {projects.map((project) => (
+              <ProjectItem
+                key={project.name}
+                project={project}
+                master={master}
+                display={display}
+                release={releases.find((release) => release.project === project.name)}
+              />
+            ))}
+          </Section>
+        );
+      case "announcements":
+        return (
+          count > 0 && (
+            <ReleaseList key={id} title={title} releases={releases.slice(0, count)} after={stack("mt-4")} />
+          )
+        );
+      case "writing":
+        return (
+          <Section
+            key={id}
+            id={id}
+            title={title}
+            count={notes.length}
+            after={
+              <>
+                <Link
+                  href={site.writing}
+                  className="mt-4 inline-block py-2 font-mono text-tiny/[1.4] text-muted-foreground hairline hover:text-foreground">
+                  {fill(writing.all, { count: notes.length })}
+                </Link>
+                {stack("mt-4")}
+              </>
+            }>
+            {notes.slice(0, count).map((note) => (
+              <NoteItem key={note.slug} note={summaryOf(note, master)} />
+            ))}
+          </Section>
+        );
+      default:
+        return (
+          <Section
+            key={id}
+            id={id}
+            title={title}
+            after={
+              <>
+                {values.text && (
+                  <Paragraph type="secondary" className="mt-4 mb-0 whitespace-pre-line">
+                    {values.text}
+                  </Paragraph>
+                )}
+                {stack("mt-4")}
+              </>
+            }
+          />
+        );
+    }
+  });
 }

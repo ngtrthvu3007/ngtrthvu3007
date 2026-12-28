@@ -1,6 +1,5 @@
 "use client";
-import { useRevealOnScroll } from "@/hooks/useRevealOnScroll";
-import { useSmoothScroll } from "@/hooks/useSmoothScroll";
+import { useRevealOnScroll, useSmoothScroll } from "@/hooks";
 
 export function ScrollEffects() {
   useSmoothScroll();

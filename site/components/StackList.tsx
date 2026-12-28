@@ -1,4 +1,5 @@
-import type { ToolsDisplay } from "@/constants/tools";
+import type { ToolsDisplay } from "@/types/tools";
+import { pickByIds } from "@/utils/items";
 import { ToolIcon } from "./ToolIcon";
 
 type StackListProps = {
@@ -10,7 +11,7 @@ type StackListProps = {
 };
 
 export function StackList({ ids, tools, label, display, className = "" }: StackListProps) {
-  const chosen = ids.flatMap((id) => tools.find((tool) => tool.id === id) ?? []);
+  const chosen = pickByIds(tools, ids);
 
   if (display === "label")
     return (
