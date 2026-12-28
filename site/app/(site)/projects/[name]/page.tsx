@@ -13,11 +13,13 @@ import { ReleaseItem } from "@/components/ReleaseItem";
 import { StackList } from "@/components/StackList";
 import { site } from "@/constants/site";
 import { projects, toolsDisplay } from "@/lib/content";
+import { toolsOf } from "@/lib/masterData";
 import { fill, messages } from "@/lib/messages";
 import { pageMetadata } from "@/lib/metadata";
 import { getProjectReleases } from "@/lib/releases";
 import { projectSeo } from "@/lib/seo";
-import { breadcrumb, projectPath } from "@/lib/site";
+import { author, breadcrumb, projectPath } from "@/lib/site";
+import { getSiteData } from "@/lib/siteStore";
 
 type ProjectPageProps = { params: Promise<{ name: string }> };
 
@@ -33,12 +35,14 @@ async function readProject({ params }: ProjectPageProps) {
 }
 
 export async function generateMetadata(props: ProjectPageProps): Promise<Metadata> {
-  return pageMetadata(projectSeo(await readProject(props)));
+  const { seo } = await getSiteData();
+  return pageMetadata(projectSeo(await readProject(props)), seo);
 }
 
 export default async function ProjectPage(props: ProjectPageProps) {
   const project = await readProject(props);
   const { name, kind, headline, description, links, stack, install, media, intro, features, outro } = project;
+  const { seo, master } = await getSiteData();
   const releases = project.stage ? [] : await getProjectReleases(name, 3);
 
   return (
@@ -52,9 +56,9 @@ export default async function ProjectPage(props: ProjectPageProps) {
               description,
               url: site.url + projectPath(name),
               codeRepository: `${site.github}/${name}`,
-              author: { "@type": "Person", "@id": `${site.url}/#person`, name: site.author, url: `${site.url}/` },
+              author: author(seo),
             },
-            breadcrumb([{ name, path: projectPath(name) }]),
+            breadcrumb(seo, [{ name, path: projectPath(name) }]),
           ],
         }}
       />
@@ -88,7 +92,13 @@ export default async function ProjectPage(props: ProjectPageProps) {
         <ProjectPart title={intro.title} paragraphs={intro.paragraphs} />
         <ProjectFeatures features={features} />
         <ProjectPart title={outro.title} paragraphs={outro.paragraphs}>
-          <StackList ids={stack} label={text.stackLabel} display={toolsDisplay.outro} className="mt-6" />
+          <StackList
+            ids={stack}
+            tools={toolsOf(master)}
+            label={text.stackLabel}
+            display={toolsDisplay.outro}
+            className="mt-6"
+          />
         </ProjectPart>
 
         {releases.length > 0 && (

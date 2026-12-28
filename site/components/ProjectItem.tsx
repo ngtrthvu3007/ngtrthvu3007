@@ -1,11 +1,17 @@
-import { type Project, type Release, toolsDisplay } from "@/lib/content";
+import type { ComponentProps } from "react";
+import type { Project, Release } from "@/lib/content";
 import { messages } from "@/lib/messages";
 import { projectPath } from "@/lib/site";
 import { Link, Paragraph, Title } from "./antd";
 import { ProjectStatus } from "./ProjectStatus";
 import { StackList } from "./StackList";
 
-export function ProjectItem({ project, release }: { project: Project; release?: Release }) {
+type ProjectItemProps = Pick<ComponentProps<typeof StackList>, "tools" | "display"> & {
+  project: Project;
+  release?: Release;
+};
+
+export function ProjectItem({ project, release, tools, display }: ProjectItemProps) {
   return (
     <li className="rise-in-view grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3.5 border-b border-border py-4.5">
       <img
@@ -31,7 +37,7 @@ export function ProjectItem({ project, release }: { project: Project; release?: 
           {project.summary}
         </Paragraph>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-          <StackList ids={project.stack} label={messages.projects.stackLabel} display={toolsDisplay.projects} />
+          <StackList ids={project.stack} label={messages.projects.stackLabel} tools={tools} display={display} />
           <ul className="flex flex-wrap gap-x-4">
             {project.links.map((link) => (
               <li key={link.label}>

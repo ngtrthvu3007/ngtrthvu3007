@@ -1,9 +1,15 @@
-import { type ToolsDisplay, tools } from "@/constants/tools";
+import type { ToolsDisplay } from "@/constants/tools";
 import { ToolIcon } from "./ToolIcon";
 
-type StackListProps = { ids: string[]; label: string; display: ToolsDisplay; className?: string };
+type StackListProps = {
+  ids: string[];
+  tools: { id: string; label: string; icon?: string }[];
+  label: string;
+  display: ToolsDisplay;
+  className?: string;
+};
 
-export function StackList({ ids, label, display, className = "" }: StackListProps) {
+export function StackList({ ids, tools, label, display, className = "" }: StackListProps) {
   const chosen = ids.flatMap((id) => tools.find((tool) => tool.id === id) ?? []);
 
   if (display === "label")

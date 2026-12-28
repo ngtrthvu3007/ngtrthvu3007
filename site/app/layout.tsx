@@ -3,25 +3,32 @@ import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { live, site } from "@/constants/site";
 import { messages } from "@/lib/messages";
+import { getSiteData } from "@/lib/siteStore";
 import { FuseProvider } from "@/tw-fuse/provider";
 import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  title: messages.meta.title,
-  authors: [{ name: site.author, url: site.url }],
-  robots: live ? { index: true, follow: true, "max-image-preview": "large" } : { index: false },
-  icons: {
-    icon: { url: "/favicon.ico", type: "image/x-icon" },
-    apple: { url: "/img/apple-touch-icon.png", sizes: "180x180" },
-  },
-  manifest: "/site.webmanifest",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getSiteData();
+  return {
+    metadataBase: new URL(site.url),
+    title: messages.meta.title,
+    authors: [{ name: seo.site.person, url: site.url }],
+    robots: live && seo.site.live ? { index: true, follow: true, "max-image-preview": "large" } : { index: false },
+    icons: {
+      icon: { url: seo.site.icon },
+      apple: { url: "/img/apple-touch-icon.png", sizes: "180x180" },
+    },
+    manifest: "/site.webmanifest",
+  };
+}
 
-export const viewport: Viewport = { colorScheme: "light", themeColor: "#f7f6f3" };
+export async function generateViewport(): Promise<Viewport> {
+  const { colors } = await getSiteData();
+  return { colorScheme: "light", themeColor: colors.public.light.background };
+}
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

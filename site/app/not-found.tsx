@@ -3,10 +3,14 @@ import { Button, Link, Result, Title } from "@/components/antd";
 import { SiteShell } from "@/components/SiteShell";
 import { site } from "@/constants/site";
 import { messages } from "@/lib/messages";
+import { getSiteData } from "@/lib/siteStore";
 
 const { nav, notFound } = messages;
 
-export const metadata: Metadata = { title: `${notFound.title} · ${site.name}` };
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getSiteData();
+  return { title: `${notFound.title} · ${seo.site.name}` };
+}
 
 export default function NotFound() {
   return (

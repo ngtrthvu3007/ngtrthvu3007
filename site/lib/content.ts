@@ -20,6 +20,16 @@ export type Project = {
   outro: Story;
 };
 
+export const certificates = [
+  {
+    id: "aws-solutions-architect",
+    label: "AWS Certified Solutions Architect – Associate",
+    short: "AWS Certified",
+    href: "https://www.credly.com/badges/73cea865-26ff-427d-9a1c-998f6f9e61cc/public_url",
+    picture: "/img/stack/aws-saa-badge.webp",
+  },
+];
+
 export const stack = ["typescript", "react", "vue", "nextjs", "nodejs", "go", "postgresql", "aws", "claude"];
 
 export const toolsDisplay = {

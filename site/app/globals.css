@@ -63,6 +63,17 @@
   --hairline: --theme(--color-accent-soft);
 }
 
+/* The line under a row, as wide as the text: the background of a chosen row is wider */
+@utility row-line {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: auto 0.75rem 0;
+    border-bottom: 1px solid var(--fuse-border);
+  }
+}
+
 @utility rise-in-view {
   @media screen and (prefers-reduced-motion: no-preference) {
     transition:

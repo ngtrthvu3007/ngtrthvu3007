@@ -19,7 +19,7 @@ type SectionProps = {
   title: string;
   count?: number;
   after?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
 };
 
 export function Section({ id, title, count, after, children }: SectionProps) {
@@ -32,7 +32,7 @@ export function Section({ id, title, count, after, children }: SectionProps) {
         {title}
         {count && <span className="font-mono text-tiny/none font-normal text-muted-foreground">{count}</span>}
       </Title>
-      <ul>{children}</ul>
+      {children && <ul>{children}</ul>}
       {after}
     </section>
   );
