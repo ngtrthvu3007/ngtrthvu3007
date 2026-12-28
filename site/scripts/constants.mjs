@@ -1,0 +1,79 @@
+import { messages } from "@/constants/messages";
+import { limits, shortestDescription } from "@/constants/seo";
+import { site } from "@/constants/site";
+
+export const localAddress = "http://localhost:3000";
+
+export const seo = {
+  homeTitle: messages.meta.title,
+  homeGraph: ["WebSite", "ProfilePage", "Person"],
+  listTitleEnding: ` · ${site.name}`,
+  projectTitleLength: limits.title,
+  projectDescriptionLength: { least: shortestDescription, most: limits.description },
+  files: ["/favicon.ico", "/img/apple-touch-icon.png", "/site.webmanifest"],
+  missingPages: ["/writing/no-such-note.html", "/projects/no-such-project/", "/no-such-page/"],
+};
+
+export const admin = {
+  screens: [
+    "",
+    "projects/",
+    "projects/tw-fuse/",
+    "notes/",
+    "notes/new/",
+    "notes/the-bugs-between-requests/",
+    "layout/",
+    "colors/",
+    "seo/",
+    "images/",
+    "master/links/",
+    "master/logo/",
+    "master/certificates/",
+    "master/icons/",
+    "master/tools/",
+    "master/files/",
+    "master/catalogs/",
+    "master/topics/",
+    "master/stages/",
+  ],
+  missingScreens: ["projects/no-such-project/", "master/no-such-type/", "master/images/"],
+};
+
+// What the rules of the admin must accept and refuse
+export const samples = {
+  links: {
+    good: ["/#projects", "/writing/", "#contact", "https://a.b/c", "mailto:a@b.c", "tel:+84"],
+    bad: ["projects", "//evil.example", "javascript:alert(1)", "https://a b"],
+  },
+  projectNames: { good: ["tw-fuse", "a1"], bad: ["Tw", "a b", "-a", "a--b", "../a", ""] },
+  extensions: { good: [".svg", ".mp4"], bad: ["jpg", ".*", ".", ".jpg,.png"] },
+  uploads: {
+    good: ["/media/2026/a-1.webp", "/media/2026/a.b-1.jpg"],
+    bad: ["/media/2026/../../content/site/draft.json", "/media/2026/a.svg", "/img/og.jpg", "/media/tw-fuse/a.png"],
+  },
+  images: { "public/img/og.jpg": "jpg", "public/img/favicon-192.png": "png", "public/img/avatar.webp": "webp" },
+  notImages: ["", "<svg onload=alert(1)>", "RIFF1234WAVE", "GIF89a"],
+  notSites: [undefined, null, [], "text", {}],
+};
+
+export const textBlock = (id) => ({ id, kind: "text", values: {} });
+export const sampleRows = [
+  {
+    id: "a",
+    name: "A",
+    widths: "1:1:1",
+    columns: [[textBlock("1"), textBlock("2")], [textBlock("3")], [textBlock("4")]],
+  },
+  { id: "b", name: "B", widths: "1", columns: [[]] },
+];
+
+export const sampleSite = {
+  master: { logo: [{ id: "logo", label: "me" }] },
+  rows: [{ id: "page", name: "Page", widths: "1", columns: [[{ id: "content", kind: "content", values: {} }]] }],
+  home: [{ id: "intro", values: {} }],
+  projects: [],
+  writing: {},
+  colors: {},
+  seo: { site: { name: "a", icon: "b", image: "c", imageAlt: "d", person: "e", feedTitle: "f" }, pages: {} },
+};
+export const sampleProject = { name: "a", headline: "b", summary: "c", stack: [], links: [], body: "", seo: {} };
