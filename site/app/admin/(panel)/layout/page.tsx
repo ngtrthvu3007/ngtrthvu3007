@@ -1,51 +1,26 @@
 import { AdminScreen } from "@/components/admin/AdminScreen";
-import { AdminSection } from "@/components/admin/AdminSection";
-import { Fields } from "@/components/admin/Fields";
-import { PickedList } from "@/components/admin/ItemList";
-import { Switch } from "@/components/antd";
-import { profileLinks, siteLinks } from "@/components/SiteFooter";
-import { headerLinks } from "@/components/SiteHeader";
+import { LayoutEditor } from "@/components/admin/LayoutEditor";
 import { adminMessages } from "@/lib/adminMessages";
-import { messages } from "@/lib/messages";
+import { projects } from "@/lib/content";
+import { plainNote } from "@/lib/noteData";
+import { readNotes } from "@/lib/notes";
+import { getReleases } from "@/lib/releases";
 
 const { layout: text } = adminMessages;
-const { contact, footer } = messages;
+const mostReleases = 20;
 
-const ids = (links: { label: string }[]) => links.map(({ label }) => label);
+export default async function LayoutScreen() {
+  const notes = await readNotes();
 
-export default function LayoutScreen() {
   return (
-    <AdminScreen title={text.title} lead={text.lead} siteHref="/">
-      <AdminSection title={text.header}>
-        <PickedList from="links" ids={ids(headerLinks)} />
-      </AdminSection>
-      <AdminSection title={text.contact}>
-        <label className="mb-4 flex items-center gap-2 text-sm">
-          <Switch defaultChecked />
-          {text.showForm}
-        </label>
-        <Fields
-          fields={[
-            { name: "contactTitle", label: text.contactTitle, value: contact.title },
-            { name: "contactLead", label: text.contactLead, value: contact.lead },
-            { name: "email", label: text.email, value: messages.profile.email, from: "links" },
-          ]}
-        />
-      </AdminSection>
-      <AdminSection title={text.siteLinks}>
-        <PickedList from="links" ids={ids(siteLinks)} />
-      </AdminSection>
-      <AdminSection title={text.profileLinks}>
-        <PickedList from="links" ids={ids(profileLinks)} />
-      </AdminSection>
-      <AdminSection title={text.footer}>
-        <Fields
-          fields={[
-            { name: "madeBy", label: text.madeBy, value: footer.madeBy },
-            { name: "copyright", label: text.copyright, value: footer.copyright },
-          ]}
-        />
-      </AdminSection>
+    <AdminScreen title={text.title} lead={text.lead} siteHref="/" saves>
+      <LayoutEditor
+        content={{
+          projects,
+          releases: await getReleases(mostReleases),
+          notes: notes.map(plainNote),
+        }}
+      />
     </AdminScreen>
   );
 }

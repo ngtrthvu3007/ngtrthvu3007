@@ -1,0 +1,8 @@
+import { EyeInvisibleOutlined } from "@ant-design/icons";
+import { adminMessages } from "@/lib/adminMessages";
+
+const { hidden } = adminMessages.menu;
+
+export const HiddenIcon = () => (
+  <EyeInvisibleOutlined className="text-muted-foreground" aria-label={hidden} title={hidden} />
+);
