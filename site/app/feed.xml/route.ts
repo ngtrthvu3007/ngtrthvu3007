@@ -1,8 +1,9 @@
-import { noteTags } from "@/constants/noteTags";
 import { site } from "@/constants/site";
 import { fill, messages } from "@/lib/messages";
+import { topicsIn } from "@/lib/noteData";
 import { readNotes } from "@/lib/notes";
 import { notePath } from "@/lib/site";
+import { getSiteData } from "@/lib/siteStore";
 
 const { locale, writing } = messages;
 
@@ -13,6 +14,7 @@ const day = (date: string) => new Date(date).toUTCString();
 
 export async function GET() {
   const notes = await readNotes();
+  const { seo, master } = await getSiteData();
   const items = notes.map(({ slug, title, summary, date, tags }) => {
     const url = site.url + notePath(slug);
     return `    <item>
@@ -21,18 +23,19 @@ export async function GET() {
       <guid isPermaLink="true">${url}</guid>
       <pubDate>${day(date)}</pubDate>
       <description>${escapeXml(summary)}</description>
-${tags.map((tag) => `      <category>${escapeXml(noteTags[tag])}</category>`).join("\n")}
+${topicsIn(master, tags)
+  .map(({ label }) => `      <category>${escapeXml(label)}</category>`)
+  .join("\n")}
     </item>`;
   });
   const feed = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${writing.feedTitle}</title>
+    <title>${escapeXml(seo.site.feedTitle)}</title>
     <link>${site.url}${site.writing}</link>
     <description>${escapeXml(fill(writing.lead, { count: notes.length }))}</description>
     <language>${locale.lang}</language>
-    <lastBuildDate>${day(notes[0].date)}</lastBuildDate>
-    <atom:link href="${site.url}${site.feed}" rel="self" type="application/rss+xml" />
+${notes.length ? `    <lastBuildDate>${day(notes[0].date)}</lastBuildDate>\n` : ""}    <atom:link href="${site.url}${site.feed}" rel="self" type="application/rss+xml" />
 ${items.join("\n")}
   </channel>
 </rss>

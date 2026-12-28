@@ -10,7 +10,3 @@ export const noteTags = {
   security: "Security",
   life: "Life",
 };
-
-export type NoteTag = keyof typeof noteTags;
-
-export const isNoteTag = (name: string): name is NoteTag => Object.hasOwn(noteTags, name);
