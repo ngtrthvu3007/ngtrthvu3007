@@ -19,14 +19,14 @@ export function readLoginConfig() {
 }
 
 export async function isAdmin() {
+  // Temporary: no sign-in under next dev, and only with the S3 of this machine. Remove it once signing in was tried.
+  if (process.env.NODE_ENV === "development" && process.env.AWS_ENDPOINT_URL) return true;
   const value = (await cookies()).get(sessionCookie)?.value;
   const config = readLoginConfig();
   return Boolean(value && config && isSession(value, site.githubId, config.secret));
 }
 
 export async function requireAdmin() {
-  // Temporary: no sign-in under next dev. Remove this line before the admin can save.
-  if (process.env.NODE_ENV === "development") return;
   if (!(await isAdmin())) redirect(loginPath);
 }
 

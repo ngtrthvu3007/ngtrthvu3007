@@ -13,17 +13,17 @@ import {
   SearchOutlined,
   SunOutlined,
 } from "@ant-design/icons";
-import { Alert, Layout, Menu } from "antd";
+import { Layout, Menu } from "antd";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, startTransition, useState } from "react";
 import { useTheme } from "tw-fuse/react";
 import { signOut } from "@/lib/adminActions";
 import { adminMessages } from "@/lib/adminMessages";
-import { Brand } from "../Brand";
 import { SidePanel } from "./SidePanel";
+import { SiteBrand } from "./SiteBrand";
 
-const { nav, skeleton } = adminMessages;
+const { nav } = adminMessages;
 
 const home = "/admin/";
 const screens = [
@@ -61,7 +61,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             href={home}
             aria-label={adminMessages.title}
             className={`mb-6 flex overflow-hidden ${collapsed ? "w-6 self-center" : "px-2"}`}>
-            <Brand />
+            <SiteBrand />
           </Link>
           <Menu
             mode="inline"
@@ -106,7 +106,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </Layout.Sider>
       <Layout.Content className="min-w-0 transition-[padding] lg:in-[body:has(.ant-drawer-open)]:pe-104">
         <main className="mx-auto max-w-6xl px-10 py-10 max-sm:px-4">
-          <Alert type="info" showIcon title={skeleton} className="mb-8 text-sm" />
           <SidePanel key={pathname}>{children}</SidePanel>
         </main>
       </Layout.Content>

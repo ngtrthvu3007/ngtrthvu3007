@@ -1,12 +1,13 @@
 "use client";
-import { Button, Flex, Typography } from "antd";
+import { Alert, Button, Flex, Typography } from "antd";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { adminMessages } from "@/lib/adminMessages";
 import { fill } from "@/lib/messages";
 import { LinkButton } from "./LinkButton";
+import { SaveButtons, SaveProblem } from "./SaveProvider";
 
-const { common } = adminMessages;
+const { common, skeleton } = adminMessages;
 
 type AdminScreenProps = {
   title: string;
@@ -14,11 +15,16 @@ type AdminScreenProps = {
   parent?: { name: string; href: string };
   siteHref?: string;
   add?: { label: string; href: string };
+  // True for the screens that share the one draft
+  saves?: boolean | "itself";
+  actions?: ReactNode;
   children: ReactNode;
 };
 
-export const AdminScreen = ({ title, lead, parent, siteHref, add, children }: AdminScreenProps) => (
-  <>
+export const AdminScreen = ({ title, lead, parent, siteHref, add, saves, actions, children }: AdminScreenProps) => (
+  // One plain box: after a move Next scrolls to the first part of a page, and it skips a sticky one
+  <div>
+    {!saves && <Alert type="info" showIcon title={skeleton} className="mb-8 text-sm" />}
     {parent && (
       <Link
         href={parent.href}
@@ -49,13 +55,18 @@ export const AdminScreen = ({ title, lead, parent, siteHref, add, children }: Ad
           </Button>
         )}
         {add && <LinkButton href={add.href}>{add.label}</LinkButton>}
-        <Button type="primary" disabled>
-          {common.save}
-        </Button>
+        {actions}
+        {saves === true && <SaveButtons />}
+        {!saves && (
+          <Button type="primary" disabled>
+            {common.save}
+          </Button>
+        )}
       </Flex>
     </Flex>
+    {saves === true && <SaveProblem />}
     <Flex vertical gap={48}>
       {children}
     </Flex>
-  </>
+  </div>
 );

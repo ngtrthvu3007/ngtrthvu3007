@@ -1,19 +1,26 @@
 import type { ReactNode } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ColorsProvider } from "@/components/admin/ColorsProvider";
-import { MasterDataProvider } from "@/components/admin/MasterDataProvider";
+import { DraftProvider } from "@/components/admin/DraftProvider";
+import { SaveProvider } from "@/components/admin/SaveProvider";
 import { requireAdmin } from "@/lib/auth";
 import { readImages } from "@/lib/images";
-import { masterData } from "@/lib/masterData";
+import { getDraft } from "@/lib/siteStore";
 
-// ponytail: only this layout checks the sign-in; check in every page and action once there are drafts or saving
+// ponytail: the actions check the sign-in themselves, but of the pages only this layout does
 export default async function PanelLayout({ children }: { children: ReactNode }) {
   await requireAdmin();
+  const { data, ...state } = await getDraft();
+  const { master, colors } = data;
+  const images = { ...master.images, items: await readImages() };
+
   return (
-    <MasterDataProvider initial={{ ...masterData, images: { ...masterData.images, items: await readImages() } }}>
-      <ColorsProvider>
-        <AdminShell>{children}</AdminShell>
-      </ColorsProvider>
-    </MasterDataProvider>
+    <ColorsProvider initial={colors}>
+      <DraftProvider initial={{ ...data, master: { ...master, images } }}>
+        <SaveProvider state={state}>
+          <AdminShell>{children}</AdminShell>
+        </SaveProvider>
+      </DraftProvider>
+    </ColorsProvider>
   );
 }
