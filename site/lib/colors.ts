@@ -1,8 +1,10 @@
 import { patterns } from "@/constants/patterns";
 import { tokens } from "@/tw-fuse/theme";
+import { channels, contrast, luminance } from "./contrast";
 
 export type Mode = "light" | "dark";
 export type Area = "public" | "admin";
+export type Source = Area | "original";
 
 // Every colour token: its name is its --fuse-* variable, the list holds the antd tokens that carry the same colour
 const antdNames = {
@@ -74,7 +76,7 @@ export const colorGroups = {
 } satisfies Record<string, ColorId[]>;
 export const colorIds = Object.keys(antdNames) as ColorId[];
 export const modes: Mode[] = ["light", "dark"];
-export const areaModes: Record<Area, Mode[]> = { public: ["light"], admin: modes };
+export const sourceModes: Record<Source, Mode[]> = { public: ["light"], admin: modes, original: modes };
 
 const kebab = (name: string) => name.replace(patterns.capital, (letter) => `-${letter.toLowerCase()}`);
 
@@ -91,19 +93,13 @@ const original = (mode: Mode) =>
   }) as Colors;
 export const originalPalette: Palette = { light: original("light"), dark: original("dark") };
 
-const channels = (hex: string) => [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
 const mix = (hex: string, other: string, share: number) => {
   const target = channels(other);
   const mixed = channels(hex).map((part, index) => Math.round(part + (target[index] - part) * share));
   return `#${mixed.map((part) => part.toString(16).padStart(2, "0")).join("")}`;
 };
 // The point where black text and white text have the same contrast
-const isLight = (hex: string) => {
-  const [red, green, blue] = channels(hex)
-    .map((part) => part / 255)
-    .map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * red + 0.7152 * green + 0.0722 * blue > 0.179;
-};
+const isLight = (hex: string) => luminance(hex) > 0.179;
 
 // A new primary, danger, success or warning also fills in its own shades. Each of them can still be changed afterwards.
 export const withShades = (id: ColorId, color: string, mode: Mode, surface: string): Partial<Colors> => {
@@ -119,9 +115,52 @@ export const withShades = (id: ColorId, color: string, mode: Mode, surface: stri
   };
 };
 
+// What each colour is read on, and the least contrast it needs there: 4.5 for text, 3 for edges
+const readOn: Partial<Record<ColorId, { on: ColorId[]; least: number }>> = {
+  foreground: { on: ["background", "surface", "primary-subtle"], least: 4.5 },
+  "muted-foreground": { on: ["background", "surface"], least: 4.5 },
+  input: { on: ["background", "surface"], least: 3 },
+  ring: { on: ["background", "surface"], least: 3 },
+  ...Object.fromEntries(
+    (["primary", "danger", "success", "warning"] as const).flatMap((id) => [
+      [id, { on: ["background", "surface", `${id}-subtle`], least: 4.5 }],
+      [`${id}-foreground`, { on: [id, `${id}-hover`, `${id}-active`], least: 4.5 }],
+    ]),
+  ),
+};
+
+// The place where a colour is hardest to read. Nothing for colours that nobody reads.
+export const hardestToRead = (colors: Colors, id: ColorId) => {
+  const rule = readOn[id];
+  if (!rule) return undefined;
+  const [worst] = rule.on
+    .map((on) => ({ on, ratio: contrast(colors[id], colors[on]) }))
+    .toSorted((a, b) => a.ratio - b.ratio);
+  // Rounded down: 4.49 must not look like the 4.5 it misses
+  const shown = (Math.floor(worst.ratio * 10) / 10).toFixed(1);
+  return { on: worst.on, shown, least: rule.least, low: worst.ratio < rule.least };
+};
+
 // Only the changed colours, so an untouched palette leaves the generated theme exactly as it is
 const changed = (palette: Palette, mode: Mode) =>
   colorIds.filter((id) => palette[mode][id] !== originalPalette[mode][id]);
+
+// Saved as changes only, so a new generated theme still reaches every colour that nobody touched
+export type PaletteChanges = Partial<Record<Mode, Partial<Colors>>>;
+export const changesOf = (palette: Palette): PaletteChanges =>
+  Object.fromEntries(
+    modes.map((mode) => [mode, Object.fromEntries(changed(palette, mode).map((id) => [id, palette[mode][id]]))]),
+  );
+export const withChanges = (changes: PaletteChanges = {}): Palette => {
+  const colors = (mode: Mode) =>
+    Object.fromEntries(
+      colorIds.map((id) => {
+        const color = changes[mode]?.[id];
+        return [id, color && patterns.hexColor.test(color) ? color : originalPalette[mode][id]];
+      }),
+    ) as Colors;
+  return { light: colors("light"), dark: colors("dark") };
+};
 
 export const antdTokens = (palette: Palette, mode: Mode) =>
   Object.fromEntries(changed(palette, mode).flatMap((id) => antdNames[id].map((name) => [name, palette[mode][id]])));

@@ -10,37 +10,49 @@ import {
   originalPalette,
   type Palette,
   paletteCss,
+  type Source,
+  sourceModes,
   withShades,
 } from "@/lib/colors";
+import type { SiteData } from "@/lib/siteData";
 
 type ColorsControl = {
   draft: Palette;
-  applied: Record<Area, Palette>;
+  sources: Record<Source, Palette>;
   setColor: (mode: Mode, id: ColorId, color: string) => void;
   apply: (area: Area) => void;
-  reset: () => void;
+  startFrom: (source: Source) => void;
 };
 
 const ColorsContext = createContext<ColorsControl | null>(null);
 
-export function ColorsProvider({ children }: { children: ReactNode }) {
+export function ColorsProvider({ initial, children }: { initial: SiteData["colors"]; children: ReactNode }) {
   const { resolvedMode } = useTheme();
-  const [draft, setDraft] = useState(originalPalette);
-  const [applied, setApplied] = useState({ public: originalPalette, admin: originalPalette });
+  const [draft, setDraft] = useState(initial.draft);
+  const [sources, setSources] = useState({
+    public: initial.public,
+    admin: initial.admin,
+    original: originalPalette,
+  });
 
-  const token = antdTokens(applied.admin, resolvedMode);
+  const token = antdTokens(sources.admin, resolvedMode);
 
   return (
     <ColorsContext
       value={{
         draft,
-        applied,
+        sources,
         setColor: (mode, id, color) =>
           setDraft((old) => ({ ...old, [mode]: { ...old[mode], ...withShades(id, color, mode, old[mode].surface) } })),
-        apply: (area) => setApplied((old) => ({ ...old, [area]: draft })),
-        reset: () => setDraft(originalPalette),
+        apply: (area) => setSources((old) => ({ ...old, [area]: draft })),
+        // The public site has no dark colours, so starting from it leaves the dark ones of the draft alone
+        startFrom: (source) =>
+          setDraft((old) => ({
+            ...old,
+            ...Object.fromEntries(sourceModes[source].map((mode) => [mode, sources[source][mode]])),
+          })),
       }}>
-      <style>{paletteCss(applied.admin)}</style>
+      <style>{paletteCss(sources.admin)}</style>
       {/* No theme while nothing changed: the generated one is prebuilt for the first paint */}
       <ConfigProvider theme={Object.keys(token).length ? { token } : undefined}>{children}</ConfigProvider>
     </ColorsContext>
