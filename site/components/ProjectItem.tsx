@@ -1,27 +1,26 @@
-import type { ComponentProps } from "react";
-import type { Project, Release } from "@/lib/content";
-import { messages } from "@/lib/messages";
-import { projectPath } from "@/lib/site";
+import { messages } from "@/constants/messages";
+import type { MasterData } from "@/types/masterData";
+import type { Project, Release } from "@/types/project";
+import type { ToolsDisplay } from "@/types/tools";
+import { fileIn, toolsOf } from "@/utils/masterData";
+import { linksOf } from "@/utils/project";
+import { projectPath } from "@/utils/paths";
 import { Link, Paragraph, Title } from "./antd";
 import { ProjectStatus } from "./ProjectStatus";
 import { StackList } from "./StackList";
 
-type ProjectItemProps = Pick<ComponentProps<typeof StackList>, "tools" | "display"> & {
-  project: Project;
-  release?: Release;
-};
+type ProjectItemProps = { project: Project; master: MasterData; display: ToolsDisplay; release?: Release };
 
-export function ProjectItem({ project, release, tools, display }: ProjectItemProps) {
+export function ProjectItem({ project, release, master, display }: ProjectItemProps) {
+  const icon = fileIn(master, project);
+
   return (
     <li className="rise-in-view grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3.5 border-b border-border py-4.5">
-      <img
-        src={`/projects/${project.name}.svg`}
-        width="24"
-        height="24"
-        alt=""
-        loading="lazy"
-        className="size-6 rounded-md"
-      />
+      {icon ? (
+        <img src={icon} width="24" height="24" alt="" loading="lazy" className="size-6 rounded-md" />
+      ) : (
+        <span />
+      )}
       <div>
         <div className="flex items-baseline justify-between gap-4">
           <Title level={3} className="text-base/normal font-medium">
@@ -31,16 +30,16 @@ export function ProjectItem({ project, release, tools, display }: ProjectItemPro
               {project.name}
             </Link>
           </Title>
-          <ProjectStatus project={project} release={release} />
+          <ProjectStatus project={project} master={master} release={release} />
         </div>
         <Paragraph type="secondary" className="mt-0.5 mb-0 text-sm/[1.6]">
           {project.summary}
         </Paragraph>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-          <StackList ids={project.stack} label={messages.projects.stackLabel} tools={tools} display={display} />
+          <StackList ids={project.stack} label={messages.projects.stackLabel} tools={toolsOf(master)} display={display} />
           <ul className="flex flex-wrap gap-x-4">
-            {project.links.map((link) => (
-              <li key={link.label}>
+            {linksOf(project).map((link) => (
+              <li key={link.id}>
                 <Link
                   href={link.href}
                   target="_blank"

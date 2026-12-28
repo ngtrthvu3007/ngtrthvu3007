@@ -1,6 +1,8 @@
 "use client";
-import type { MouseEvent, ReactNode } from "react";
-import { messages } from "@/lib/messages";
+import type { MouseEvent } from "react";
+import { messages } from "@/constants/messages";
+import { useAutoPlay } from "@/hooks";
+import "./prose.css";
 
 const { copy, copied } = messages.contact;
 
@@ -14,6 +16,8 @@ async function copyCode({ target }: MouseEvent) {
   setTimeout(() => (label.textContent = copy), 2000);
 }
 
-export function CopyCode({ children }: { children: ReactNode }) {
-  return <div onClick={copyCode}>{children}</div>;
+// A text written in the editor of the admin
+export function Prose({ html }: { html: string }) {
+  const textRef = useAutoPlay();
+  return <div ref={textRef} onClick={copyCode} className="prose" dangerouslySetInnerHTML={{ __html: html }} />;
 }

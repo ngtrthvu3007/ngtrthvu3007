@@ -1,7 +1,9 @@
-import type { Project } from "@/lib/content";
+import type { Project } from "@/types/project";
+import { linksOf } from "@/utils/project";
 import { Button, Link } from "./antd";
 
-export function ProjectActions({ links }: { links: Project["links"] }) {
+export function ProjectActions({ project }: { project: Project }) {
+  const links = linksOf(project);
   const main = links.find((link) => link.action);
 
   return (
@@ -22,7 +24,7 @@ export function ProjectActions({ links }: { links: Project["links"] }) {
         {links
           .filter((link) => link !== main)
           .map((link) => (
-            <li key={link.label}>
+            <li key={link.id}>
               <Link href={link.href} target="_blank" rel="noopener" className="inline-block py-2 hairline">
                 {link.label}
               </Link>

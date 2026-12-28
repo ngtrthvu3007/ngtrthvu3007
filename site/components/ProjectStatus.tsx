@@ -1,14 +1,18 @@
-import type { Project, Release } from "@/lib/content";
-import { messages } from "@/lib/messages";
+import type { MasterData } from "@/types/masterData";
+import type { Project, Release } from "@/types/project";
+import { fileIn } from "@/utils/masterData";
+import { stageOf } from "@/utils/project";
 
-export function ProjectStatus({ project, release }: { project: Project; release?: Release }) {
-  const planned = project.stage ?? "building";
-  const stage = release ? (release.prerelease ? "beta" : "released") : planned;
+type ProjectStatusProps = { project: Project; master: MasterData; release?: Release };
+
+export function ProjectStatus({ project, master, release }: ProjectStatusProps) {
+  const stage = stageOf(master, release ? (release.prerelease ? "beta" : "released") : project.stage);
+  const icon = stage && fileIn(master, stage);
 
   return (
     <span className="inline-flex flex-none items-center gap-2 font-mono text-tiny/none text-muted-foreground">
-      <img src={`/stages/${stage}.svg`} width="14" height="14" alt="" className="size-3.5" />
-      {release?.version ?? messages.projects[planned]}
+      {icon && <img src={icon} width="14" height="14" alt="" className="size-3.5" />}
+      {release?.version ?? stage?.label}
     </span>
   );
 }

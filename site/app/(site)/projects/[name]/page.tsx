@@ -1,49 +1,54 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Link, Paragraph, Title } from "@/components/antd";
-import { CodeBlock } from "@/components/CodeBlock";
 import { JsonLd } from "@/components/JsonLd";
 import { OtherProjects } from "@/components/OtherProjects";
 import { ProjectActions } from "@/components/ProjectActions";
-import { ProjectFeatures } from "@/components/ProjectFeatures";
-import { ProjectMedia } from "@/components/ProjectMedia";
 import { ProjectPart } from "@/components/ProjectPart";
 import { ProjectStatus } from "@/components/ProjectStatus";
+import { Prose } from "@/components/Prose";
 import { ReleaseItem } from "@/components/ReleaseItem";
 import { StackList } from "@/components/StackList";
+import { toolsDisplay } from "@/constants/content";
+import { messages } from "@/constants/messages";
 import { site } from "@/constants/site";
-import { projects, toolsDisplay } from "@/lib/content";
-import { toolsOf } from "@/lib/masterData";
-import { fill, messages } from "@/lib/messages";
-import { pageMetadata } from "@/lib/metadata";
 import { getProjectReleases } from "@/lib/releases";
-import { projectSeo } from "@/lib/seo";
-import { author, breadcrumb, projectPath } from "@/lib/site";
 import { getSiteData } from "@/lib/siteStore";
+import { shown } from "@/utils/items";
+import { author, breadcrumb } from "@/utils/jsonLd";
+import { fileIn, toolsOf } from "@/utils/masterData";
+import { pageMetadata } from "@/utils/metadata";
+import { projectPath } from "@/utils/paths";
+import { closingOf, hasReleases } from "@/utils/project";
+import { projectSeo } from "@/utils/seo";
+import { fill } from "@/utils/text";
 
 type ProjectPageProps = { params: Promise<{ name: string }> };
 
 const { projects: text } = messages;
 
-export const dynamicParams = false;
-
-export const generateStaticParams = () => projects.map(({ name }) => ({ name }));
+// A project published after the build gets its page on the first visit
+export const generateStaticParams = async () =>
+  shown((await getSiteData()).projects).map(({ name }) => ({ name }));
 
 async function readProject({ params }: ProjectPageProps) {
   const { name } = await params;
-  return projects.find((project) => project.name === name) ?? notFound();
+  const projects = shown((await getSiteData()).projects);
+  return { projects, project: projects.find((project) => project.name === name) ?? notFound() };
 }
 
 export async function generateMetadata(props: ProjectPageProps): Promise<Metadata> {
   const { seo } = await getSiteData();
-  return pageMetadata(projectSeo(await readProject(props)), seo);
+  const { project } = await readProject(props);
+  return pageMetadata(projectSeo(project), seo);
 }
 
 export default async function ProjectPage(props: ProjectPageProps) {
-  const project = await readProject(props);
-  const { name, kind, headline, description, links, stack, install, media, intro, features, outro } = project;
+  const { project, projects } = await readProject(props);
+  const { name, headline, summary, stack, body } = project;
   const { seo, master } = await getSiteData();
-  const releases = project.stage ? [] : await getProjectReleases(name, 3);
+  const releases = hasReleases(project) ? await getProjectReleases(name, 3) : [];
+  const icon = fileIn(master, project);
 
   return (
     <>
@@ -53,7 +58,7 @@ export default async function ProjectPage(props: ProjectPageProps) {
             {
               "@type": "SoftwareSourceCode",
               name,
-              description,
+              description: project.seo.description || summary,
               url: site.url + projectPath(name),
               codeRepository: `${site.github}/${name}`,
               author: author(seo),
@@ -71,27 +76,19 @@ export default async function ProjectPage(props: ProjectPageProps) {
         </Link>
 
         <div className="mt-5 flex items-center gap-3">
-          <img src={`/projects/${name}.svg`} width="32" height="32" alt="" className="size-8 rounded-lg" />
+          {icon && <img src={icon} width="32" height="32" alt="" className="size-8 rounded-lg" />}
           <p className="mr-auto text-lg/[1.3] font-medium tracking-[-0.01em]">{name}</p>
-          <ProjectStatus project={project} release={releases[0]} />
+          <ProjectStatus project={project} master={master} release={releases[0]} />
         </div>
         <Title className="mt-5 text-[clamp(1.875rem,5.5vw,2.75rem)]/[1.12] font-medium tracking-[-0.035em] text-balance">
           {headline}
         </Title>
         <Paragraph type="secondary" className="mt-4 mb-0 text-pretty">
-          {description}
+          {summary}
         </Paragraph>
-        <ProjectActions links={links} />
-        {install && <CodeBlock code={install} />}
-        {media && (
-          <div className="mt-8">
-            <ProjectMedia media={media} />
-          </div>
-        )}
-
-        <ProjectPart title={intro.title} paragraphs={intro.paragraphs} />
-        <ProjectFeatures features={features} />
-        <ProjectPart title={outro.title} paragraphs={outro.paragraphs}>
+        <ProjectActions project={project} />
+        <Prose html={body} />
+        {stack.length > 0 && (
           <StackList
             ids={stack}
             tools={toolsOf(master)}
@@ -99,7 +96,7 @@ export default async function ProjectPage(props: ProjectPageProps) {
             display={toolsDisplay.outro}
             className="mt-6"
           />
-        </ProjectPart>
+        )}
 
         {releases.length > 0 && (
           <ProjectPart title={text.releases}>
@@ -117,11 +114,17 @@ export default async function ProjectPage(props: ProjectPageProps) {
             </Link>
           </ProjectPart>
         )}
-
-        <ProjectPart title={fill(text.closing[project.stage ?? kind], { name })} paragraphs={[text.feedback]}>
-          <ProjectActions links={links} />
+        <ProjectPart title={fill(closingOf(master, project), { name })}>
+          <Paragraph type="secondary" className="mb-4 text-pretty">
+            {text.feedback}
+          </Paragraph>
+          <ProjectActions project={project} />
         </ProjectPart>
-        <OtherProjects name={name} />
+        {projects.length > 1 && (
+          <ProjectPart title={text.others}>
+            <OtherProjects name={name} projects={projects} master={master} />
+          </ProjectPart>
+        )}
       </article>
     </>
   );

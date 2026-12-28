@@ -191,6 +191,46 @@
     }
   }
 
+  video,
+  .columns-box img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--fuse-border);
+    border-radius: 0.75rem;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    @media (max-width: 40rem) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .columns-box {
+    > * + * {
+      margin-top: 0.25rem;
+    }
+    figure {
+      margin-block: 0;
+    }
+    h3 {
+      margin-top: 0;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    figure + h3,
+    video + h3 {
+      margin-top: 1rem;
+    }
+    &:not(:has(figure, video)) {
+      padding-top: 1rem;
+      border-top: 1px solid var(--fuse-border);
+    }
+  }
+
   .state-grid,
   .state-homes {
     display: grid;
