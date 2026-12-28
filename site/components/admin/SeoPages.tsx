@@ -1,18 +1,19 @@
 "use client";
-import { EditOutlined } from "@ant-design/icons";
-import { Button, Empty, Flex, Switch, Tag } from "antd";
+import { Empty, Flex, Switch, Tag } from "antd";
 import { useState } from "react";
 import type { Field } from "@/hooks/useItemList";
 import { adminMessages } from "@/lib/adminMessages";
 import { fill } from "@/lib/messages";
-import { limits, type SeoPage, type SeoValues, seoProblems } from "@/lib/seo";
+import { fallbackSeo, limits, type SeoPage, type SeoValues, seoProblems, withSaved } from "@/lib/seo";
+import { useDraft } from "./DraftProvider";
+import { EditButton } from "./EditButton";
 import { SearchBox } from "./SearchBox";
 import { SeoPreview } from "./SeoPreview";
 import { useSidePanel } from "./SidePanel";
 
 const { list, seo: text } = adminMessages;
 
-const fieldsOf = ({ values, own }: SeoPage): Field[] => [
+export const seoFields = (values: SeoValues, own: ReturnType<typeof fallbackSeo>): Field[] => [
   { name: "visible", label: text.visible, value: values.visible, toggle: true },
   { name: "title", label: text.title, value: values.title, placeholder: own.title, limit: limits.title },
   {
@@ -33,17 +34,20 @@ const fieldsOf = ({ values, own }: SeoPage): Field[] => [
   { name: "imageAlt", label: text.imageAlt, value: values.imageAlt, placeholder: own.imageAlt },
 ];
 
-export function SeoPages({ pages: initial }: { pages: SeoPage[] }) {
-  const [pages, setPages] = useState(initial);
+export function SeoPages({ pages: original }: { pages: SeoPage[] }) {
+  const { seo, setSeo } = useDraft();
+  const { site } = seo;
+  const pages = original.map((page) => withSaved(page, seo));
   const [query, setQuery] = useState("");
   const [onlyProblems, setOnlyProblems] = useState(false);
   const { openId, openPanel } = useSidePanel();
 
   const wanted = query.trim().toLowerCase();
-  const count = pages.filter((page) => seoProblems(page).length).length;
+  const problems = Object.fromEntries(pages.map((page) => [page.path, seoProblems(page, pages, site)]));
+  const count = pages.filter(({ path }) => problems[path].length).length;
   const shown = pages.filter(
     (page) =>
-      (!onlyProblems || seoProblems(page).length) &&
+      (!onlyProblems || problems[page.path].length) &&
       [page.name, page.path].some((part) => part.toLowerCase().includes(wanted)),
   );
   const groups = [...new Set(shown.map(({ group }) => group))];
@@ -52,12 +56,10 @@ export function SeoPages({ pages: initial }: { pages: SeoPage[] }) {
     openPanel({
       id: page.path,
       title: page.name,
-      fields: fieldsOf(page),
-      preview: (values) => <SeoPreview page={{ ...page, values: { ...page.values, ...values } }} />,
+      fields: seoFields(page.values, fallbackSeo(page, site)),
+      preview: (values) => <SeoPreview page={{ ...page, values: { ...page.values, ...values } }} site={site} />,
       onSave: (values) =>
-        setPages((old) =>
-          old.map((other) => (other.path === page.path ? { ...other, values: values as SeoValues } : other)),
-        ),
+        setSeo((old) => ({ ...old, pages: { ...old.pages, [page.path]: values as SeoValues } })),
     });
 
   return (
@@ -81,7 +83,7 @@ export function SeoPages({ pages: initial }: { pages: SeoPage[] }) {
               {found.map((page) => (
                 <li
                   key={page.path}
-                  className={`-mx-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-border px-3 py-2 ${
+                  className={`row-line -mx-3 flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 ${
                     page.path === openId ? "bg-surface" : ""
                   }`}>
                   <div className={`min-w-0 flex-1 basis-60 ${page.values.visible ? "" : "opacity-50"}`}>
@@ -90,18 +92,13 @@ export function SeoPages({ pages: initial }: { pages: SeoPage[] }) {
                   </div>
                   <Flex wrap align="center" gap={6}>
                     {!page.values.visible && <Tag className="m-0">{text.hiddenShort}</Tag>}
-                    {seoProblems(page).map((problem) => (
+                    {problems[page.path].map((problem) => (
                       <Tag key={problem} color="warning" className="m-0">
                         {problem}
                       </Tag>
                     ))}
                   </Flex>
-                  <Button
-                    type="text"
-                    icon={<EditOutlined />}
-                    aria-label={fill(list.edit, { name: page.name })}
-                    onClick={() => edit(page)}
-                  />
+                  <EditButton name={page.name} href={page.href} onClick={() => edit(page)} />
                 </li>
               ))}
             </ul>

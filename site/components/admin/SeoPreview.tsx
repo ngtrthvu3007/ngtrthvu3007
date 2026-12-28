@@ -1,14 +1,21 @@
 "use client";
-import { site } from "@/constants/site";
+import { WarningOutlined } from "@ant-design/icons";
+import { useState } from "react";
+import { shareImageSize, site as address } from "@/constants/site";
 import { adminMessages } from "@/lib/adminMessages";
-import { type SeoPage, shownSeo } from "@/lib/seo";
-import { useMasterData } from "./MasterDataProvider";
+import { fill } from "@/lib/messages";
+import { canShare, limits, type SeoPage, shownSeo, type SiteSeo } from "@/lib/seo";
 
 const { seo: text } = adminMessages;
 
-export function SeoPreview({ page }: { page: SeoPage }) {
-  const { title, description, shareTitle, shareText, image, imageAlt } = shownSeo(page);
-  const file = useMasterData().master.images.items.find(({ id }) => id === image)?.file;
+// Search results cut at a length, not at the width of this panel
+const cut = (long: string, limit: number) => (long.length > limit ? `${long.slice(0, limit - 1).trimEnd()}…` : long);
+
+export function SeoPreview({ page, site }: { page: SeoPage; site: SiteSeo }) {
+  const { title, description, shareTitle, shareText, image, imageAlt } = shownSeo(page, site);
+  const [loaded, setLoaded] = useState({ image, width: 0, height: 0 });
+  const { width, height } = shareImageSize;
+  const wrongSize = loaded.width > 0 && loaded.image === image && (loaded.width !== width || loaded.height !== height);
 
   return (
     <div className="flex flex-col gap-4 text-sm/[1.5]">
@@ -18,14 +25,14 @@ export function SeoPreview({ page }: { page: SeoPage }) {
           {page.values.visible ? (
             <>
               <div className="flex items-center gap-2 text-tiny/[1.4]">
-                <img src="/favicon.ico" alt="" width="20" height="20" className="size-5" />
+                <img src={site.icon} alt="" width="20" height="20" className="size-5" />
                 <div className="min-w-0">
                   <p>{site.name}</p>
-                  <p className="truncate text-muted-foreground">{site.url + page.path}</p>
+                  <p className="truncate text-muted-foreground">{address.url + page.path}</p>
                 </div>
               </div>
-              <p className="mt-2 truncate text-base text-primary">{title}</p>
-              <p className="line-clamp-2 text-muted-foreground">{description}</p>
+              <p className="mt-2 text-base/[1.4] text-primary wrap-anywhere">{cut(title, limits.title)}</p>
+              <p className="mt-1 text-muted-foreground wrap-anywhere">{cut(description, limits.description)}</p>
             </>
           ) : (
             <p className="text-muted-foreground">{text.hidden}</p>
@@ -35,13 +42,28 @@ export function SeoPreview({ page }: { page: SeoPage }) {
       <figure>
         <figcaption className="mb-2 text-tiny text-muted-foreground">{text.whenShared}</figcaption>
         <div className="overflow-hidden rounded-md border border-border bg-background">
-          <img src={file} alt={imageAlt} width="1200" height="630" className="aspect-1200/630 w-full object-cover" />
+          <img
+            src={image}
+            alt={imageAlt}
+            width={width}
+            height={height}
+            onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) =>
+              setLoaded({ image, width: naturalWidth, height: naturalHeight })
+            }
+            className="aspect-1200/630 w-full object-cover"
+          />
           <div className="p-4">
             <p className="text-tiny text-muted-foreground">{site.name}</p>
-            <p className="truncate font-medium">{shareTitle}</p>
-            <p className="line-clamp-2 text-muted-foreground">{shareText}</p>
+            <p className="font-medium wrap-anywhere">{cut(shareTitle, limits.title)}</p>
+            <p className="text-muted-foreground wrap-anywhere">{cut(shareText, limits.description)}</p>
           </div>
         </div>
+        {(wrongSize || !canShare(image)) && (
+          <p role="status" className="mt-2 text-tiny text-warning">
+            <WarningOutlined className="me-1.5" />
+            {wrongSize ? fill(text.wrongSize, { width: loaded.width, height: loaded.height }) : text.wrongType}
+          </p>
+        )}
       </figure>
     </div>
   );

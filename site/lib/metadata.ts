@@ -1,27 +1,29 @@
 import type { Metadata } from "next";
 import { shareImageSize, site } from "@/constants/site";
 import { messages } from "./messages";
-import { type SeoPage, shownSeo } from "./seo";
+import { type SeoData, type SeoPage, shownSeo, withSaved } from "./seo";
 
-const { locale, meta } = messages;
+const { locale } = messages;
 
-export function pageMetadata(page: SeoPage): Metadata {
-  const { title, description, shareTitle, shareText, image, imageAlt } = shownSeo(page);
+export function pageMetadata(original: SeoPage, seo: SeoData): Metadata {
+  const page = withSaved(original, seo);
+  const { title, description, shareTitle, shareText, image, imageAlt } = shownSeo(page, seo.site);
   return {
     title,
     description,
+    ...(!page.values.visible && { robots: { index: false } }),
     alternates: {
       canonical: page.path,
-      types: { "application/rss+xml": [{ url: site.feed, title: meta.feedTitle }] },
+      types: { "application/rss+xml": [{ url: site.feed, title: seo.site.feedTitle }] },
     },
     openGraph: {
       type: "website",
-      siteName: site.name,
+      siteName: seo.site.name,
       locale: locale.openGraph,
       url: page.path,
       title: shareTitle,
       description: shareText,
-      images: [{ url: image, alt: imageAlt, type: "image/jpeg", ...shareImageSize }],
+      images: [{ url: image, alt: imageAlt, ...shareImageSize }],
     },
   };
 }
