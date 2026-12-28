@@ -1,6 +1,7 @@
 export const site = {
   url: "https://thevudev.site",
   name: "thevudev.site",
+  logo: { name: "thevudev", ending: ".site" },
   author: "Nguyen Tran The Vu",
   email: "nguyentranthevu@gmail.com",
   phone: "+84564651350",
@@ -12,7 +13,6 @@ export const site = {
   github: "https://github.com/ngtrthvu3007",
   githubId: 103686648,
   githubAvatar: "https://avatars.githubusercontent.com/u/103686648?v=4&s=192",
-  awsCertificate: "https://www.credly.com/badges/73cea865-26ff-427d-9a1c-998f6f9e61cc/public_url",
 };
 
 export const live = process.env.SITE_LIVE === "1";
