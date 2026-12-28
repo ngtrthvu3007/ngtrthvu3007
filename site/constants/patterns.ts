@@ -1,6 +1,7 @@
 export const patterns = {
   whitespace: /\s+/g,
   lineBreak: /\r?\n/,
+  projectName: /^[a-z0-9]+(-[a-z0-9]+)*$/,
   email: /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/,
   webLink: /https?:\/\/|www\./gi,
   placeholder: /\{(\w+)\}/g,

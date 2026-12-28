@@ -1,5 +1,4 @@
-export type Tool = { id: string; label: string; icon?: string };
-export type ToolsDisplay = "icon-label" | "label";
+import type { Tool } from "@/types/tools";
 
 // Content points at a tool by id. A tool without an icon shows its label only.
 export const tools: Tool[] = [
