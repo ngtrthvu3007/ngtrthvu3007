@@ -1,28 +1,22 @@
 "use client";
 import { CopyOutlined, DeleteOutlined, ExportOutlined } from "@ant-design/icons";
-import { Button, Empty, Modal, Popconfirm } from "antd";
+import { Alert, Button, Empty, Modal, Popconfirm } from "antd";
 import { Fragment, type ReactNode, useState } from "react";
 import { patterns } from "@/constants/patterns";
 import type { Item } from "@/hooks/useItemList";
 import { adminMessages } from "@/lib/adminMessages";
+import { removeImage } from "@/lib/imageActions";
+import { widestImage } from "@/lib/imageFile";
 import type { ImageUse } from "@/lib/images";
 import { fill } from "@/lib/messages";
+import { uploadImage } from "@/lib/uploadImage";
 import { CopyButton } from "./CopyButton";
-import { useMasterData } from "./MasterDataProvider";
+import { useDraft } from "./DraftProvider";
 import { StoreBar } from "./StoreBar";
 
 const { images: text, list } = adminMessages;
 
-const uploads = "/img/";
 const folderOf = (path: string) => path.slice(0, path.lastIndexOf("/") + 1);
-const asAddress = (name: string) =>
-  uploads +
-  name
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(patterns.accent, "")
-    .replaceAll("đ", "d")
-    .replace(patterns.notInFileName, "-");
 const size = (bytes: number) => (bytes < 1e6 ? `${Math.ceil(bytes / 1000)} KB` : `${(bytes / 1e6).toFixed(1)} MB`);
 
 function ImageDetails({ image, usedBy, children }: { image: Item; usedBy: ImageUse[]; children: ReactNode }) {
@@ -77,8 +71,10 @@ function ImageDetails({ image, usedBy, children }: { image: Item; usedBy: ImageU
 }
 
 export function ImageStore({ uses }: { uses: Record<string, ImageUse[]> }) {
-  const { master, updateMaster } = useMasterData();
+  const { master, updateMaster, rows, home, seo } = useDraft();
   const [query, setQuery] = useState("");
+  const [uploading, setUploading] = useState(0);
+  const [problems, setProblems] = useState<string[]>([]);
   const [viewed, setViewed] = useState({ id: "", open: false });
   const { items } = master.images;
   const types = master.files.items.find(({ id }) => id === "image")?.extensions ?? [];
@@ -90,11 +86,25 @@ export function ImageStore({ uses }: { uses: Record<string, ImageUse[]> }) {
   const closeModal = () => setViewed(({ id }) => ({ id, open: false }));
   const usedBy = uses[viewed.id] ?? [];
 
-  const add = (file: File) => {
-    const path = asAddress(file.name);
-    const image = { id: path, label: path, file: URL.createObjectURL(file), bytes: file.size };
-    updateMaster("images", (images) => [image, ...images.filter(({ id }) => id !== path)]);
+  const add = async (file: File) => {
+    if (!uploading) setProblems([]);
+    setUploading((count) => count + 1);
+    const { image, problem } = await uploadImage(file);
+    if (image) updateMaster("images", (images) => [image, ...images.filter(({ id }) => id !== image.id)]);
+    if (problem) setProblems((old) => [...old, fill(text.uploadFailed, { name: file.name, problem })]);
+    setUploading((count) => count - 1);
   };
+  const remove = async (path: string) => {
+    closeModal();
+    const { problem } = await removeImage(path).catch(() => ({ problem: text.failed }));
+    if (problem) return setProblems([fill(text.uploadFailed, { name: path, problem })]);
+    updateMaster("images", (images) => images.filter(({ id }) => id !== path));
+  };
+  // Also what was chosen a moment ago and is not saved yet
+  const chosenNow = JSON.stringify([{ ...master, images: undefined }, rows, home, seo]).includes(viewed.id);
+  const reason = !patterns.uploadedImage.test(viewed.id)
+    ? text.original
+    : (usedBy.length > 0 || chosenNow) && text.stillUsed;
 
   return (
     <div>
@@ -106,11 +116,27 @@ export function ImageStore({ uses }: { uses: Record<string, ImageUse[]> }) {
         types={types}
         onImport={add}
       />
-      <p className="text-tiny text-muted-foreground">{fill(text.uploadHint, { types: types.join(", ") })}</p>
+      <p className="text-tiny text-muted-foreground">
+        {fill(text.uploadHint, { types: types.join(", "), width: widestImage })}
+      </p>
+      <p role="status" className="mt-2 text-sm">
+        {uploading > 0 && fill(text.uploading, { count: uploading })}
+      </p>
+      {problems.length > 0 && (
+        <Alert
+          type="error"
+          showIcon
+          role="alert"
+          title={problems.map((problem) => (
+            <p key={problem}>{problem}</p>
+          ))}
+          className="mt-2 text-sm wrap-anywhere"
+        />
+      )}
       {shown.length === 0 && (
         <Empty description={wanted ? list.noMatch : list.empty} image={Empty.PRESENTED_IMAGE_SIMPLE} className="mt-6" />
       )}
-      {[...new Set(shown.map(({ id }) => folderOf(id)))].toSorted().map((folder) => {
+      {[...new Set(shown.map(({ id }) => folderOf(id)))].map((folder) => {
         const found = shown.filter(({ id }) => folderOf(id) === folder);
         return (
           <section key={folder}>
@@ -171,12 +197,10 @@ export function ImageStore({ uses }: { uses: Record<string, ImageUse[]> }) {
             />
             <Popconfirm
               title={fill(list.removeAsk, { name: viewedName })}
-              description={usedBy.length > 0 && text.stillUsed}
-              onConfirm={() => {
-                closeModal();
-                updateMaster("images", (images) => images.filter(({ id }) => id !== viewed.id));
-              }}>
+              disabled={Boolean(reason)}
+              onConfirm={() => remove(viewed.id)}>
               <Button
+                disabled={Boolean(reason)}
                 type="text"
                 size="small"
                 danger
@@ -187,6 +211,7 @@ export function ImageStore({ uses }: { uses: Record<string, ImageUse[]> }) {
             </Popconfirm>
           </ImageDetails>
         )}
+        {reason && <p className="mt-3 text-sm text-muted-foreground">{reason}</p>}
       </Modal>
     </div>
   );
