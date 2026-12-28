@@ -6,9 +6,9 @@ import {
   NoSuchKey,
   PutObjectCommand,
 } from "@aws-sdk/client-s3";
+import { imageTypes } from "@/constants/images";
 import { patterns } from "@/constants/patterns";
-import type { Item } from "@/hooks/useItemList";
-import { imageTypes } from "./imageFile";
+import type { Item } from "@/types/item";
 import { bucket, s3 } from "./s3";
 
 export const asItem = (path: string, bytes = 0): Item => ({ id: path, label: path, file: path, bytes });

@@ -1,8 +1,9 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { sessionSeconds } from "@/constants/session";
 import { site } from "@/constants/site";
-import { createSession, isSession, sessionSeconds } from "./session";
+import { createSession, isSession } from "@/utils/session";
 
 const secure = process.env.NODE_ENV === "production";
 const prefix = secure ? "__Host-" : "";

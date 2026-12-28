@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { prefersReducedMotion } from "@/lib/motion";
+import { prefersReducedMotion } from "@/utils/motion";
 
 const pauses = { start: 500, letter: 95, punctuation: 320, end: 900 };
 
 const pauseAfter = (text: string, typed: number) => {
   if (typed === 0) return pauses.start;
-  const pause = ",.".includes(text[typed - 1]) ? pauses.punctuation : pauses.letter;
+  const pause = ",.".includes(text.charAt(typed - 1)) ? pauses.punctuation : pauses.letter;
   return typed === text.length ? pause + pauses.end : pause;
 };
 

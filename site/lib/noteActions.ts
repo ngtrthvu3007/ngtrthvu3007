@@ -1,23 +1,23 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { adminMessages } from "./adminMessages";
+import { adminMessages } from "@/constants/adminMessages";
+import type { NoteData, NoteFile, NoteOrigin } from "@/types/note";
+import type { SaveResult } from "@/types/site";
+import { dayOf } from "@/utils/day";
+import { slugOf } from "@/utils/fileName";
+import { countMinutes } from "@/utils/note";
+import { canPublish, isNoteData } from "@/utils/noteCheck";
 import { isAdmin } from "./auth";
-import { slugOf } from "./fileName";
-import { canPublish, isNoteData, type NoteData, type NoteFile } from "./noteData";
-import { countMinutes, readNoteFiles, writeNote } from "./notes";
+import { readNoteFiles, writeNote } from "./notes";
 import { bucket } from "./s3";
 import { problemOf } from "./saveProblem";
 
 const { notes: text, save } = adminMessages;
 
-type Result = { etag?: string; problem?: string };
-// The address in the admin now, and the version the edit started from. Both are missing for a new note.
-type From = { slug?: string; etag?: string };
-
 const refresh = () => revalidatePath("/", "layout");
 const textOf = ({ title, summary, body }: NoteData) => JSON.stringify([title, summary, body]);
 
-export async function saveNote(slug: string, note: unknown, from: From, publish: boolean): Promise<Result> {
+export async function saveNote(slug: string, note: unknown, from: NoteOrigin, publish: boolean): Promise<SaveResult> {
   if (!(await isAdmin())) return { problem: save.signedOut };
   if (!bucket) return { problem: save.noBucket };
   if (!isNoteData(note)) return { problem: save.broken };
@@ -33,7 +33,7 @@ export async function saveNote(slug: string, note: unknown, from: From, publish:
     if (moved && from.slug && old?.live) return { problem: text.fixed };
 
     const before = old?.live;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = dayOf(new Date());
     const next: NoteData = {
       ...note,
       minutes: before?.body === note.body ? before.minutes : countMinutes(note.body),
@@ -50,7 +50,7 @@ export async function saveNote(slug: string, note: unknown, from: From, publish:
 }
 
 // Taking a note off the site keeps it as a draft. S3 keeps the old versions of a deleted one.
-export async function takeNote(slug: string, etag: string | undefined, remove: boolean): Promise<Result> {
+export async function takeNote(slug: string, etag: string | undefined, remove: boolean): Promise<SaveResult> {
   if (!(await isAdmin())) return { problem: save.signedOut };
   if (!bucket) return { problem: save.noBucket };
   try {

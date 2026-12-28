@@ -1,23 +1,30 @@
 import { useEffect, useRef } from "react";
-import { prefersReducedMotion } from "@/lib/motion";
+import { prefersReducedMotion } from "@/utils/motion";
 
+// Plays the videos inside while they are on the screen
 export function useAutoPlay() {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video || prefersReducedMotion()) return;
+    const videos = [...(boxRef.current?.querySelectorAll("video") ?? [])];
+    if (!videos.length || prefersReducedMotion()) return;
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) video.play().catch(() => {});
-        else video.pause();
-      },
+      (entries) =>
+        entries.forEach(({ target, isIntersecting }) => {
+          const video = target as HTMLVideoElement;
+          if (isIntersecting) video.play().catch(() => {});
+          else video.pause();
+        }),
       { threshold: 0.4 },
     );
-    observer.observe(video);
+    videos.forEach((video) => {
+      // Browsers only start a video by themselves when it has no sound
+      video.muted = true;
+      observer.observe(video);
+    });
     return () => observer.disconnect();
   }, []);
 
-  return videoRef;
+  return boxRef;
 }

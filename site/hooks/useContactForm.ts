@@ -1,8 +1,9 @@
 import { Form } from "antd";
 import { useEffect, useRef, useState } from "react";
+import { messages } from "@/constants/messages";
 import { site } from "@/constants/site";
-import type { ContactMessage } from "@/lib/contact";
-import { fill, messages } from "@/lib/messages";
+import type { ContactMessage } from "@/types/contact";
+import { fill } from "@/utils/text";
 
 const { contact } = messages;
 

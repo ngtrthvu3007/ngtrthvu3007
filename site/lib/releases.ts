@@ -1,6 +1,6 @@
-import { knownReleases, projects, type Release } from "./content";
-
-type GithubRelease = { tag_name: string; published_at: string | null; prerelease: boolean };
+import { knownReleases } from "@/constants/content";
+import type { GithubRelease, Project, Release } from "@/types/project";
+import { hasReleases } from "@/utils/project";
 
 export async function getProjectReleases(project: string, count: number): Promise<Release[]> {
   const known = knownReleases.filter((release) => release.project === project);
@@ -24,9 +24,9 @@ export async function getProjectReleases(project: string, count: number): Promis
   }
 }
 
-export async function getReleases(count: number) {
+export async function getReleases(projects: Project[], count: number) {
   const lists = await Promise.all(
-    projects.filter((project) => !project.stage).map((project) => getProjectReleases(project.name, count)),
+    projects.filter(hasReleases).map((project) => getProjectReleases(project.name, count)),
   );
   return lists.flat().sort((first, second) => second.date.localeCompare(first.date));
 }

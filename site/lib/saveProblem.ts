@@ -1,6 +1,6 @@
 import "server-only";
 import { S3ServiceException } from "@aws-sdk/client-s3";
-import { adminMessages } from "./adminMessages";
+import { adminMessages } from "@/constants/adminMessages";
 
 const { save: text } = adminMessages;
 

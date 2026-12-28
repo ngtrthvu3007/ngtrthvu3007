@@ -1,16 +1,16 @@
 import "server-only";
 import { CopyObjectCommand, GetObjectCommand, NoSuchKey, PutObjectCommand } from "@aws-sdk/client-s3";
 import { cache } from "react";
-import { adminMessages } from "./adminMessages";
+import { adminMessages } from "@/constants/adminMessages";
+import { siteData } from "@/constants/siteData";
+import type { DraftState, SiteData } from "@/types/site";
+import { unpack } from "@/utils/siteData";
 import { bucket, s3 } from "./s3";
-import { type SiteData, siteData, unpack } from "./siteData";
 
 const { save: text } = adminMessages;
 
 const draftKey = "content/site/draft.json";
 const liveKey = "content/site/live.json";
-
-export type DraftState = { data: SiteData; etag?: string; published: boolean; problem?: string };
 
 export async function read(key: string) {
   if (!bucket) return undefined;

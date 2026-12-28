@@ -1,7 +1,7 @@
-import { adminMessages } from "./adminMessages";
+import { adminMessages } from "@/constants/adminMessages";
 import { addImage } from "./imageActions";
-import { largestImage } from "./imageFile";
-import { shrinkImage } from "./shrinkImage";
+import { largestImage } from "@/constants/images";
+import { shrinkImage } from "@/utils/shrinkImage";
 
 const { images: text } = adminMessages;
 

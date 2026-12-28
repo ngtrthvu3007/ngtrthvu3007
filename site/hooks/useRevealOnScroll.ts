@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { prefersReducedMotion } from "@/lib/motion";
+import { prefersReducedMotion } from "@/utils/motion";
 
 export function useRevealOnScroll() {
   useEffect(() => {

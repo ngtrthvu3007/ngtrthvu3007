@@ -3,24 +3,15 @@ import { basename, join } from "node:path";
 import { ListObjectsV2Command } from "@aws-sdk/client-s3";
 import { cache } from "react";
 import { patterns } from "@/constants/patterns";
-import type { Note, NoteData, NoteFile } from "./noteData";
+import { emptySeo } from "@/constants/seo";
+import type { Note, NoteData, NoteFile, SavedNote } from "@/types/note";
+import { countMinutes } from "@/utils/note";
+import { partsOf } from "@/utils/text";
 import { bucket, s3 } from "./s3";
-import { emptySeo } from "./seo";
 import { read, write } from "./siteStore";
 
 const folder = join(process.cwd(), "content/notes");
 const prefix = "content/notes/";
-const wordsPerMinute = 200;
-
-const list = (value = "") =>
-  value
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-export const countMinutes = (body: string) => {
-  const words = body.replace(patterns.svgOrTag, " ").split(patterns.whitespace).filter(Boolean);
-  return Math.max(1, Math.round(words.length / wordsPerMinute));
-};
 
 // The notes that came with the code: how each one starts, until it is saved from the admin
 function parseNote(slug: string, source: string): NoteData {
@@ -39,8 +30,8 @@ function parseNote(slug: string, source: string): NoteData {
     date,
     updated: fields.updated || date,
     minutes: Number(fields.minutes) || countMinutes(body),
-    tags: list(fields.tags),
-    related: list(fields.related),
+    tags: partsOf(fields.tags ?? "", ","),
+    related: partsOf(fields.related ?? "", ","),
     body: body.trim(),
     seo: {
       ...emptySeo,
@@ -73,8 +64,6 @@ async function readSaved() {
     }),
   );
 }
-
-type SavedNote = NoteFile & { etag?: string };
 
 // A saved note replaces the one that came with the code. As with the site data, only next dev goes on without S3.
 export const readNoteFiles = cache(async (): Promise<Map<string, SavedNote>> => {

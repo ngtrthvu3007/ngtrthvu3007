@@ -1,91 +1,45 @@
 import { useEffect, useRef, useState } from "react";
-import { patterns } from "@/constants/patterns";
-import { fill, messages } from "@/lib/messages";
-import type { NoteSummary, Topic } from "@/lib/noteData";
-import type { NoteSort, WritingSettings } from "@/lib/siteData";
+import type { NoteListData, NoteSummary, NoteView } from "@/types/note";
+import { addressOf, filterNotes, hasTopic, isInCatalog, positionLabel, sortNotes, viewFrom } from "@/utils/noteList";
 
-const { writing } = messages;
-
-type View = { query: string; tag: string; catalog: string; sort: NoteSort; page: number };
-
-const searchText = ({ title, summary, topics }: NoteSummary) =>
-  [title, summary, ...topics.map(({ label }) => label)].join(" ").toLowerCase();
-
-const readAddress = (start: View): View => {
-  const params = new URLSearchParams(location.search);
-  const sort = params.get("sort");
-  return {
-    query: params.get("q") ?? "",
-    tag: params.get("tag") ?? "",
-    catalog: params.get("catalog") ?? "",
-    sort: sort === "newest" || sort === "oldest" ? sort : start.sort,
-    page: Math.max(1, Math.floor(Number(params.get("page"))) || 1),
-  };
-};
-
-const writeAddress = ({ query, tag, catalog, sort, page }: View, start: View) => {
-  const fields = {
-    q: query.trim(),
-    tag,
-    catalog,
-    sort: sort === start.sort ? "" : sort,
-    page: page > 1 ? String(page) : "",
-  };
-  const params = new URLSearchParams(Object.entries(fields).filter(([, value]) => value));
-  history.replaceState(null, "", params.size ? `?${params}` : location.pathname);
-};
-
-const positionLabel = (page: number, pageSize: number, count: number) => {
-  if (!count) return writing.nothing;
-  const from = (page - 1) * pageSize + 1;
-  const to = Math.min(page * pageSize, count);
-  return fill(writing.position, { range: from === to ? from : `${from}–${to}`, count });
-};
-
-// The notes come in with the newest first
-export function useNoteList(notes: NoteSummary[], settings: WritingSettings) {
+export function useNoteList({ notes, topics, catalogs, settings }: NoteListData) {
   const pageSize = Math.floor(Number(settings.pageSize)) || 10;
-  const start: View = { query: "", tag: "", catalog: "", sort: settings.sort, page: 1 };
-  const [view, setView] = useState(start);
+  const [view, setView] = useState(viewFrom("", settings.sort));
   const listRef = useRef<HTMLOListElement>(null);
 
-  useEffect(() => setView(readAddress(start)), []);
+  useEffect(() => setView(viewFrom(location.search, settings.sort)), [settings.sort]);
 
-  const change = (next: View) => {
+  const changeView = (next: NoteView) => {
     setView(next);
-    writeAddress(next, start);
+    const address = addressOf(next, settings.sort);
+    history.replaceState(null, "", address ? `?${address}` : location.pathname);
   };
 
-  const words = view.query.toLowerCase().split(patterns.whitespace).filter(Boolean);
-  const ordered = (view.sort === "oldest" ? notes.toReversed() : notes).toSorted(
-    (first, second) => Number(second.pinned ?? false) - Number(first.pinned ?? false),
-  );
   // An address can name a topic or a catalog that is gone. Then it filters nothing.
-  const known = (test: (topic: Topic) => boolean) => notes.some(({ topics }) => topics.some(test));
-  const tag = known(({ key }) => key === view.tag) ? view.tag : "";
-  const catalog = known((topic) => topic.catalog === view.catalog) ? view.catalog : "";
-  const found = ordered.filter(
-    (note) =>
-      (!tag || note.topics.some(({ key }) => key === tag)) &&
-      (!catalog || note.topics.some((topic) => topic.catalog === catalog)) &&
-      words.every((word) => searchText(note).includes(word)),
-  );
+  const tag = notes.some((note) => hasTopic(note, view.tag)) ? view.tag : "";
+  const catalog = notes.some((note) => isInCatalog(note, view.catalog)) ? view.catalog : "";
+
+  const ordered = sortNotes(notes, view.sort);
+  const found = filterNotes(ordered, { ...view, tag, catalog });
   const page = Math.min(view.page, Math.max(1, Math.ceil(found.length / pageSize)));
+  const onPage = found.slice((page - 1) * pageSize, page * pageSize);
+
+  const topicOptions = topics
+    .filter((topic) => !catalog || topic.catalog === catalog)
+    .map(({ key, label }) => ({ value: key, label, count: notes.filter((note) => hasTopic(note, key)).length }))
+    .flatMap(({ value, label, count }) => (count ? [{ value, label: `${label} (${count})` }] : []));
+  const catalogOptions = catalogs.filter(({ value }) => notes.some((note) => isInCatalog(note, value)));
 
   return {
-    ...view,
-    tag,
-    catalog,
-    page,
-    pageSize,
-    ordered,
-    listRef,
+    ...{ query: view.query, sort: view.sort, tag, catalog, page, pageSize },
+    ...{ topicOptions, catalogOptions, ordered, listRef },
     total: found.length,
     position: positionLabel(page, pageSize, found.length),
-    shown: new Set(found.slice((page - 1) * pageSize, page * pageSize).map(({ slug }) => slug)),
-    set: (next: Partial<View>) => change({ ...view, page: 1, ...next }),
+    isOnPage: (note: NoteSummary) => onPage.includes(note),
+    // Another filter starts at the first page
+    filter: (next: Partial<NoteView>) => changeView({ ...view, page: 1, ...next }),
     openPage: (next: number) => {
-      change({ ...view, page: next });
+      changeView({ ...view, page: next });
       listRef.current?.focus({ preventScroll: true });
       listRef.current?.scrollIntoView();
     },

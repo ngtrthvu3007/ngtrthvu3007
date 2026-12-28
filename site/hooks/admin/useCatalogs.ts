@@ -1,6 +1,6 @@
 import { useDraft } from "@/components/admin/DraftProvider";
-import { adminMessages } from "@/lib/adminMessages";
-import type { Item } from "./useItemList";
+import { adminMessages } from "@/constants/adminMessages";
+import type { Item } from "@/types/item";
 
 export function useCatalogs() {
   const { catalogs } = useDraft().master;
