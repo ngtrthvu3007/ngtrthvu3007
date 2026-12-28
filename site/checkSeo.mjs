@@ -59,6 +59,7 @@ await Promise.all(writing.map(async path => {
   await get(new URL(page.match(/<meta property="og:image" content="([^"]+)/)[1]).pathname)
 }))
 const feed = await (await get('/feed.xml')).text()
+assert.equal(feed.match(/<title>([^<]+)/)[1], tag(/type="application\/rss\+xml"[^>]* title="([^"]+)/), 'the feed has one name')
 const feedNotes = [...feed.matchAll(/<link>https:\/\/thevudev\.site(\/writing\/[^<]+\.html)<\/link>/g)].map(match => match[1])
 assert.deepEqual(feedNotes.toSorted(), writing.filter(path => path.endsWith('.html')).toSorted(), 'the feed and the sitemap list the same notes')
 assert.equal((await fetch(`${base}/writing/no-such-note.html`)).status, 404)
