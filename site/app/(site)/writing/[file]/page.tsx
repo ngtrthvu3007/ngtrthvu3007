@@ -6,21 +6,21 @@ import { JsonLd } from "@/components/JsonLd";
 import { NoteItem } from "@/components/NoteItem";
 import { ProjectPart } from "@/components/ProjectPart";
 import { Day } from "@/components/Section";
-import { noteTags } from "@/constants/noteTags";
 import { shareImageSize, site } from "@/constants/site";
 import { fill, messages } from "@/lib/messages";
 import { pageMetadata } from "@/lib/metadata";
+import { plainNote, summaryOf, topicsIn } from "@/lib/noteData";
 import { readNotes } from "@/lib/notes";
-import { noteSeo } from "@/lib/seo";
-import { breadcrumb, notePath } from "@/lib/site";
+import { noteSeo, shownSeo } from "@/lib/seo";
+import { author, breadcrumb, notePath } from "@/lib/site";
+import { getSiteData } from "@/lib/siteStore";
 import "../prose.css";
 
 type NotePageProps = { params: Promise<{ file: string }> };
 
 const { locale, writing } = messages;
 
-export const dynamicParams = false;
-
+// A note published after the build gets its page on the first visit
 export const generateStaticParams = async () => (await readNotes()).map(({ slug }) => ({ file: `${slug}.html` }));
 
 async function readNote({ params }: NotePageProps) {
@@ -32,7 +32,8 @@ async function readNote({ params }: NotePageProps) {
 
 export async function generateMetadata(props: NotePageProps): Promise<Metadata> {
   const { note } = await readNote(props);
-  const page = pageMetadata(noteSeo(note));
+  const { seo, master } = await getSiteData();
+  const page = pageMetadata(noteSeo(note), seo);
   return {
     ...page,
     openGraph: {
@@ -41,15 +42,18 @@ export async function generateMetadata(props: NotePageProps): Promise<Metadata> 
       publishedTime: note.date,
       modifiedTime: note.updated,
       authors: [`${site.url}/`],
-      tags: note.tags,
+      tags: topicsIn(master, note.tags).map(({ key }) => key),
     },
   };
 }
 
 export default async function NotePage(props: NotePageProps) {
   const { note, related } = await readNote(props);
-  const { slug, title, description, image, date, updated, minutes, tags, body } = note;
+  const { slug, title, date, updated, minutes, tags, body } = note;
   const url = site.url + notePath(slug);
+  const { seo, master } = await getSiteData();
+  const { description, image } = shownSeo(noteSeo(note), seo.site);
+  const topics = topicsIn(master, tags);
 
   return (
     <>
@@ -65,13 +69,13 @@ export default async function NotePage(props: NotePageProps) {
               image: { "@type": "ImageObject", url: site.url + image, ...shareImageSize },
               datePublished: date,
               dateModified: updated,
-              author: { "@type": "Person", "@id": `${site.url}/#person`, name: site.author, url: `${site.url}/` },
+              author: author(seo),
               publisher: { "@id": `${site.url}/#person` },
               isPartOf: { "@type": "Blog", "@id": `${site.url}${site.writing}#blog` },
-              keywords: tags.join(", "),
+              keywords: topics.map(({ key }) => key).join(", "),
               inLanguage: locale.lang,
             },
-            breadcrumb([
+            breadcrumb(seo, [
               { name: writing.title, path: site.writing },
               { name: title, path: notePath(slug) },
             ]),
@@ -92,12 +96,12 @@ export default async function NotePage(props: NotePageProps) {
           <Day date={date} />
           <span>{fill(writing.minutes, { minutes })}</span>
           <ul className="flex flex-wrap gap-x-5">
-            {tags.map((tag) => (
-              <li key={tag}>
+            {topics.map(({ key, label }) => (
+              <li key={key}>
                 <Link
-                  href={`${site.writing}?tag=${tag}`}
+                  href={`${site.writing}?tag=${key}`}
                   className="inline-block py-1.5 font-mono text-tiny/[1.4] text-muted-foreground hairline hover:text-foreground">
-                  {noteTags[tag]}
+                  {label}
                 </Link>
               </li>
             ))}
@@ -111,7 +115,7 @@ export default async function NotePage(props: NotePageProps) {
           <ProjectPart title={writing.related}>
             <ul className="border-t border-border">
               {related.map((other) => (
-                <NoteItem key={other.slug} note={other} />
+                <NoteItem key={other.slug} note={summaryOf(plainNote(other), master)} />
               ))}
             </ul>
           </ProjectPart>

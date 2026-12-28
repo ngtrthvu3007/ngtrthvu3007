@@ -5,20 +5,22 @@ import { NoteList } from "@/components/NoteList";
 import { site } from "@/constants/site";
 import { fill, messages } from "@/lib/messages";
 import { pageMetadata } from "@/lib/metadata";
+import { plainNote, summaryOf, topicsIn } from "@/lib/noteData";
 import { readNotes } from "@/lib/notes";
 import { writingSeo } from "@/lib/seo";
-import { getSettings } from "@/lib/settings";
-import { breadcrumb, notePath } from "@/lib/site";
+import { author, breadcrumb, notePath } from "@/lib/site";
+import { getSiteData } from "@/lib/siteStore";
 
 const { nav, writing } = messages;
 
 export async function generateMetadata(): Promise<Metadata> {
-  return pageMetadata(writingSeo(await readNotes()));
+  const { seo } = await getSiteData();
+  return pageMetadata(writingSeo(await readNotes()), seo);
 }
 
 export default async function WritingPage() {
   const notes = await readNotes();
-  const { notesPerPage } = await getSettings();
+  const { seo, master, writing: settings } = await getSiteData();
   const lead = fill(writing.lead, { count: notes.length });
 
   return (
@@ -29,10 +31,10 @@ export default async function WritingPage() {
             {
               "@type": "Blog",
               "@id": `${site.url}${site.writing}#blog`,
-              name: `${writing.title} · ${site.name}`,
+              name: `${writing.title} · ${seo.site.name}`,
               description: lead,
               url: site.url + site.writing,
-              author: { "@type": "Person", "@id": `${site.url}/#person`, name: site.author, url: `${site.url}/` },
+              author: author(seo),
               blogPost: notes.map(({ slug, title, date }) => ({
                 "@type": "BlogPosting",
                 headline: title,
@@ -40,7 +42,7 @@ export default async function WritingPage() {
                 datePublished: date,
               })),
             },
-            breadcrumb([{ name: writing.title, path: site.writing }]),
+            breadcrumb(seo, [{ name: writing.title, path: site.writing }]),
           ],
         }}
       />
@@ -56,15 +58,13 @@ export default async function WritingPage() {
           </Link>
         </Paragraph>
         <NoteList
-          pageSize={notesPerPage}
-          notes={notes.map(({ slug, title, date, summary, tags, minutes }) => ({
-            slug,
-            title,
-            date,
-            summary,
-            tags,
-            minutes,
-          }))}
+          notes={notes.map((note) => summaryOf(plainNote(note), master))}
+          topics={topicsIn(
+            master,
+            master.topics.items.map(({ id }) => id),
+          )}
+          catalogs={master.catalogs.items.map(({ id, label }) => ({ value: id, label }))}
+          settings={settings}
         />
       </section>
     </>

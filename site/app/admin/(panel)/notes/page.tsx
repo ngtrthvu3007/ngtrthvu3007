@@ -1,30 +1,29 @@
 import { AdminScreen } from "@/components/admin/AdminScreen";
-import { ItemList } from "@/components/admin/ItemList";
+import { NoteTable } from "@/components/admin/NoteTable";
+import { WritingSettings } from "@/components/admin/WritingSettings";
 import { site } from "@/constants/site";
 import { adminMessages } from "@/lib/adminMessages";
-import { readNotes } from "@/lib/notes";
+import { plainNote, statusOf } from "@/lib/noteData";
+import { readNoteFiles } from "@/lib/notes";
 
 const { notes: text } = adminMessages;
 
 export default async function NotesScreen() {
-  const notes = await readNotes();
+  const files = await readNoteFiles();
+  const rows = [...files].flatMap(([slug, { etag, ...file }]) => {
+    const note = file.draft ?? file.live;
+    return note ? [{ ...plainNote({ ...note, slug }), status: statusOf(file), etag }] : [];
+  });
 
   return (
     <AdminScreen
       title={text.title}
       lead={text.lead}
       siteHref={site.writing}
-      add={{ label: text.add, href: "/admin/notes/new/" }}>
-      <ItemList
-        canAdd={false}
-        items={notes.map(({ slug, title, date, tags }) => ({
-          id: slug,
-          label: title,
-          detail: date,
-          topics: tags,
-          href: `/admin/notes/${slug}/`,
-        }))}
-      />
+      add={{ label: text.add, href: "/admin/notes/new/" }}
+      saves>
+      <NoteTable rows={rows} />
+      <WritingSettings />
     </AdminScreen>
   );
 }

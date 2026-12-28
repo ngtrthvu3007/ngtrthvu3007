@@ -1,13 +1,10 @@
-import { noteTags } from "@/constants/noteTags";
 import { fill, messages } from "@/lib/messages";
-import type { Note } from "@/lib/notes";
+import type { NoteSummary } from "@/lib/noteData";
 import { notePath } from "@/lib/site";
 import { Link, Paragraph, Title } from "./antd";
 import { Day } from "./Section";
 
-const { details } = messages.writing;
-
-export type NoteSummary = Pick<Note, "slug" | "title" | "date" | "summary" | "tags" | "minutes">;
+const { details, pinned } = messages.writing;
 
 export function NoteItem({ note, level = 3, hidden = false }: { note: NoteSummary; level?: 2 | 3; hidden?: boolean }) {
   return (
@@ -28,7 +25,7 @@ export function NoteItem({ note, level = 3, hidden = false }: { note: NoteSummar
       </Paragraph>
       <p className="mt-2 font-mono text-tiny/[1.4] text-muted-foreground">
         {fill(details, {
-          topic: note.tags.map((tag) => noteTags[tag]).join(" · "),
+          topic: [...(note.pinned ? [pinned] : []), ...note.topics.map(({ label }) => label)].join(" · "),
           minutes: note.minutes,
         })}
       </p>
