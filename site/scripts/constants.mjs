@@ -17,6 +17,8 @@ export const seo = {
 export const admin = {
   screens: [
     "",
+    "pages/home/",
+    "pages/writing/",
     "projects/",
     "projects/tw-fuse/",
     "notes/",
@@ -36,7 +38,7 @@ export const admin = {
     "master/topics/",
     "master/stages/",
   ],
-  missingScreens: ["projects/no-such-project/", "master/no-such-type/", "master/images/"],
+  missingScreens: ["pages/no-such-page/", "projects/no-such-project/", "master/no-such-type/", "master/images/"],
 };
 
 // What the rules of the admin must accept and refuse
@@ -70,7 +72,10 @@ export const sampleRows = [
 export const sampleSite = {
   master: { logo: [{ id: "logo", label: "me" }] },
   rows: [{ id: "page", name: "Page", widths: "1", columns: [[{ id: "content", kind: "content", values: {} }]] }],
-  home: [{ id: "intro", values: {} }],
+  pages: [
+    { id: "home", name: "Home", rows: [] },
+    { id: "writing", name: "Writing", rows: [] },
+  ],
   projects: [],
   writing: {},
   colors: {},

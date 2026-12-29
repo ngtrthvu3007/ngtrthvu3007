@@ -1,18 +1,25 @@
-// The rules of the admin, and who can open it. It needs a built site, because next dev lets everybody in:
-// SESSION_SECRET=<the one of that site> npm run check:admin -- <address>
+// The rules of the admin, and who can open it. The site has to run:
+// SESSION_SECRET=<…> NEXT_PUBLIC_ADMIN_PATH=<…> npm run check:admin -- <address>, both as on that site
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, test } from "node:test";
+import { adminPath } from "@/constants/adminPath";
 import { originalProjects, stack } from "@/constants/content";
 import { patterns } from "@/constants/patterns";
 import { sessionSeconds } from "@/constants/session";
 import { site } from "@/constants/site";
+import { siteData } from "@/constants/siteData";
 import { tools } from "@/constants/tools";
-import { contrast } from "@/utils/contrast";
-import { imageTypeOf } from "@/utils/imageFile";
-import { blocksOf, changeBlock, gridColumns, placeBlock, resizeRow } from "@/utils/layout";
+import { isMockEmail, readContactMessage } from "@/utils/contact";
+import { contrast } from "@/utils/colors";
+import { isDay, today } from "@/utils/note";
+import { imagePlaces, imageTypeOf } from "@/utils/images";
+import { blocksOf, changeBlock, gridStyle, placeBlock, resizeRow } from "@/utils/layout";
+import { hasHiddenInfo } from "@/utils/picture";
 import { createSession, isSession } from "@/utils/session";
-import { hasRequired, isSavedSite } from "@/utils/siteCheck";
+import { hasRequired, isSavedSite } from "@/utils/check";
+import { fromSavedSite, toSavedSite } from "@/utils/siteData";
+import { slugOf } from "@/utils/slug";
 import { admin, sampleProject, sampleRows, samples, sampleSite, textBlock } from "./constants.mjs";
 import { SiteClient } from "./siteClient.mjs";
 
@@ -60,7 +67,7 @@ describe("Layout", () => {
   });
   test("more columns start empty", () => check([resizeRow(empty, "1:1:1:1")], ["|||"]));
   test("all blocks are counted", () => assert.equal(blocksOf(sampleRows).length, 4));
-  test("widths become CSS", () => assert.equal(gridColumns("2:auto"), "minmax(0,2fr) auto"));
+  test("widths become CSS", () => assert.deepEqual(gridStyle("2:auto"), { "--shares": "minmax(0,2fr) auto" }));
 });
 
 describe("What can be saved", () => {
@@ -87,6 +94,44 @@ describe("What can be saved", () => {
   test("not: a shown project without a headline", () => assert.ok(!hasRequired(siteWithProject({ headline: "" }))));
 });
 
+describe("Pages", () => {
+  const [home, writing] = sampleSite.pages;
+  const about = { id: "about", name: "About", rows: [] };
+  const siteWith = (...pages) => ({ ...sampleSite, pages });
+  const rowsWith = (kind) => [{ id: "a", name: "A", widths: "1", columns: [[{ id: "b", kind, values: {} }]] }];
+
+  test("a new page", () => assert.ok(isSavedSite(siteWith(home, writing, about))));
+  test("not: no home page", () => assert.ok(!isSavedSite(siteWith(writing, about))));
+  test("not: two pages with one address", () => assert.ok(!isSavedSite(siteWith(home, writing, about, about))));
+  test("not: an address of another part of the site", () =>
+    ["admin", "api", "../a", "A b", ""].forEach((id) =>
+      assert.ok(!isSavedSite(siteWith(home, writing, { ...about, id })), id)));
+  test("not: a block that belongs to Layout", () =>
+    ["content", "contact"].forEach((kind) =>
+      assert.ok(!isSavedSite(siteWith(home, writing, { ...about, rows: rowsWith(kind) })), kind)));
+  test("not: a shown page without a name", () => {
+    assert.ok(!hasRequired(siteWith(home, writing, { ...about, name: "" })));
+    assert.ok(hasRequired(siteWith(home, writing, { ...about, name: "", hidden: true })));
+  });
+
+  test("a site saved when Home was a list keeps every section", () => {
+    const { pages: _pages, ...old } = toSavedSite(siteData);
+    const sections = [
+      { id: "intro", values: { greeting: "Hi" } },
+      { id: "writing", hidden: true, values: { title: "W", count: "2" } },
+      { id: "own", values: { title: "Mine", text: "T" } },
+    ];
+    const { pages } = fromSavedSite({ ...old, home: sections });
+    const [{ rows }] = pages;
+    assert.deepEqual(pages.map(({ id }) => id), ["home", "writing"]);
+    assert.deepEqual(blocksOf(rows).map(({ kind }) => kind), ["intro", "writing", "section"]);
+    assert.deepEqual(blocksOf(rows).map(({ values }) => values), sections.map(({ values }) => values));
+    assert.deepEqual(rows.map(({ hidden }) => Boolean(hidden)), [false, true, false]);
+    assert.ok(isSavedSite(toSavedSite(fromSavedSite({ ...old, home: sections }))));
+  });
+  test("a site saved now comes back the same", () => assert.deepEqual(fromSavedSite(toSavedSite(siteData)).pages, siteData.pages));
+});
+
 describe("What can be typed or uploaded", () => {
   const check = (pattern, { good, bad }) => {
     good.forEach((text) => assert.match(text, pattern));
@@ -98,10 +143,70 @@ describe("What can be typed or uploaded", () => {
   test("project names", () => check(patterns.projectName, samples.projectNames));
   test("file endings", () => check(patterns.extension, samples.extensions));
   test("addresses of uploaded pictures", () => check(patterns.uploadedImage, samples.uploads));
+  test("days", () => {
+    assert.ok(["2026-12-28", "2028-02-29"].every(isDay));
+    assert.ok(!["", "today", "2026-02-30", "2026-13-01", "2026-1-5", "2026-12-28T10:00", "+012026-12-28"].some(isDay));
+  });
+  test("today is the day in Vietnam", ({ mock }) => {
+    mock.timers.enable({ apis: ["Date"], now: new Date("2026-12-28T16:59:00Z") });
+    assert.equal(today(), "2026-12-28");
+    mock.timers.setTime(Date.parse("2026-12-28T17:00:00Z"));
+    assert.equal(today(), "2026-12-29");
+  });
+  test("names made from what was typed", () => {
+    assert.equal(slugOf("What's new in Next.js"), "whats-new-in-next-js");
+    assert.equal(slugOf("-- Đường phố, Ảnh đẹp iPhone --"), "duong-pho-anh-dep-iphone");
+  });
   test("pictures are known by their content", () =>
     Object.entries(samples.images).forEach(([path, type]) => assert.equal(imageTypeOf(readFileSync(path)), type)));
   test("other files are refused", () =>
     samples.notImages.forEach((text) => assert.ok(!imageTypeOf(bytesOf(text)), text)));
+  test("hidden info in a picture is found", async () => {
+    const png = readFileSync("public/img/favicon-192.png");
+    const isFound = (...parts) => hasHiddenInfo(new Blob(parts, { type: "image/png" }));
+    assert.equal(await isFound(png), false);
+    assert.equal(await isFound(png, "eXIf"), true);
+    assert.equal(await isFound(png, "XMP "), true);
+  });
+});
+
+describe("Where an image is used", () => {
+  const page = (id, kind, values, hidden) => ({ id, name: id, hidden, rows: [{ columns: [[{ id: "1", kind, values }]] }] });
+  const places = imagePlaces([], {
+    ...siteData,
+    pages: [
+      page("block", "image", { image: "/media/2026/a.png" }),
+      page("text", "article", { body: '<p><img src="/media/2026/a.png" alt=""></p>' }, true),
+    ],
+  });
+  const usedBy = (path) => places.filter(({ images }) => images.includes(path));
+
+  test("in a block and in a text, and a hidden page has no link", () =>
+    assert.deepEqual(
+      usedBy("/media/2026/a.png").map(({ name, href }) => [name, href]),
+      [["block", "/block/"], ["text", undefined]],
+    ));
+  test("the site icon", () => assert.ok(usedBy("/favicon.ico").length));
+  test("an image nobody uses", () => assert.deepEqual(usedBy("/media/2026/b.png"), []));
+});
+
+describe("Contact form", () => {
+  const good = { name: "An  Tran", email: "an@company.vn", message: "Hello", elapsed: 5000 };
+  const refuses = (changes) => assert.equal(readContactMessage({ ...good, ...changes }), null, JSON.stringify(changes));
+
+  test("a real message", () =>
+    assert.deepEqual(readContactMessage(good), { name: "An Tran", email: "an@company.vn", message: "Hello" }));
+  test("made-up addresses are refused", () => {
+    ["test@gmail.com", "Test+1@gmail.com", "an@example.com"].forEach((email) => assert.ok(isMockEmail(email), email));
+    ["tester1@gmail.com", "contest@gmail.com", "an@mytest.com"].forEach((email) =>
+      assert.ok(!isMockEmail(email), email));
+  });
+  test("not: something missing or too long", () =>
+    [{ name: " " }, { name: "a".repeat(81) }, { email: "an@" }, { message: 1 }, { message: "a".repeat(4001) }].forEach(
+      refuses,
+    ));
+  test("not: many links, or sent at once", () =>
+    [{ message: "www.a.b www.a.b www.a.b" }, { elapsed: 100 }, { elapsed: undefined }].forEach(refuses));
 });
 
 describe("Session", () => {
@@ -120,12 +225,15 @@ describe("Session", () => {
 describe("Screens", { concurrency: true }, () => {
   // The cookie has another name on a built site than under next dev
   const cookieOf = (id) => ["admin", "__Host-admin"].map((name) => `${name}=${createSession(id, secret)}`).join("; ");
+  const openPage = ["another-screen", { children: ["__PAGE__", {}] }];
+  const tree = ["", { children: ["admin", { children: ["(panel)", { children: openPage }] }] }];
+  const pageAlone = { rsc: "1", "next-router-state-tree": encodeURIComponent(JSON.stringify(tree)) };
   const open = (screen, id) =>
-    client.fetch(`/admin/${screen}`, { headers: id ? { cookie: cookieOf(id) } : {}, redirect: "manual" });
+    client.fetch(adminPath + screen, { headers: id ? { cookie: cookieOf(id) } : {}, redirect: "manual" });
   const checkClosed = async (screen, id) => {
     const response = await open(screen, id);
     assert.equal(response.status, 307, `open to ${id ? "another account" : "visitors"}`);
-    assert.match(response.headers.get("location"), /\/admin\/login\/$/);
+    assert.ok(response.headers.get("location").endsWith(`${adminPath}login/`));
   };
 
   admin.screens.forEach((screen) =>
@@ -135,8 +243,45 @@ describe("Screens", { concurrency: true }, () => {
       assert.equal((await open(screen, site.githubId)).status, 200);
     }),
   );
+  // A click in the admin asks for the page alone, and then the layout does not check who asks
+  admin.screens.forEach((screen) =>
+    test(`/admin/${screen} alone is closed too`, async () => {
+      const response = await client.fetch(adminPath + screen, { headers: pageAlone });
+      const text = await response.text();
+      assert.ok(response.url.includes(`${adminPath}login/`) || text.includes("NEXT_REDIRECT"), "open to visitors");
+    }),
+  );
   admin.missingScreens.forEach((screen) =>
     test(`/admin/${screen} does not exist`, async () =>
       assert.equal((await open(screen, site.githubId)).status, 404)),
   );
+});
+
+describe("A hidden address of the admin", { skip: adminPath === "/admin/" && "it is /admin/ here" }, () => {
+  const isSilent = async (path, headers = {}) => {
+    const response = await client.fetch(path, { headers, redirect: "manual" });
+    const answer = JSON.stringify([...response.headers]) + (await response.text());
+    assert.ok(!answer.includes(adminPath.slice(1, -1)), `${path} tells the address`);
+    return response.status;
+  };
+
+  ["/admin/", "/admin/login/", "/admin/notes/", "/api/auth/login/"].forEach((path) =>
+    test(`${path} does not exist`, async () => {
+      assert.equal(await isSilent(path), 404);
+      assert.equal(await isSilent(path, { rsc: "1" }), 404);
+    }),
+  );
+  test("the way back from GitHub is closed to others", async () => {
+    const cookie = "admin-login=a.b.c; __Host-admin-login=a.b.c";
+    assert.equal(await isSilent("/api/auth/callback/?code=a&state=a"), 404);
+    assert.equal(await isSilent("/api/auth/callback/?code=a&state=a", { cookie }), 404);
+  });
+  test("public pages do not name it", () =>
+    Promise.all(["/", site.writing, "/robots.txt", "/sitemap.xml", site.feed, "/no-such-page/"].map((path) => isSilent(path))));
+  // Every visitor can open this file, and Next writes the rewrites of next.config.ts into it
+  test("the manifest of the build does not name it", async () => {
+    const home = await client.fetch("/");
+    const [, buildId] = (await home.text()).match(/\\"b\\":\\"([^"\\]+)/);
+    assert.equal(await isSilent(`/_next/static/${buildId}/_buildManifest.js`), 200);
+  });
 });

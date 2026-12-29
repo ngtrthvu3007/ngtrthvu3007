@@ -40,6 +40,11 @@ describe("Home", () => {
 
 describe("Files", () => {
   test("icons and manifest open", () => Promise.all(seo.files.map((file) => client.read(file))));
+  test("the old address of the CV leads to the new one", async () => {
+    const response = await client.fetch("/NguyenTranTheVu_Fullstack_CV.pdf", { redirect: "manual" });
+    assert.equal(response.status, 307);
+    assert.equal(response.headers.get("location"), site.cv);
+  });
   test("robots.txt names the sitemap", async () =>
     assert.ok((await client.read("/robots.txt")).includes(`Sitemap: ${site.url}/sitemap.xml`)));
   test("the sitemap lists home, projects and notes", () =>
@@ -85,6 +90,12 @@ describe("Writing", { concurrency: true }, () => {
       assert.ok(!page.title.endsWith(seo.listTitleEnding), `title: ${page.title}`);
     }),
   );
+});
+
+describe("Other pages", { concurrency: true }, () => {
+  paths
+    .filter((path) => path !== "/" && !projects.includes(path) && !writing.includes(path))
+    .forEach((path) => test(path, async () => checkPage(await client.page(path))));
 });
 
 describe("Pages that do not exist", () => {
