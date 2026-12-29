@@ -1,31 +1,36 @@
 "use client";
-import { type ComponentProps, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { adminMessages } from "@/constants/adminMessages";
 import type { Row } from "@/types/layout";
+import type { Page } from "@/types/site";
 import { paletteCss } from "@/utils/colors";
-import { shown } from "@/utils/items";
-import { HomeSections } from "../HomeSections";
+import { PageRows } from "../PageRows";
 import { SiteRows } from "../SiteRows";
 import { useColors } from "./ColorsProvider";
 import { useDraft } from "./DraftProvider";
+import type { ServerContent } from "./RowsBlock";
 
-export type HomeContent = Pick<ComponentProps<typeof HomeSections>, "releases" | "notes">;
-type LayoutPreviewProps = { rows: Row[]; content: HomeContent; phone: boolean };
+// The rows of Layout, and the page inside them
+type LayoutPreviewProps = { rows: Row[]; page?: Page; content: ServerContent; phone: boolean };
 
 // The home page as the server sends it, emptied: only its styles are used
-const readShell = async () => {
-  const page = new DOMParser().parseFromString(await (await fetch("/")).text(), "text/html");
+async function readShell() {
+  const response = await fetch("/");
+  const html = await response.text();
+  const page = new DOMParser().parseFromString(html, "text/html");
+
   page.querySelectorAll("script, link[as=script]").forEach((script) => script.remove());
   page.body.replaceChildren();
+
   return page.documentElement.outerHTML;
-};
+}
 
 // The same components as on the site, drawn from the draft
-export function LayoutPreview({ rows, content, phone }: LayoutPreviewProps) {
+export function LayoutPreview({ rows, page, content, phone }: LayoutPreviewProps) {
   const [shell, setShell] = useState("");
   const [body, setBody] = useState<HTMLElement>();
-  const { master, home, projects } = useDraft();
+  const { master, projects, writing } = useDraft();
   const { sources } = useColors();
 
   useEffect(() => {
@@ -43,11 +48,11 @@ export function LayoutPreview({ rows, content, phone }: LayoutPreviewProps) {
       {body &&
         shell &&
         createPortal(
-          <div inert>
+          <div inert className="min-h-dvh">
             <style>{paletteCss(sources.public)}</style>
             <SiteRows rows={rows} master={master} notes={content.notes}>
               <main>
-                <HomeSections home={home} master={master} projects={shown(projects)} {...content} />
+                {page && <PageRows page={page} content={{ ...content, master, projects, writing }} />}
               </main>
             </SiteRows>
           </div>,

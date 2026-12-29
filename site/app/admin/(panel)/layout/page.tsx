@@ -1,26 +1,19 @@
 import { AdminScreen } from "@/components/admin/AdminScreen";
 import { LayoutEditor } from "@/components/admin/LayoutEditor";
 import { adminMessages } from "@/constants/adminMessages";
-import { readNotes } from "@/lib/notes";
-import { getReleases } from "@/lib/releases";
-import { getDraft } from "@/lib/siteStore";
-import { plainNote } from "@/utils/note";
+import { requireAdmin } from "@/lib/auth";
+import { readServerContent } from "@/lib/serverContent";
 
 const { layout: text } = adminMessages;
-const mostReleases = 20;
 
 export default async function LayoutScreen() {
-  const notes = await readNotes();
-  const { data } = await getDraft();
+  await requireAdmin();
+
+  const content = await readServerContent();
 
   return (
     <AdminScreen title={text.title} lead={text.lead} siteHref="/" saves>
-      <LayoutEditor
-        content={{
-          releases: await getReleases(data.projects, mostReleases),
-          notes: notes.map(plainNote),
-        }}
-      />
+      <LayoutEditor content={content} />
     </AdminScreen>
   );
 }

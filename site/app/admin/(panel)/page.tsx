@@ -1,16 +1,16 @@
 import { AdminScreen } from "@/components/admin/AdminScreen";
-import { AdminSection } from "@/components/admin/AdminSection";
-import { HomeEditor } from "@/components/admin/HomeEditor";
+import { PageList } from "@/components/admin/PageList";
 import { adminMessages } from "@/constants/adminMessages";
+import { requireAdmin } from "@/lib/auth";
 
-const { home: text } = adminMessages;
+const { pages: text } = adminMessages;
 
-export default function HomeScreen() {
+export default async function PagesScreen() {
+  await requireAdmin();
+
   return (
     <AdminScreen title={text.title} lead={text.lead} siteHref="/" saves>
-      <AdminSection title={text.sections}>
-        <HomeEditor />
-      </AdminSection>
+      <PageList />
     </AdminScreen>
   );
 }

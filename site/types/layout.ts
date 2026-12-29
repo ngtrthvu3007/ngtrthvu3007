@@ -1,7 +1,10 @@
 import type { adminMessages } from "@/constants/adminMessages";
 import type { Item, Values } from "./item";
 
-export type Kind = "content" | "logo" | "links" | "text" | "contact" | "image" | "notes" | "builtWith";
+type LayoutKind = "content" | "logo" | "links" | "text" | "contact" | "image" | "notes" | "builtWith";
+// These are only for the pages themselves, not for the parts around them
+type PageKind = "title" | "article" | "section" | "intro" | "projects" | "announcements" | "writing" | "allNotes";
+export type Kind = LayoutKind | PageKind;
 export type PickedLink = Pick<Item, "id" | "hidden">;
 export type Block = {
   id: string;
