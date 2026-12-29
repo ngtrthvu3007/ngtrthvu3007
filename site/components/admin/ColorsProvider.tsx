@@ -26,26 +26,38 @@ export function ColorsProvider({ initial, children }: { initial: SiteData["color
     original: originalPalette,
   });
 
+  const setColor = (mode: Mode, id: ColorId, color: string) => {
+    setDraft((old) => {
+      const colors = old[mode];
+      const changed = withShades(id, color, mode, colors.surface);
+
+      return { ...old, [mode]: { ...colors, ...changed } };
+    });
+  };
+
+  const apply = (area: Area) => {
+    setSources((old) => ({ ...old, [area]: draft }));
+  };
+
+  // The public site has no dark colours, so starting from it leaves the dark ones of the draft alone
+  const startFrom = (source: Source) => {
+    const next = { ...draft };
+
+    for (const mode of sourceModes[source]) {
+      next[mode] = sources[source][mode];
+    }
+
+    setDraft(next);
+  };
+
   const token = antdTokens(sources.admin, resolvedMode);
+  const hasChanges = Object.keys(token).length > 0;
 
   return (
-    <ColorsContext
-      value={{
-        draft,
-        sources,
-        setColor: (mode, id, color) =>
-          setDraft((old) => ({ ...old, [mode]: { ...old[mode], ...withShades(id, color, mode, old[mode].surface) } })),
-        apply: (area) => setSources((old) => ({ ...old, [area]: draft })),
-        // The public site has no dark colours, so starting from it leaves the dark ones of the draft alone
-        startFrom: (source) =>
-          setDraft((old) => ({
-            ...old,
-            ...Object.fromEntries(sourceModes[source].map((mode) => [mode, sources[source][mode]])),
-          })),
-      }}>
+    <ColorsContext value={{ draft, sources, setColor, apply, startFrom }}>
       <style>{paletteCss(sources.admin)}</style>
       {/* No theme while nothing changed: the generated one is prebuilt for the first paint */}
-      <ConfigProvider theme={Object.keys(token).length ? { token } : undefined}>{children}</ConfigProvider>
+      <ConfigProvider theme={hasChanges ? { token } : undefined}>{children}</ConfigProvider>
     </ColorsContext>
   );
 }

@@ -8,13 +8,16 @@ export function SitePreview({ css, title }: { css: string; title: string }) {
   const paint = () => {
     const page = frame.current?.contentDocument;
     if (!page?.head) return;
+
     // The published colours stand later in the page and would win. Switched off and not removed: React owns them.
     const published = page.querySelector<HTMLStyleElement>("#site-colors")?.sheet;
     if (published) published.disabled = true;
+
     const style = page.getElementById("preview-colors") ?? page.head.appendChild(page.createElement("style"));
     style.id = "preview-colors";
     style.textContent = css;
   };
+
   useEffect(paint, [css]);
 
   return (

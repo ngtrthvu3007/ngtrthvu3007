@@ -3,7 +3,7 @@ import { Button, Flex, Typography } from "antd";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { adminMessages } from "@/constants/adminMessages";
-import { fill } from "@/utils/text";
+import { fillText } from "@/utils/text";
 import { LinkButton } from "./LinkButton";
 import { SaveButtons, SaveProblem } from "./SaveProvider";
 
@@ -15,8 +15,8 @@ type AdminScreenProps = {
   parent?: { name: string; href: string };
   siteHref?: string;
   add?: { label: string; href: string };
-  // True for the screens that share the one draft
-  saves: true | "itself";
+  // For the screens that share the one draft
+  saves?: boolean;
   actions?: ReactNode;
   children: ReactNode;
 };
@@ -28,7 +28,7 @@ export const AdminScreen = ({ title, lead, parent, siteHref, add, saves, actions
       <Link
         href={parent.href}
         className="mb-6 inline-block font-mono text-tiny text-muted-foreground hover:text-foreground">
-        {fill(common.back, { name: parent.name })}
+        {fillText(common.back, { name: parent.name })}
       </Link>
     )}
     <Flex
@@ -55,10 +55,10 @@ export const AdminScreen = ({ title, lead, parent, siteHref, add, saves, actions
         )}
         {add && <LinkButton href={add.href}>{add.label}</LinkButton>}
         {actions}
-        {saves === true && <SaveButtons />}
+        {saves && <SaveButtons />}
       </Flex>
     </Flex>
-    {saves === true && <SaveProblem />}
+    {saves && <SaveProblem />}
     <Flex vertical gap={48}>
       {children}
     </Flex>

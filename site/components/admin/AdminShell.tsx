@@ -5,7 +5,7 @@ import {
   DatabaseOutlined,
   ExportOutlined,
   FileTextOutlined,
-  HomeOutlined,
+  GlobalOutlined,
   LayoutOutlined,
   LogoutOutlined,
   MoonOutlined,
@@ -19,22 +19,23 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, startTransition, useState } from "react";
 import { useTheme } from "tw-fuse/react";
 import { adminMessages } from "@/constants/adminMessages";
+import { adminPath } from "@/constants/adminPath";
+import { useDarkIcons } from "@/hooks/admin";
 import { signOut } from "@/lib/adminActions";
 import { SidePanel } from "./SidePanel";
 import { SiteBrand } from "./SiteBrand";
 
 const { nav } = adminMessages;
 
-const home = "/admin/";
 const screens = [
-  { path: home, label: nav.home, icon: <HomeOutlined /> },
-  { path: "/admin/projects/", label: nav.projects, icon: <AppstoreOutlined /> },
-  { path: "/admin/notes/", label: nav.notes, icon: <FileTextOutlined /> },
-  { path: "/admin/layout/", label: nav.layout, icon: <LayoutOutlined /> },
-  { path: "/admin/master/", label: nav.master, icon: <DatabaseOutlined /> },
-  { path: "/admin/images/", label: nav.images, icon: <PictureOutlined /> },
-  { path: "/admin/colors/", label: nav.colors, icon: <BgColorsOutlined /> },
-  { path: "/admin/seo/", label: nav.seo, icon: <SearchOutlined /> },
+  { path: adminPath, label: nav.pages, icon: <GlobalOutlined /> },
+  { path: `${adminPath}projects/`, label: nav.projects, icon: <AppstoreOutlined /> },
+  { path: `${adminPath}notes/`, label: nav.notes, icon: <FileTextOutlined /> },
+  { path: `${adminPath}layout/`, label: nav.layout, icon: <LayoutOutlined /> },
+  { path: `${adminPath}master/`, label: nav.master, icon: <DatabaseOutlined /> },
+  { path: `${adminPath}images/`, label: nav.images, icon: <PictureOutlined /> },
+  { path: `${adminPath}colors/`, label: nav.colors, icon: <BgColorsOutlined /> },
+  { path: `${adminPath}seo/`, label: nav.seo, icon: <SearchOutlined /> },
 ];
 const menuClass = "border-e-0 bg-transparent font-mono text-sm";
 
@@ -42,11 +43,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const { resolvedMode, setMode } = useTheme();
+  const markDarkIcon = useDarkIcons();
   const dark = resolvedMode === "dark";
-  const active = screens.findLast(({ path }) => pathname.startsWith(path))?.path ?? home;
+  const active = screens.findLast(({ path }) => pathname.startsWith(path))?.path ?? adminPath;
 
   return (
-    <Layout hasSider className="min-h-dvh bg-background">
+    <Layout hasSider onLoadCapture={markDarkIcon} className="min-h-dvh bg-background">
       <Layout.Sider
         theme="light"
         width={232}
@@ -58,7 +60,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         className="sticky top-0 h-dvh border-e border-border bg-background">
         <div className={`flex h-full flex-col py-6 ${collapsed ? "px-2" : "px-4"}`}>
           <Link
-            href={home}
+            href={adminPath}
             aria-label={adminMessages.title}
             className={`mb-6 flex overflow-hidden ${collapsed ? "w-6 self-center" : "px-2"}`}>
             <SiteBrand />
@@ -105,9 +107,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </div>
       </Layout.Sider>
       <Layout.Content className="min-w-0 transition-[padding] lg:in-[body:has(.ant-drawer-open)]:pe-104">
-        <main className="mx-auto max-w-6xl px-10 py-10 max-sm:px-4">
+        <div className="mx-auto max-w-6xl px-10 py-10 max-sm:px-4">
           <SidePanel key={pathname}>{children}</SidePanel>
-        </main>
+        </div>
       </Layout.Content>
     </Layout>
   );

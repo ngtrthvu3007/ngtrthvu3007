@@ -1,11 +1,11 @@
 "use client";
-import { Form, Input, Select, Switch } from "antd";
+import { Form, type FormRule, Input, Select, Switch } from "antd";
 import { useId } from "react";
 import { adminMessages } from "@/constants/adminMessages";
 import { patterns } from "@/constants/patterns";
 import type { Field, Values } from "@/types/item";
 import type { MasterKey } from "@/types/masterData";
-import { fileIn } from "@/utils/masterData";
+import { findImageFile } from "@/utils/masterData";
 import { ToolIcon } from "../ToolIcon";
 import { useDraft } from "./DraftProvider";
 import { isSvg, SvgInput } from "./SvgInput";
@@ -13,44 +13,69 @@ import { TopicSelect } from "./TopicSelect";
 
 const { list: text, master: masterText } = adminMessages;
 
-const required = { required: true, whitespace: true, message: text.required };
-const link = { pattern: patterns.link, message: text.linkWrong };
-const address = { pattern: patterns.projectName, message: text.addressWrong };
-const extensions = [
+// An empty field is the business of the rule for required ones
+function makeRule<Typed>(isRight: (value: Typed) => boolean, message: string) {
+  return {
+    validator: async (_: unknown, value?: Typed) => {
+      if (value && !isRight(value)) throw new Error(message);
+    },
+  };
+}
+
+const requiredRule = { required: true, whitespace: true, message: text.required };
+const linkRule = { pattern: patterns.link, message: text.linkWrong };
+const addressRule = { pattern: patterns.projectName, message: text.addressWrong };
+const svgRule = makeRule(isSvg, masterText.svgWrong);
+
+const extensionRules = [
   { required: true, type: "array" as const, message: text.required },
-  {
-    validator: (_: unknown, value: string[] = []) =>
-      value.every((extension) => patterns.extension.test(extension))
-        ? Promise.resolve()
-        : Promise.reject(new Error(text.extensionsWrong)),
-  },
+  makeRule<string[]>(
+    (extensions) => extensions.every((extension) => patterns.extension.test(extension)),
+    text.extensionsWrong,
+  ),
 ];
 
-const svg = {
-  validator: (_: unknown, value = "") =>
-    !value || isSvg(value) ? Promise.resolve() : Promise.reject(new Error(masterText.svgWrong)),
-};
-const notTaken = (taken: string[]) => ({
-  validator: (_: unknown, value = "") =>
-    taken.includes(value.trim()) ? Promise.reject(new Error(text.taken)) : Promise.resolve(),
-});
+function rulesOf(field: Field): FormRule[] {
+  if (field.extensions) return extensionRules;
 
-const asExtension = (typed: string) => typed.trim().toLowerCase().replace(patterns.leadingDots, ".");
+  const rules: FormRule[] = [];
+  const { taken } = field;
+
+  if (field.required) rules.push(requiredRule);
+  if (field.link) rules.push(linkRule);
+  if (field.address) rules.push(addressRule);
+  if (field.svg) rules.push(svgRule);
+  if (taken) rules.push(makeRule<string>((name) => !taken.includes(name.trim()), text.taken));
+
+  return rules;
+}
+
+function cleanExtension(typed: string) {
+  return typed.trim().toLowerCase().replace(patterns.leadingDots, ".");
+}
 
 type ExtensionsInputProps = { value?: string[]; onChange?: (value: string[]) => void };
 
-const ExtensionsInput = ({ value, onChange, ...control }: ExtensionsInputProps) => (
-  <Select
-    {...control}
-    mode="tags"
-    open={false}
-    suffix={null}
-    tokenSeparators={[",", " "]}
-    placeholder={text.extensionsExample}
-    value={value}
-    onChange={(typed: string[]) => onChange?.([...new Set(typed.map(asExtension))])}
-  />
-);
+function ExtensionsInput({ value, onChange, ...control }: ExtensionsInputProps) {
+  const change = (typed: string[]) => {
+    const unique = new Set(typed.map(cleanExtension));
+
+    onChange?.(Array.from(unique));
+  };
+
+  return (
+    <Select
+      {...control}
+      mode="tags"
+      open={false}
+      suffix={null}
+      tokenSeparators={[",", " "]}
+      placeholder={text.extensionsExample}
+      value={value}
+      onChange={change}
+    />
+  );
+}
 
 type Chosen = string | string[];
 type MasterSelectProps = {
@@ -65,12 +90,14 @@ type MasterSelectProps = {
 function MasterSelect({ from, only = "", multiple, placeholder, ...control }: MasterSelectProps) {
   const { master } = useDraft();
   const { items } = master[from];
-  const options = items
-    .filter(({ detail = "" }) => detail.startsWith(only))
-    .map(({ id, label }) => ({ value: id, label }));
-  const renderItem = ({ value }: { value?: string | number }) => {
+  const choices = items.filter(({ detail = "" }) => detail.startsWith(only));
+  const options = choices.map(({ id, label }) => ({ value: id, label }));
+  const canBeEmpty = from === "icons" || from === "images" || Boolean(placeholder);
+
+  const showItem = ({ value }: { value?: string | number }) => {
     const item = items.find(({ id }) => id === value);
-    const file = item && fileIn(master, item);
+    const file = item && findImageFile(master, item);
+
     return (
       <span className="inline-flex items-center gap-2">
         {file && <ToolIcon src={file} />}
@@ -82,99 +109,98 @@ function MasterSelect({ from, only = "", multiple, placeholder, ...control }: Ma
   return (
     <Select<Chosen>
       {...control}
-      allowClear={from === "icons" || from === "images" || Boolean(placeholder)}
+      allowClear={canBeEmpty}
       mode={multiple ? "multiple" : undefined}
       showSearch={{ optionFilterProp: "label" }}
       placeholder={placeholder ?? text.choose}
       options={options}
-      optionRender={renderItem}
-      labelRender={renderItem}
+      optionRender={showItem}
+      labelRender={showItem}
     />
   );
 }
 
-export const FieldItems = ({ fields }: { fields: Field[] }) =>
-  fields.map((field) => {
-    const hint = field.hint ?? (field.extensions && text.extensionsHint);
-    const item = (
-      <Form.Item
-        key={field.name}
-        name={field.name}
-        label={field.label}
-        extra={hint && <span className="block text-tiny/[1.5]">{hint}</span>}
-        initialValue={field.value}
-        valuePropName={field.toggle ? "checked" : undefined}
-        rules={
-          field.extensions
-            ? extensions
-            : [
-                ...(field.required ? [required] : []),
-                ...(field.link ? [link] : []),
-                ...(field.address ? [address] : []),
-                ...(field.svg ? [svg] : []),
-                ...(field.taken ? [notTaken(field.taken)] : []),
-              ]
-        }>
-        {field.from === "topics" ? (
-          <TopicSelect />
-        ) : field.from ? (
-          <MasterSelect
-            from={field.from}
-            only={field.only}
-            multiple={Array.isArray(field.value)}
-            placeholder={field.placeholder}
-          />
-        ) : field.options ? (
-          <Select
-            options={field.options}
-            mode={Array.isArray(field.value) ? "multiple" : undefined}
-            showSearch={Array.isArray(field.value) && { optionFilterProp: "label" }}
-          />
-        ) : field.extensions ? (
-          <ExtensionsInput />
-        ) : field.svg ? (
-          <SvgInput />
-        ) : field.toggle ? (
-          <Switch />
-        ) : field.day ? (
-          <Input type="date" className="w-48" />
-        ) : (
-          <Input.TextArea
-            autoSize
-            placeholder={field.placeholder}
-            count={
-              field.limit
-                ? {
-                    show: true,
-                    max: field.limit,
-                    // An empty field uses the text of its placeholder, so that is what counts
-                    strategy: (typed) => (typed.trim() || field.placeholder || "").length,
-                  }
-                : undefined
-            }
-          />
-        )}
-      </Form.Item>
+function TextInput({ field, ...control }: { field: Field }) {
+  // An empty field uses the text of its placeholder, so that is what counts
+  const countLetters = (typed: string) => (typed.trim() || field.placeholder || "").length;
+  const count = field.limit ? { show: true, max: field.limit, strategy: countLetters } : undefined;
+
+  return <Input.TextArea {...control} autoSize placeholder={field.placeholder} count={count} />;
+}
+
+// The form hands the value and the id to the element it gets from here
+function inputOf(field: Field) {
+  const multiple = Array.isArray(field.value);
+
+  if (field.from === "topics") return <TopicSelect />;
+  if (field.from) {
+    return (
+      <MasterSelect from={field.from} only={field.only} multiple={multiple} placeholder={field.placeholder} />
     );
-    return field.when ? (
-      <Form.Item key={field.name} noStyle shouldUpdate>
-        {({ getFieldValue }) => field.when?.(getFieldValue) && item}
+  }
+  if (field.options) {
+    return (
+      <Select
+        options={field.options}
+        mode={multiple ? "multiple" : undefined}
+        showSearch={multiple && { optionFilterProp: "label" }}
+      />
+    );
+  }
+  if (field.extensions) return <ExtensionsInput />;
+  if (field.svg) return <SvgInput />;
+  if (field.toggle) return <Switch />;
+  if (field.day) return <Input type="date" className="w-48" />;
+
+  return <TextInput field={field} />;
+}
+
+function FieldItem({ field }: { field: Field }) {
+  const hint = field.hint ?? (field.extensions && text.extensionsHint);
+
+  return (
+    <Form.Item
+      name={field.name}
+      label={field.label}
+      extra={hint && <span className="block text-tiny/[1.5]">{hint}</span>}
+      initialValue={field.value}
+      valuePropName={field.toggle ? "checked" : undefined}
+      rules={rulesOf(field)}>
+      {inputOf(field)}
+    </Form.Item>
+  );
+}
+
+export function FieldItems({ fields }: { fields: Field[] }) {
+  return fields.map((field) => {
+    const { name, when } = field;
+
+    if (!when) {
+      return <FieldItem key={name} field={field} />;
+    }
+
+    return (
+      <Form.Item key={name} noStyle shouldUpdate>
+        {({ getFieldValue }) => when(getFieldValue) && <FieldItem field={field} />}
       </Form.Item>
-    ) : (
-      item
     );
   });
+}
 
 type FieldsProps = { fields: Field[]; onChange?: (values: Values) => void };
 
 // The name keeps the ids of two forms on one screen apart. Without it a label can point into the other form.
-export const Fields = ({ fields, onChange }: FieldsProps) => (
-  <Form
-    name={useId()}
-    layout="vertical"
-    component="div"
-    onValuesChange={(changed) => onChange?.(changed)}
-    className="flex flex-col gap-4">
-    <FieldItems fields={fields} />
-  </Form>
-);
+export function Fields({ fields, onChange }: FieldsProps) {
+  const name = useId();
+
+  return (
+    <Form
+      name={name}
+      layout="vertical"
+      component="div"
+      onValuesChange={(changed) => onChange?.(changed)}
+      className="flex flex-col gap-4">
+      <FieldItems fields={fields} />
+    </Form>
+  );
+}

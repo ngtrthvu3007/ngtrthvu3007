@@ -8,7 +8,6 @@ import { FieldItems } from "./Fields";
 
 const { list: text } = adminMessages;
 
-type Preview = (values: Values) => ReactNode;
 type Panel = {
   id: string;
   // The id of the button to go back to, for a panel opened from a menu that is gone by then
@@ -16,19 +15,18 @@ type Panel = {
   title: string;
   note?: string;
   fields: Field[];
-  preview?: Preview;
   // Hands the values to the screen while they are typed, as draft
   live?: boolean;
   onSave: (values: Values) => void;
 };
-type PanelControl = { openId?: string; draft?: Values; openPanel: (panel: Panel) => void; closePanel: () => void };
+type PanelControl = {
+  openId?: string;
+  draft?: Values;
+  openPanel: (panel: Panel) => void;
+  closePanel: () => void;
+};
 
 const PanelContext = createContext<PanelControl | null>(null);
-
-const LivePreview = ({ render }: { render: Preview }) => {
-  const values = Form.useWatch((all: Values) => all);
-  return values && render(values);
-};
 
 // The one panel of a screen. The list beside it stays usable while it is open.
 export function SidePanel({ children }: { children: ReactNode }) {
@@ -42,13 +40,19 @@ export function SidePanel({ children }: { children: ReactNode }) {
     setDraft(undefined);
     setPanel(null);
   };
+
   const openPanel = (next: Panel) => {
     if (next.id === panel?.id) return;
     if (changed.current && !window.confirm(text.discardAsk)) return;
+
     changed.current = false;
     opener.current = next.opener ?? "";
     setDraft(undefined);
     setPanel(next);
+  };
+
+  const afterMove = (open: boolean) => {
+    if (!open) giveFocusBack(opener.current, ".ant-drawer");
   };
 
   return (
@@ -58,7 +62,7 @@ export function SidePanel({ children }: { children: ReactNode }) {
         open={Boolean(panel)}
         title={panel?.title}
         onClose={closePanel}
-        afterOpenChange={(open) => open || giveFocusBack(opener.current, ".ant-drawer")}
+        afterOpenChange={afterMove}
         mask={false}
         size={416}
         classNames={{ wrapper: "max-w-full" }}
@@ -85,7 +89,6 @@ export function SidePanel({ children }: { children: ReactNode }) {
               closePanel();
             }}
             className="flex flex-col gap-4">
-            {panel.preview && <LivePreview render={panel.preview} />}
             {panel.note && <p className="text-sm text-muted-foreground">{panel.note}</p>}
             <FieldItems fields={panel.fields} />
           </Form>

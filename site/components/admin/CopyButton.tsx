@@ -6,23 +6,29 @@ import { adminMessages } from "@/constants/adminMessages";
 
 const { master: text } = adminMessages;
 
+// How long the button shows how it went, in milliseconds
+const resultTime = 2000;
+
 const results = {
   copied: { label: text.copied, icon: <CheckOutlined /> },
   failed: { label: text.copyFailed, icon: <CloseOutlined /> },
 };
 
-export function CopyButton({ label, icon, copy }: { label: string; icon: ReactNode; copy: () => Promise<void> }) {
+type CopyButtonProps = { label: string; icon: ReactNode; copy: () => Promise<void> };
+
+export function CopyButton({ label, icon, copy }: CopyButtonProps) {
   const [result, setResult] = useState<keyof typeof results>();
   const shown = result ? results[result] : { label, icon };
 
   const run = async () => {
-    setResult(
-      await copy().then(
-        () => "copied" as const,
-        () => "failed" as const,
-      ),
-    );
-    setTimeout(() => setResult(undefined), 2000);
+    try {
+      await copy();
+      setResult("copied");
+    } catch {
+      setResult("failed");
+    }
+
+    setTimeout(() => setResult(undefined), resultTime);
   };
 
   return (

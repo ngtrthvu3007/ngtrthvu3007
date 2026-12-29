@@ -7,17 +7,18 @@ import { requireAdmin } from "@/lib/auth";
 import { readImages } from "@/lib/images";
 import { getDraft } from "@/lib/siteStore";
 
-// ponytail: the actions check the sign-in themselves, but of the pages only this layout does
+// Every page and action checks the sign-in too: a click in the admin asks for the page alone, without this layout
 export default async function PanelLayout({ children }: { children: ReactNode }) {
   await requireAdmin();
-  const { data, ...state } = await getDraft();
-  const { master, colors } = data;
-  const images = { ...master.images, items: await readImages() };
+
+  const { data, etag, published, problem } = await getDraft();
+  const images = { ...data.master.images, items: await readImages() };
+  const master = { ...data.master, images };
 
   return (
-    <ColorsProvider initial={colors}>
-      <DraftProvider initial={{ ...data, master: { ...master, images } }}>
-        <SaveProvider state={state}>
+    <ColorsProvider initial={data.colors}>
+      <DraftProvider initial={{ ...data, master }}>
+        <SaveProvider state={{ etag, published, problem }}>
           <AdminShell>{children}</AdminShell>
         </SaveProvider>
       </DraftProvider>

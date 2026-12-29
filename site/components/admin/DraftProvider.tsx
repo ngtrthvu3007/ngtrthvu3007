@@ -1,41 +1,36 @@
 "use client";
-import { createContext, type Dispatch, type ReactNode, type SetStateAction, useContext, useState } from "react";
+import { createContext, type ReactNode, useContext, useState } from "react";
 import type { ItemsUpdate } from "@/types/item";
 import type { MasterKey } from "@/types/masterData";
 import type { SiteData } from "@/types/site";
 
 type Parts = Omit<SiteData, "colors">;
 type Draft = Parts & {
+  // All of them together, to save
+  parts: Parts;
+  changePart: <Key extends keyof Parts>(key: Key, update: (old: Parts[Key]) => Parts[Key]) => void;
   updateMaster: (key: MasterKey, update: ItemsUpdate) => void;
-  setRows: Dispatch<SetStateAction<Parts["rows"]>>;
-  setHome: Dispatch<SetStateAction<Parts["home"]>>;
-  setProjects: Dispatch<SetStateAction<Parts["projects"]>>;
-  setWriting: Dispatch<SetStateAction<Parts["writing"]>>;
-  setSeo: Dispatch<SetStateAction<Parts["seo"]>>;
 };
 
 const DraftContext = createContext<Draft | null>(null);
 
 // What the screens edit, kept while moving between them so that one preview can show it all. Colors has its own.
 export function DraftProvider({ initial, children }: { initial: Parts; children: ReactNode }) {
-  const [master, setMaster] = useState(initial.master);
-  const [rows, setRows] = useState(initial.rows);
-  const [home, setHome] = useState(initial.home);
-  const [projects, setProjects] = useState(initial.projects);
-  const [writing, setWriting] = useState(initial.writing);
-  const [seo, setSeo] = useState(initial.seo);
-  const updateMaster: Draft["updateMaster"] = (key, update) =>
-    setMaster((old) => ({ ...old, [key]: { ...old[key], items: update(old[key].items) } }));
+  const [parts, setParts] = useState(initial);
 
-  return (
-    <DraftContext
-      value={{
-        ...{ master, updateMaster, rows, setRows, home, setHome },
-        ...{ projects, setProjects, writing, setWriting, seo, setSeo },
-      }}>
-      {children}
-    </DraftContext>
-  );
+  const changePart: Draft["changePart"] = (key, update) => {
+    setParts((old) => ({ ...old, [key]: update(old[key]) }));
+  };
+
+  const updateMaster: Draft["updateMaster"] = (key, update) => {
+    changePart("master", (master) => {
+      const list = master[key];
+
+      return { ...master, [key]: { ...list, items: update(list.items) } };
+    });
+  };
+
+  return <DraftContext value={{ ...parts, parts, changePart, updateMaster }}>{children}</DraftContext>;
 }
 
 export function useDraft() {

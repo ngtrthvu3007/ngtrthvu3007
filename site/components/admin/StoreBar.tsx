@@ -3,7 +3,7 @@ import { UploadOutlined } from "@ant-design/icons";
 import { Button, Flex, Typography, Upload } from "antd";
 import { useState } from "react";
 import { adminMessages } from "@/constants/adminMessages";
-import { fill } from "@/utils/text";
+import { fillText } from "@/utils/text";
 import { SearchBox } from "./SearchBox";
 
 const { master: text } = adminMessages;
@@ -20,7 +20,19 @@ type StoreBarProps = {
 // Search and import, for a store of files
 export function StoreBar({ search, query, onSearch, importLabel, types, onImport }: StoreBarProps) {
   const [refused, setRefused] = useState<string[]>([]);
-  const typeOf = (name: string) => types.find((type) => name.toLowerCase().endsWith(type));
+
+  const findType = ({ name }: File) => types.find((type) => name.toLowerCase().endsWith(type));
+
+  // The file dialog only suggests the types, so the ending is checked here too. Called for every file of the batch.
+  const takeFile = (file: File, batch: File[]) => {
+    const type = findType(file);
+    const refusedFiles = batch.filter((other) => !findType(other));
+
+    setRefused(refusedFiles.map(({ name }) => name));
+    if (type) onImport(file, type);
+
+    return false;
+  };
 
   return (
     <>
@@ -30,19 +42,13 @@ export function StoreBar({ search, query, onSearch, importLabel, types, onImport
           multiple
           accept={types.join(",")}
           showUploadList={false}
-          beforeUpload={(file, batch) => {
-            // accept only guides the file dialog, so the ending is checked here too
-            setRefused(batch.map(({ name }) => name).filter((name) => !typeOf(name)));
-            const type = typeOf(file.name);
-            if (type) onImport(file, type);
-            return false;
-          }}>
+          beforeUpload={takeFile}>
           <Button icon={<UploadOutlined />}>{importLabel}</Button>
         </Upload>
       </Flex>
       {refused.length > 0 && (
         <Typography.Paragraph type="danger" role="alert" className="text-sm">
-          {fill(text.importRefused, { names: refused.join(", "), types: types.join(", ") })}
+          {fillText(text.importRefused, { names: refused.join(", "), types: types.join(", ") })}
         </Typography.Paragraph>
       )}
     </>
