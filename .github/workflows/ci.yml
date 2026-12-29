@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: No keys in the code
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Also the old commits: a key that was deleted later is still public
+          fetch-depth: 0
+          persist-credentials: false
+      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git --redact --verbose /repo
+
+  site:
+    name: Lint, build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          # The version that Amplify runs
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - name: Known holes in the packages
+        run: npm audit --omit=dev --audit-level=high
+
+      # Made up for this run. The real values are only on Amplify.
+      - name: Settings of the test site
+        run: |
+          {
+            cat .env.development
+            echo "NEXT_PUBLIC_ADMIN_PATH=ci-door"
+            echo "SESSION_SECRET=$(openssl rand -hex 32)"
+          } >> "$GITHUB_ENV"
+          printf 'GITHUB_CLIENT_ID=ci\nGITHUB_CLIENT_SECRET=ci\n' > .env
+      - name: S3 for the tests
+        run: |
+          docker compose up --detach --wait floci
+          node scripts/createBucket.mjs
+      - run: npm run build
+      - name: Test the running site
+        run: |
+          npm start &
+          curl --silent --fail --output /dev/null --retry 30 --retry-delay 1 --retry-connrefused http://localhost:3000/
+          npm run check:admin
+          npm run check:seo
