@@ -10,6 +10,8 @@ import { notePath, pageLead, writingId } from "@/utils/page";
 const { locale } = messages;
 
 export const dynamic = "force-static";
+// Without it Amplify sends /feed.xml round in circles
+export const revalidate = 3600;
 
 function escapeXml(text: string) {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");

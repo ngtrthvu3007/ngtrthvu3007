@@ -10,6 +10,9 @@ import "./globals.css";
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
+// Amplify cannot deploy so many pages without a time limit, and it sends /writing/<slug>.html round in circles
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   const { seo } = await getSiteData();
   const isPublic = live && seo.site.live;
