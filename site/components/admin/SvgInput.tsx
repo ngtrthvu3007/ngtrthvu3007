@@ -1,21 +1,41 @@
 "use client";
 import { patterns } from "@/constants/patterns";
+import { keysOf } from "@/utils/object";
 
 // A browser draws an SVG file only when it is complete and names its namespace
-export const isSvg = (code: string) => {
-  const { documentElement: root } = new DOMParser().parseFromString(code.trim(), "image/svg+xml");
-  return root.nodeName === "svg" && root.namespaceURI === "http://www.w3.org/2000/svg";
-};
+export function isSvg(code: string) {
+  const file = new DOMParser().parseFromString(code.trim(), "image/svg+xml");
+  const root = file.documentElement;
 
-const colors = {
+  return root.nodeName === "svg" && root.namespaceURI === "http://www.w3.org/2000/svg";
+}
+
+const tokenClass = {
   comment: "text-muted-foreground italic",
   tag: "text-primary",
   name: "text-amber-800 dark:text-amber-300",
   value: "text-emerald-800 dark:text-emerald-300",
 };
+const tokenKinds = keysOf(tokenClass);
+
+function colorCode(code: string) {
+  const tokens = Array.from(code.matchAll(patterns.svgToken));
+
+  return tokens.map((token, index) => {
+    const kind = tokenKinds.find((name) => token.groups?.[name]);
+
+    return (
+      <span key={index} className={kind && tokenClass[kind]}>
+        {token[0]}
+      </span>
+    );
+  });
+}
+
 // The coloured copy lies under the real text field. Both need the same box, or the caret drifts away from the text.
 const layer = "col-start-1 row-start-1 m-0 min-w-0 px-3 py-2.5 whitespace-pre-wrap break-all";
 
+// The id and the state of the check come from the form
 type SvgInputProps = { id?: string; value?: string; onChange?: (value: string) => void };
 
 export const SvgInput = ({ value = "", onChange, ...control }: SvgInputProps) => (
@@ -27,11 +47,7 @@ export const SvgInput = ({ value = "", onChange, ...control }: SvgInputProps) =>
     </div>
     <div className="grid max-h-96 overflow-y-auto rounded-md border border-input bg-surface font-mono text-tiny/[1.5] focus-within:border-primary hover:border-primary has-aria-invalid:border-danger">
       <pre aria-hidden className={layer}>
-        {[...value.matchAll(patterns.svgToken)].map(({ 0: part, groups, index }) => (
-          <span key={index} className={Object.entries(colors).find(([kind]) => groups?.[kind])?.[1]}>
-            {part}
-          </span>
-        ))}
+        {colorCode(value)}
         {"\n"}
       </pre>
       <textarea

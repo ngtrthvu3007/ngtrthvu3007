@@ -1,67 +1,89 @@
 "use client";
 import { CopyOutlined, DeleteOutlined, ExportOutlined } from "@ant-design/icons";
 import { Alert, Button, Empty, Modal, Popconfirm } from "antd";
-import { Fragment, type ReactNode, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { adminMessages } from "@/constants/adminMessages";
 import { widestImage } from "@/constants/images";
 import { patterns } from "@/constants/patterns";
 import { useImageStore } from "@/hooks/admin";
-import type { ImageUse } from "@/types/image";
+import type { ImagePlace } from "@/types/image";
 import type { Item } from "@/types/item";
-import { fill, matches } from "@/utils/text";
+import { fillText, matchesQuery } from "@/utils/text";
 import { CopyButton } from "./CopyButton";
 import { useDraft } from "./DraftProvider";
 import { StoreBar } from "./StoreBar";
 
 const { images: text, list } = adminMessages;
 
-const folderOf = (path: string) => path.slice(0, path.lastIndexOf("/") + 1);
-const size = (bytes: number) => (bytes < 1e6 ? `${Math.ceil(bytes / 1000)} KB` : `${(bytes / 1e6).toFixed(1)} MB`);
+const fileSize = new Intl.NumberFormat("en", {
+  style: "unit",
+  unit: "byte",
+  unitDisplay: "narrow",
+  notation: "compact",
+});
 
-function ImageDetails({ image, usedBy, children }: { image: Item; usedBy: ImageUse[]; children: ReactNode }) {
+function folderOf(path: string) {
+  return path.slice(0, path.lastIndexOf("/") + 1);
+}
+
+function fileNameOf(path: string) {
+  return path.slice(folderOf(path).length);
+}
+
+function PlaceList({ places }: { places: ImagePlace[] }) {
+  if (places.length === 0) return text.nothing;
+
+  return (
+    <ul>
+      {places.map(({ name, href }) => (
+        <li key={`${name} ${href}`}>
+          {href ? (
+            <a href={href} target="_blank" className="text-primary hairline">
+              {name}
+            </a>
+          ) : (
+            name
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Detail({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <>
+      <dt className="text-muted-foreground">{name}</dt>
+      <dd className="wrap-anywhere">{children}</dd>
+    </>
+  );
+}
+
+type ImageDetailsProps = { image: Item; usedBy: ImagePlace[]; children: ReactNode };
+
+function ImageDetails({ image, usedBy, children }: ImageDetailsProps) {
   const [pixels, setPixels] = useState("");
-  const details: [string, ReactNode][] = [
-    [text.address, image.id],
-    [text.pixels, pixels],
-    [text.size, size(image.bytes ?? 0)],
-    [
-      text.usedOn,
-      usedBy.length ? (
-        <ul>
-          {usedBy.map(({ name, href }) => (
-            <li key={name}>
-              {href ? (
-                <a href={href} target="_blank" className="text-primary hairline">
-                  {name}
-                </a>
-              ) : (
-                name
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        text.nothing
-      ),
-    ],
-  ];
+
+  const measure = ({ naturalWidth, naturalHeight }: HTMLImageElement) => {
+    setPixels(`${naturalWidth} × ${naturalHeight}`);
+  };
 
   return (
     <>
       <img
         src={image.file}
         alt=""
-        onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => setPixels(`${naturalWidth} × ${naturalHeight}`)}
+        onLoad={({ currentTarget }) => measure(currentTarget)}
         className="mx-auto max-h-[60dvh] rounded-md border border-border object-contain"
       />
       <div className="mt-5 flex flex-wrap items-start gap-4">
         <dl className="grid min-w-0 flex-1 basis-60 grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
-          {details.map(([name, value]) => (
-            <Fragment key={name}>
-              <dt className="text-muted-foreground">{name}</dt>
-              <dd className="wrap-anywhere">{value}</dd>
-            </Fragment>
-          ))}
+          <Detail name={text.address}>{image.id}</Detail>
+          <Detail name={text.pixels}>{pixels}</Detail>
+          <Detail name={text.size}>{fileSize.format(image.bytes ?? 0)}</Detail>
+          <Detail name={text.usedOn}>
+            <PlaceList places={usedBy} />
+          </Detail>
         </dl>
         <div className="flex items-center gap-1">{children}</div>
       </div>
@@ -69,29 +91,86 @@ function ImageDetails({ image, usedBy, children }: { image: Item; usedBy: ImageU
   );
 }
 
-export function ImageStore({ uses }: { uses: Record<string, ImageUse[]> }) {
-  const { master, rows, home, projects, seo } = useDraft();
-  const [query, setQuery] = useState("");
+function ImageCard({ image, onView }: { image: Item; onView: () => void }) {
+  const name = fileNameOf(image.id);
+
+  return (
+    <li className="overflow-hidden rounded-md border border-border">
+      <button
+        type="button"
+        aria-label={fillText(text.view, { name })}
+        onClick={onView}
+        className="block w-full cursor-zoom-in">
+        <img
+          src={image.file}
+          alt=""
+          width="1200"
+          height="630"
+          loading="lazy"
+          className="aspect-1200/630 w-full bg-surface object-contain"
+        />
+      </button>
+      <p className="truncate border-t border-border px-3 py-2 font-mono text-tiny" title={name}>
+        {name}
+      </p>
+    </li>
+  );
+}
+
+type ImageFolderProps = { folder: string; images: Item[]; onView: (id: string) => void };
+
+function ImageFolder({ folder, images, onView }: ImageFolderProps) {
+  return (
+    <section>
+      <h2 className="pt-8 pb-3 font-mono text-sm text-muted-foreground">
+        {folder} ({images.length})
+      </h2>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-4">
+        {images.map((image) => (
+          <ImageCard key={image.id} image={image} onView={() => onView(image.id)} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function ImageStore({ places }: { places: ImagePlace[] }) {
+  const { master, rows, pages, projects, seo } = useDraft();
   const { uploading, problems, add, remove } = useImageStore();
+  const [query, setQuery] = useState("");
   const [viewed, setViewed] = useState({ id: "", open: false });
+
   const { items } = master.images;
-  const types = master.files.items.find(({ id }) => id === "image")?.extensions ?? [];
-  const shown = items.filter(({ id }) => matches(query, [id]));
+  const shown = items.filter(({ id }) => matchesQuery(query, [id]));
+  const folders = Array.from(Map.groupBy(shown, ({ id }) => folderOf(id)));
+
+  const imageFiles = master.files.items.find(({ id }) => id === "image");
+  const types = imageFiles?.extensions ?? [];
 
   const viewedImage = items.find(({ id }) => id === viewed.id);
-  const viewedName = viewed.id.slice(folderOf(viewed.id).length);
+  const viewedName = fileNameOf(viewed.id);
+  const openLabel = fillText(text.openFile, { name: viewedName });
+  const removeLabel = fillText(list.remove, { name: viewedName });
+
   const closeModal = () => setViewed(({ id }) => ({ id, open: false }));
-  const usedBy = uses[viewed.id] ?? [];
 
   const removeViewed = () => {
     closeModal();
     remove(viewed.id);
   };
-  // Also what was chosen a moment ago and is not saved yet
-  const chosenNow = JSON.stringify([{ ...master, images: undefined }, rows, home, projects, seo]).includes(viewed.id);
-  const reason = !patterns.uploadedImage.test(viewed.id)
-    ? text.original
-    : (usedBy.length > 0 || chosenNow) && text.stillUsed;
+
+  // The draft also has what was chosen a moment ago and is not saved yet
+  const draft = JSON.stringify([{ ...master, images: undefined }, rows, pages, projects, seo]);
+  const usedBy = places.filter(({ images }) => images.includes(viewed.id));
+  const isUsed = usedBy.length > 0 || draft.includes(viewed.id);
+  const isUploaded = patterns.uploadedImage.test(viewed.id);
+
+  const findKeepReason = () => {
+    if (!isUploaded) return text.original;
+
+    return isUsed ? text.stillUsed : "";
+  };
+  const keepReason = findKeepReason();
 
   return (
     <div>
@@ -104,10 +183,10 @@ export function ImageStore({ uses }: { uses: Record<string, ImageUse[]> }) {
         onImport={add}
       />
       <p className="text-tiny text-muted-foreground">
-        {fill(text.uploadHint, { types: types.join(", "), width: widestImage })}
+        {fillText(text.uploadHint, { types: types.join(", "), width: widestImage })}
       </p>
       <p role="status" className="mt-2 text-sm">
-        {uploading > 0 && fill(text.uploading, { count: uploading })}
+        {uploading > 0 && fillText(text.uploading, { count: uploading })}
       </p>
       {problems.length > 0 && (
         <Alert
@@ -127,42 +206,14 @@ export function ImageStore({ uses }: { uses: Record<string, ImageUse[]> }) {
           className="mt-6"
         />
       )}
-      {[...new Set(shown.map(({ id }) => folderOf(id)))].map((folder) => {
-        const found = shown.filter(({ id }) => folderOf(id) === folder);
-        return (
-          <section key={folder}>
-            <h2 className="pt-8 pb-3 font-mono text-sm text-muted-foreground">
-              {folder} ({found.length})
-            </h2>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-4">
-              {found.map(({ id, file }) => {
-                const name = id.slice(folder.length);
-                return (
-                  <li key={id} className="overflow-hidden rounded-md border border-border">
-                    <button
-                      type="button"
-                      aria-label={fill(text.view, { name })}
-                      onClick={() => setViewed({ id, open: true })}
-                      className="block w-full cursor-zoom-in">
-                      <img
-                        src={file}
-                        alt=""
-                        width="1200"
-                        height="630"
-                        loading="lazy"
-                        className="aspect-1200/630 w-full bg-surface object-contain"
-                      />
-                    </button>
-                    <p className="truncate border-t border-border px-3 py-2 font-mono text-tiny" title={name}>
-                      {name}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        );
-      })}
+      {folders.map(([folder, images]) => (
+        <ImageFolder
+          key={folder}
+          folder={folder}
+          images={images}
+          onView={(id) => setViewed({ id, open: true })}
+        />
+      ))}
       <Modal
         open={viewed.open && Boolean(viewedImage)}
         title={viewedName}
@@ -178,31 +229,31 @@ export function ImageStore({ uses }: { uses: Record<string, ImageUse[]> }) {
               icon={<ExportOutlined />}
               href={viewedImage.file}
               target="_blank"
-              aria-label={fill(text.openFile, { name: viewedName })}
-              title={fill(text.openFile, { name: viewedName })}
+              aria-label={openLabel}
+              title={openLabel}
             />
             <CopyButton
-              label={fill(text.copy, { name: viewedName })}
+              label={fillText(text.copy, { name: viewedName })}
               icon={<CopyOutlined />}
               copy={() => navigator.clipboard.writeText(viewed.id)}
             />
             <Popconfirm
-              title={fill(list.removeAsk, { name: viewedName })}
-              disabled={Boolean(reason)}
+              title={fillText(list.removeAsk, { name: viewedName })}
+              disabled={Boolean(keepReason)}
               onConfirm={removeViewed}>
               <Button
-                disabled={Boolean(reason)}
+                disabled={Boolean(keepReason)}
                 type="text"
                 size="small"
                 danger
                 icon={<DeleteOutlined />}
-                aria-label={fill(list.remove, { name: viewedName })}
-                title={fill(list.remove, { name: viewedName })}
+                aria-label={removeLabel}
+                title={removeLabel}
               />
             </Popconfirm>
           </ImageDetails>
         )}
-        {reason && <p className="mt-3 text-sm text-muted-foreground">{reason}</p>}
+        {keepReason && <p className="mt-3 text-sm text-muted-foreground">{keepReason}</p>}
       </Modal>
     </div>
   );

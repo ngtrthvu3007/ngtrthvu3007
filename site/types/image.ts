@@ -1,4 +1,5 @@
-export type ImageUse = { name: string; href?: string };
-export type FoundImage = ImageUse & { path: string };
+import type { imageTypes } from "@/constants/images";
 
-export type DrawnFile = { width: number; height: number; type: string; quality?: number };
+export type ImageType = keyof typeof imageTypes;
+// A part of the site and the addresses of the images it shows
+export type ImagePlace = { name: string; href?: string; images: string[] };
