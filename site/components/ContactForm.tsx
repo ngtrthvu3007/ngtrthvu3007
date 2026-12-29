@@ -8,6 +8,14 @@ import { hasTooManyLinks, isMockEmail } from "@/utils/contact";
 
 const { contact } = messages;
 
+async function checkEmail(_: unknown, value = "") {
+  if (isMockEmail(value)) throw new Error(contact.emailMock);
+}
+
+async function checkMessage(_: unknown, value = "") {
+  if (hasTooManyLinks(value)) throw new Error(contact.tooManyLinks);
+}
+
 export function ContactForm({ children }: { children: ReactNode }) {
   const { form, status, statusRef, sending, submit } = useContactForm();
 
@@ -30,13 +38,11 @@ export function ContactForm({ children }: { children: ReactNode }) {
       <Form.Item
         name="email"
         label={contact.email}
+        validateFirst
         rules={[
           { required: true, validateTrigger: "onSubmit", message: contact.emailMissing },
           { type: "email", message: contact.emailInvalid },
-          {
-            validator: (_, value: string = "") =>
-              isMockEmail(value) ? Promise.reject(new Error(contact.emailMock)) : Promise.resolve(),
-          },
+          { validator: checkEmail },
         ]}>
         <Input type="email" autoComplete="email" maxLength={contactLimits.email} className="py-1.5" />
       </Form.Item>
@@ -46,10 +52,7 @@ export function ContactForm({ children }: { children: ReactNode }) {
         className="col-span-full"
         rules={[
           { required: true, validateTrigger: "onSubmit", whitespace: true, message: contact.messageMissing },
-          {
-            validator: (_, value: string = "") =>
-              hasTooManyLinks(value) ? Promise.reject(new Error(contact.tooManyLinks)) : Promise.resolve(),
-          },
+          { validator: checkMessage },
         ]}>
         <Input.TextArea autoSize={{ minRows: 2, maxRows: 10 }} maxLength={contactLimits.message} className="py-1.5" />
       </Form.Item>

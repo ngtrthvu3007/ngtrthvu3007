@@ -3,17 +3,20 @@ import { useEffect, useRef, useState } from "react";
 import { messages } from "@/constants/messages";
 import { site } from "@/constants/site";
 import type { ContactMessage } from "@/types/contact";
-import { fill } from "@/utils/text";
+import { fillText } from "@/utils/text";
 
 const { contact } = messages;
 
-async function sendMessage(message: ContactMessage & { elapsed: number }): Promise<{ ok: boolean; field?: "email" }> {
+type Answer = { ok: boolean; field?: "email" };
+
+async function sendMessage(message: ContactMessage, elapsed: number): Promise<Answer> {
   try {
     const response = await fetch("/api/contact/", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(message),
+      body: JSON.stringify({ ...message, elapsed }),
     });
+
     return await response.json();
   } catch {
     return { ok: false };
@@ -35,7 +38,9 @@ export function useContactForm() {
     setSending(true);
     setStatus("");
 
-    const { ok, field } = await sendMessage({ ...fields, elapsed: Date.now() - openedAt.current });
+    const elapsed = Date.now() - openedAt.current;
+    const { ok, field } = await sendMessage(fields, elapsed);
+
     setSending(false);
 
     if (field) {
@@ -44,8 +49,13 @@ export function useContactForm() {
       return;
     }
 
-    if (ok) form.resetFields();
-    setStatus(ok ? fill(contact.sent, { name: fields.name.trim() }) : fill(contact.failed, { email: site.email }));
+    if (ok) {
+      form.resetFields();
+      setStatus(fillText(contact.sent, { name: fields.name.trim() }));
+    } else {
+      setStatus(fillText(contact.failed, { email: site.email }));
+    }
+
     statusRef.current?.focus();
   };
 

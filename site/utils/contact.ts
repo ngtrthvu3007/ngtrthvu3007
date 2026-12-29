@@ -3,27 +3,39 @@ import { patterns } from "@/constants/patterns";
 import type { ContactMessage } from "@/types/contact";
 import { isRecord, isText } from "./check";
 
-export const isMockEmail = (email: string) => {
-  const [name = "", domain = ""] = email.trim().toLowerCase().split("@");
-  const [mailbox = ""] = name.split("+");
-  return domain !== "" && (mockNames.includes(mailbox) || mockDomains.includes(domain));
-};
+export function isMockEmail(email: string) {
+  const address = email.trim().toLowerCase();
 
-export const hasTooManyLinks = (text: string) => (text.match(patterns.webLink)?.length ?? 0) > contactLimits.links;
+  return (
+    mockNames.some((name) => address.startsWith(`${name}@`) || address.startsWith(`${name}+`)) ||
+    mockDomains.some((domain) => address.endsWith(`@${domain}`))
+  );
+}
 
-const clean = (value: unknown) => (isText(value) ? value.trim() : "");
+const isRealEmail = (email: string) => patterns.email.test(email) && !isMockEmail(email);
+
+export function hasTooManyLinks(text: string) {
+  const links = text.match(patterns.webLink) ?? [];
+
+  return links.length > contactLimits.links;
+}
+
+// Empty for everything that cannot be used, so one check is enough
+function textUpTo(limit: number, value: unknown) {
+  const text = isText(value) ? value.trim() : "";
+
+  return text.length <= limit ? text : "";
+}
 
 export function readContactMessage(input: unknown): ContactMessage | null {
   if (!isRecord(input)) return null;
-  const name = clean(input.name).replace(patterns.whitespace, " ");
-  const email = clean(input.email);
-  const message = clean(input.message);
-  const elapsed = Number(input.elapsed);
 
-  if (!name || name.length > contactLimits.name) return null;
-  if (email.length > contactLimits.email || !patterns.email.test(email) || isMockEmail(email)) return null;
-  if (!message || message.length > contactLimits.message || hasTooManyLinks(message)) return null;
-  if (!(elapsed >= contactLimits.minimumMs)) return null;
+  const name = textUpTo(contactLimits.name, input.name).replace(patterns.whitespace, " ");
+  const email = textUpTo(contactLimits.email, input.email);
+  const message = textUpTo(contactLimits.message, input.message);
 
-  return { name, email, message };
+  const tookTime = Number(input.elapsed) >= contactLimits.minimumMs;
+  const isUsable = name && isRealEmail(email) && message && !hasTooManyLinks(message) && tookTime;
+
+  return isUsable ? { name, email, message } : null;
 }
