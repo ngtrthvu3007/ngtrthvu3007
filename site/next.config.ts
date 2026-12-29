@@ -17,8 +17,12 @@ export default {
   agentRules: false,
   experimental: {
     agentUpgrade: false,
-    // A draft holds the code of every added icon
-    serverActions: { bodySizeLimit: "4mb" },
+    serverActions: {
+      // A draft holds the code of every added icon
+      bodySizeLimit: "4mb",
+      // Behind CloudFront the site hears the name of Amplify, and Next refuses to save for another one
+      allowedOrigins: [new URL(site.url).host],
+    },
   },
   headers: () => [
     { source: "/:path*", headers: securityHeaders },
