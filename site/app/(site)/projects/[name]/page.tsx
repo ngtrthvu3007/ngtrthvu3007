@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { SiteShell } from "@/components/SiteShell";
 import { Link, Paragraph, Title } from "@/components/antd";
 import { JsonLd } from "@/components/JsonLd";
 import { OtherProjects } from "@/components/OtherProjects";
@@ -14,32 +15,40 @@ import { messages } from "@/constants/messages";
 import { site } from "@/constants/site";
 import { getProjectReleases } from "@/lib/releases";
 import { getSiteData } from "@/lib/siteStore";
-import { shown } from "@/utils/items";
-import { author, breadcrumb } from "@/utils/jsonLd";
-import { fileIn, toolsOf } from "@/utils/masterData";
-import { pageMetadata } from "@/utils/metadata";
-import { projectPath } from "@/utils/paths";
-import { closingOf, hasReleases } from "@/utils/project";
-import { projectSeo } from "@/utils/seo";
-import { fill } from "@/utils/text";
+import { withoutHidden } from "@/utils/items";
+import { authorData, breadcrumbData, pageMetadata, projectSeo } from "@/utils/seo";
+import { findImageFile, listTools } from "@/utils/masterData";
+import { projectPath } from "@/utils/page";
+import { closingText, hasReleases } from "@/utils/project";
+import { fillText } from "@/utils/text";
 
 type ProjectPageProps = { params: Promise<{ name: string }> };
 
 const { projects: text } = messages;
 
+const releaseCount = 3;
+
 // A project published after the build gets its page on the first visit
-export const generateStaticParams = async () =>
-  shown((await getSiteData()).projects).map(({ name }) => ({ name }));
+export async function generateStaticParams() {
+  const { projects } = await getSiteData();
+
+  return withoutHidden(projects).map(({ name }) => ({ name }));
+}
 
 async function readProject({ params }: ProjectPageProps) {
   const { name } = await params;
-  const projects = shown((await getSiteData()).projects);
-  return { projects, project: projects.find((project) => project.name === name) ?? notFound() };
+  const { projects } = await getSiteData();
+
+  const shownProjects = withoutHidden(projects);
+  const project = shownProjects.find((other) => other.name === name) ?? notFound();
+
+  return { project, projects: shownProjects };
 }
 
 export async function generateMetadata(props: ProjectPageProps): Promise<Metadata> {
   const { seo } = await getSiteData();
   const { project } = await readProject(props);
+
   return pageMetadata(projectSeo(project), seo);
 }
 
@@ -47,11 +56,11 @@ export default async function ProjectPage(props: ProjectPageProps) {
   const { project, projects } = await readProject(props);
   const { name, headline, summary, stack, body } = project;
   const { seo, master } = await getSiteData();
-  const releases = hasReleases(project) ? await getProjectReleases(name, 3) : [];
-  const icon = fileIn(master, project);
+  const releases = hasReleases(project) ? await getProjectReleases(name, releaseCount) : [];
+  const icon = findImageFile(master, project);
 
   return (
-    <>
+    <SiteShell>
       <JsonLd
         data={{
           "@graph": [
@@ -61,9 +70,9 @@ export default async function ProjectPage(props: ProjectPageProps) {
               description: project.seo.description || summary,
               url: site.url + projectPath(name),
               codeRepository: `${site.github}/${name}`,
-              author: author(seo),
+              author: authorData(seo),
             },
-            breadcrumb(seo, [{ name, path: projectPath(name) }]),
+            breadcrumbData(seo, [{ name, path: projectPath(name) }]),
           ],
         }}
       />
@@ -91,7 +100,7 @@ export default async function ProjectPage(props: ProjectPageProps) {
         {stack.length > 0 && (
           <StackList
             ids={stack}
-            tools={toolsOf(master)}
+            tools={listTools(master)}
             label={text.stackLabel}
             display={toolsDisplay.outro}
             className="mt-6"
@@ -114,7 +123,7 @@ export default async function ProjectPage(props: ProjectPageProps) {
             </Link>
           </ProjectPart>
         )}
-        <ProjectPart title={fill(closingOf(master, project), { name })}>
+        <ProjectPart title={fillText(closingText(master, project), { name })}>
           <Paragraph type="secondary" className="mb-4 text-pretty">
             {text.feedback}
           </Paragraph>
@@ -126,6 +135,6 @@ export default async function ProjectPage(props: ProjectPageProps) {
           </ProjectPart>
         )}
       </article>
-    </>
+    </SiteShell>
   );
 }

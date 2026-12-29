@@ -1,9 +1,9 @@
 import type { Project } from "@/types/project";
-import { linksOf } from "@/utils/project";
+import { projectLinks } from "@/utils/project";
 import { Button, Link } from "./antd";
 
 export function ProjectActions({ project }: { project: Project }) {
-  const links = linksOf(project);
+  const links = projectLinks(project);
   const main = links.find((link) => link.action);
 
   return (

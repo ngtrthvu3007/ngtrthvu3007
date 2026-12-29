@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { messages } from "@/constants/messages";
 import type { Release } from "@/types/project";
-import { fill } from "@/utils/text";
+import { fillText } from "@/utils/text";
 import { Title } from "./antd";
 import { ReleaseItem } from "./ReleaseItem";
 
@@ -20,7 +20,7 @@ export function ReleaseList({ title, releases, after }: ReleaseListProps) {
           <ReleaseItem
             key={`${release.project}-${release.version}`}
             release={release}
-            label={fill(announcements.released, { project: release.project, version: release.version })}
+            label={fillText(announcements.released, { project: release.project, version: release.version })}
           />
         ))}
       </ul>

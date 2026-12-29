@@ -2,9 +2,9 @@ import { messages } from "@/constants/messages";
 import type { MasterData } from "@/types/masterData";
 import type { Project, Release } from "@/types/project";
 import type { ToolsDisplay } from "@/types/tools";
-import { fileIn, toolsOf } from "@/utils/masterData";
-import { linksOf } from "@/utils/project";
-import { projectPath } from "@/utils/paths";
+import { findImageFile, listTools } from "@/utils/masterData";
+import { projectLinks } from "@/utils/project";
+import { projectPath } from "@/utils/page";
 import { Link, Paragraph, Title } from "./antd";
 import { ProjectStatus } from "./ProjectStatus";
 import { StackList } from "./StackList";
@@ -12,7 +12,7 @@ import { StackList } from "./StackList";
 type ProjectItemProps = { project: Project; master: MasterData; display: ToolsDisplay; release?: Release };
 
 export function ProjectItem({ project, release, master, display }: ProjectItemProps) {
-  const icon = fileIn(master, project);
+  const icon = findImageFile(master, project);
 
   return (
     <li className="rise-in-view grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3.5 border-b border-border py-4.5">
@@ -36,9 +36,14 @@ export function ProjectItem({ project, release, master, display }: ProjectItemPr
           {project.summary}
         </Paragraph>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-          <StackList ids={project.stack} label={messages.projects.stackLabel} tools={toolsOf(master)} display={display} />
+          <StackList
+            ids={project.stack}
+            label={messages.projects.stackLabel}
+            tools={listTools(master)}
+            display={display}
+          />
           <ul className="flex flex-wrap gap-x-4">
-            {linksOf(project).map((link) => (
+            {projectLinks(project).map((link) => (
               <li key={link.id}>
                 <Link
                   href={link.href}
