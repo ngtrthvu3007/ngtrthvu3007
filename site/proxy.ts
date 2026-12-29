@@ -23,4 +23,8 @@ export function proxy({ nextUrl }: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: "/((?!_next/|img/|media/).*)" };
+// On Amplify every request that comes through here takes half a second longer, so the public pages stay out.
+// The home page stays out too: the pattern asks for at least one character.
+export const config = {
+  matcher: "/((?!_next/|img/|media/|api/|writing/|projects/|(?:feed\\.xml|sitemap\\.xml|robots\\.txt|cv\\.pdf)$).+)",
+};
