@@ -72,7 +72,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
             items={screens.map(({ path, label, icon }) => ({
               key: path,
               icon,
-              label: <Link href={path}>{label}</Link>,
+              // Each screen takes the server a second, so all of them are loaded before the click
+              label: (
+                <Link href={path} prefetch>
+                  {label}
+                </Link>
+              ),
             }))}
             className={`flex-1 ${menuClass}`}
           />
