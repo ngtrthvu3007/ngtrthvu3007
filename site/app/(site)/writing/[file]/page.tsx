@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SiteShell } from "@/components/SiteShell";
 import { Link, Title } from "@/components/antd";
 import { JsonLd } from "@/components/JsonLd";
 import { NoteItem } from "@/components/NoteItem";
 import { ProjectPart } from "@/components/ProjectPart";
 import { Prose } from "@/components/Prose";
 import { Day } from "@/components/Section";
+import { SiteShell } from "@/components/SiteShell";
 import { messages } from "@/constants/messages";
 import { shareImageSize, site } from "@/constants/site";
 import { readNotes } from "@/lib/notes";
 import { getSiteData } from "@/lib/siteStore";
-import { authorData, breadcrumbData, noteSeo, pageMetadata, shownSeo } from "@/utils/seo";
 import { findTopics, toNoteSummary, toPlainNote } from "@/utils/note";
 import { notePath } from "@/utils/page";
+import { authorData, breadcrumbData, noteSeo, pageMetadata, shownSeo } from "@/utils/seo";
 import { fillText } from "@/utils/text";
 
 type NotePageProps = { params: Promise<{ file: string }> };

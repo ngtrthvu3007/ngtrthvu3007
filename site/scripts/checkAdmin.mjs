@@ -10,17 +10,17 @@ import { sessionSeconds } from "@/constants/session";
 import { site } from "@/constants/site";
 import { siteData } from "@/constants/siteData";
 import { tools } from "@/constants/tools";
-import { isMockEmail, readContactMessage } from "@/utils/contact";
+import { hasRequired, isSavedSite } from "@/utils/check";
 import { contrast } from "@/utils/colors";
-import { isDay, today } from "@/utils/note";
+import { isMockEmail, readContactMessage } from "@/utils/contact";
 import { imagePlaces, imageTypeOf } from "@/utils/images";
 import { blocksOf, changeBlock, gridStyle, placeBlock, resizeRow } from "@/utils/layout";
+import { isDay, today } from "@/utils/note";
 import { hasHiddenInfo } from "@/utils/picture";
 import { createSession, isSession } from "@/utils/session";
-import { hasRequired, isSavedSite } from "@/utils/check";
 import { fromSavedSite, toSavedSite } from "@/utils/siteData";
 import { slugOf } from "@/utils/slug";
-import { admin, sampleProject, sampleRows, samples, sampleSite, textBlock } from "./constants.mjs";
+import { admin, sampleProject, sampleRows, sampleSite, samples, textBlock } from "./constants.mjs";
 import { SiteClient } from "./siteClient.mjs";
 
 const secret = process.env.SESSION_SECRET;
@@ -57,10 +57,13 @@ describe("Layout", () => {
 
   test("a block moves down in its column", () =>
     check(placeBlock(sampleRows, textBlock("1"), "a", 0, 1), ["21|3|4", ""]));
-  test("a block moves to another column", () =>
-    check(placeBlock(sampleRows, textBlock("3"), "a", 0), ["123||4", ""]));
+  test("a block moves to another column", () => check(placeBlock(sampleRows, textBlock("3"), "a", 0), ["123||4", ""]));
   test("a block moves to another row", () => check(placeBlock(sampleRows, textBlock("4"), "b", 0), ["12|3|", "4"]));
-  test("a block is deleted", () => check(changeBlock(sampleRows, "2", () => undefined), ["1|3|4", ""]));
+  test("a block is deleted", () =>
+    check(
+      changeBlock(sampleRows, "2", () => undefined),
+      ["1|3|4", ""],
+    ));
   test("fewer columns keep every block", () => {
     check([resizeRow(full, "1")], ["1234"]);
     check([resizeRow(full, "2:1")], ["12|34"]);
@@ -105,10 +108,12 @@ describe("Pages", () => {
   test("not: two pages with one address", () => assert.ok(!isSavedSite(siteWith(home, writing, about, about))));
   test("not: an address of another part of the site", () =>
     ["admin", "api", "../a", "A b", ""].forEach((id) =>
-      assert.ok(!isSavedSite(siteWith(home, writing, { ...about, id })), id)));
+      assert.ok(!isSavedSite(siteWith(home, writing, { ...about, id })), id),
+    ));
   test("not: a block that belongs to Layout", () =>
     ["content", "contact"].forEach((kind) =>
-      assert.ok(!isSavedSite(siteWith(home, writing, { ...about, rows: rowsWith(kind) })), kind)));
+      assert.ok(!isSavedSite(siteWith(home, writing, { ...about, rows: rowsWith(kind) })), kind),
+    ));
   test("not: a shown page without a name", () => {
     assert.ok(!hasRequired(siteWith(home, writing, { ...about, name: "" })));
     assert.ok(hasRequired(siteWith(home, writing, { ...about, name: "", hidden: true })));
@@ -123,13 +128,26 @@ describe("Pages", () => {
     ];
     const { pages } = fromSavedSite({ ...old, home: sections });
     const [{ rows }] = pages;
-    assert.deepEqual(pages.map(({ id }) => id), ["home", "writing"]);
-    assert.deepEqual(blocksOf(rows).map(({ kind }) => kind), ["intro", "writing", "section"]);
-    assert.deepEqual(blocksOf(rows).map(({ values }) => values), sections.map(({ values }) => values));
-    assert.deepEqual(rows.map(({ hidden }) => Boolean(hidden)), [false, true, false]);
+    assert.deepEqual(
+      pages.map(({ id }) => id),
+      ["home", "writing"],
+    );
+    assert.deepEqual(
+      blocksOf(rows).map(({ kind }) => kind),
+      ["intro", "writing", "section"],
+    );
+    assert.deepEqual(
+      blocksOf(rows).map(({ values }) => values),
+      sections.map(({ values }) => values),
+    );
+    assert.deepEqual(
+      rows.map(({ hidden }) => Boolean(hidden)),
+      [false, true, false],
+    );
     assert.ok(isSavedSite(toSavedSite(fromSavedSite({ ...old, home: sections }))));
   });
-  test("a site saved now comes back the same", () => assert.deepEqual(fromSavedSite(toSavedSite(siteData)).pages, siteData.pages));
+  test("a site saved now comes back the same", () =>
+    assert.deepEqual(fromSavedSite(toSavedSite(siteData)).pages, siteData.pages));
 });
 
 describe("What can be typed or uploaded", () => {
@@ -171,7 +189,12 @@ describe("What can be typed or uploaded", () => {
 });
 
 describe("Where an image is used", () => {
-  const page = (id, kind, values, hidden) => ({ id, name: id, hidden, rows: [{ columns: [[{ id: "1", kind, values }]] }] });
+  const page = (id, kind, values, hidden) => ({
+    id,
+    name: id,
+    hidden,
+    rows: [{ columns: [[{ id: "1", kind, values }]] }],
+  });
   const places = imagePlaces([], {
     ...siteData,
     pages: [
@@ -184,7 +207,10 @@ describe("Where an image is used", () => {
   test("in a block and in a text, and a hidden page has no link", () =>
     assert.deepEqual(
       usedBy("/media/2026/a.png").map(({ name, href }) => [name, href]),
-      [["block", "/block/"], ["text", undefined]],
+      [
+        ["block", "/block/"],
+        ["text", undefined],
+      ],
     ));
   test("the site icon", () => assert.ok(usedBy("/favicon.ico").length));
   test("an image nobody uses", () => assert.deepEqual(usedBy("/media/2026/b.png"), []));
@@ -199,7 +225,8 @@ describe("Contact form", () => {
   test("made-up addresses are refused", () => {
     ["test@gmail.com", "Test+1@gmail.com", "an@example.com"].forEach((email) => assert.ok(isMockEmail(email), email));
     ["tester1@gmail.com", "contest@gmail.com", "an@mytest.com"].forEach((email) =>
-      assert.ok(!isMockEmail(email), email));
+      assert.ok(!isMockEmail(email), email),
+    );
   });
   test("not: something missing or too long", () =>
     [{ name: " " }, { name: "a".repeat(81) }, { email: "an@" }, { message: 1 }, { message: "a".repeat(4001) }].forEach(
@@ -252,8 +279,7 @@ describe("Screens", { concurrency: true }, () => {
     }),
   );
   admin.missingScreens.forEach((screen) =>
-    test(`/admin/${screen} does not exist`, async () =>
-      assert.equal((await open(screen, site.githubId)).status, 404)),
+    test(`/admin/${screen} does not exist`, async () => assert.equal((await open(screen, site.githubId)).status, 404)),
   );
 });
 
@@ -277,7 +303,9 @@ describe("A hidden address of the admin", { skip: adminPath === "/admin/" && "it
     assert.equal(await isSilent("/api/auth/callback/?code=a&state=a", { cookie }), 404);
   });
   test("public pages do not name it", () =>
-    Promise.all(["/", site.writing, "/robots.txt", "/sitemap.xml", site.feed, "/no-such-page/"].map((path) => isSilent(path))));
+    Promise.all(
+      ["/", site.writing, "/robots.txt", "/sitemap.xml", site.feed, "/no-such-page/"].map((path) => isSilent(path)),
+    ));
   // Every visitor can open this file, and Next writes the rewrites of next.config.ts into it
   test("the manifest of the build does not name it", async () => {
     const home = await client.fetch("/");

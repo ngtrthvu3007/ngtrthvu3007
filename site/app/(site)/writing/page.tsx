@@ -6,8 +6,8 @@ import { SiteShell } from "@/components/SiteShell";
 import { site } from "@/constants/site";
 import { readNotes } from "@/lib/notes";
 import { getSiteData } from "@/lib/siteStore";
-import { authorData, breadcrumbData, pageMetadata, pageSeo } from "@/utils/seo";
 import { notePath, pageLead, writingId } from "@/utils/page";
+import { authorData, breadcrumbData, pageMetadata, pageSeo } from "@/utils/seo";
 
 async function readWriting() {
   const data = await getSiteData();

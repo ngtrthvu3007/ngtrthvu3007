@@ -107,11 +107,7 @@ export function SaveButtons() {
       <Button disabled={cannotSave} loading={busy === "save"} onClick={() => run("save")}>
         {common.save}
       </Button>
-      <Button
-        type="primary"
-        disabled={cannotPublish}
-        loading={busy === "publish"}
-        onClick={() => run("publish")}>
+      <Button type="primary" disabled={cannotPublish} loading={busy === "publish"} onClick={() => run("publish")}>
         {text.publish}
       </Button>
     </>

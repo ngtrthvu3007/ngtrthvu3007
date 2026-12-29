@@ -43,10 +43,7 @@ function areLabelled(value: unknown): value is Item[] {
 
 function isMaster(value: unknown) {
   return (
-    isRecord(value) &&
-    Object.values(value).every(areLabelled) &&
-    areLabelled(value.logo) &&
-    value.logo.length === 1
+    isRecord(value) && Object.values(value).every(areLabelled) && areLabelled(value.logo) && value.logo.length === 1
   );
 }
 
@@ -116,12 +113,7 @@ function areProjects(value: unknown) {
 }
 
 function isSeo(value: unknown) {
-  return (
-    isRecord(value) &&
-    isRecord(value.site) &&
-    isRecord(value.pages) &&
-    Object.values(value.pages).every(isRecord)
-  );
+  return isRecord(value) && isRecord(value.site) && isRecord(value.pages) && Object.values(value.pages).every(isRecord);
 }
 
 // Only what would break the public pages. The rest is one person writing about themselves.
@@ -158,9 +150,7 @@ export function hasRequired({ master, pages, projects, seo }: SavedSite) {
 function isNoteSeo(value: unknown) {
   if (!isRecord(value)) return false;
 
-  return Object.entries(value).every(([key, part]) =>
-    key === "visible" ? typeof part === "boolean" : isText(part),
-  );
+  return Object.entries(value).every(([key, part]) => (key === "visible" ? typeof part === "boolean" : isText(part)));
 }
 
 export function isNoteData(value: unknown): value is NoteData {

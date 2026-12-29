@@ -25,6 +25,7 @@ function colorCode(code: string) {
     const kind = tokenKinds.find((name) => token.groups?.[name]);
 
     return (
+      // biome-ignore lint/suspicious/noArrayIndexKey: the same token can come twice
       <span key={index} className={kind && tokenClass[kind]}>
         {token[0]}
       </span>

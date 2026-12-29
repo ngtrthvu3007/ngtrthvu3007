@@ -3,8 +3,8 @@ import type { MasterData } from "@/types/masterData";
 import type { Project, Release } from "@/types/project";
 import type { ToolsDisplay } from "@/types/tools";
 import { findImageFile, listTools } from "@/utils/masterData";
-import { projectLinks } from "@/utils/project";
 import { projectPath } from "@/utils/page";
+import { projectLinks } from "@/utils/project";
 import { Link, Paragraph, Title } from "./antd";
 import { ProjectStatus } from "./ProjectStatus";
 import { StackList } from "./StackList";
@@ -16,11 +16,7 @@ export function ProjectItem({ project, release, master, display }: ProjectItemPr
 
   return (
     <li className="rise-in-view grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3.5 border-b border-border py-4.5">
-      {icon ? (
-        <img src={icon} width="24" height="24" alt="" loading="lazy" className="size-6 rounded-md" />
-      ) : (
-        <span />
-      )}
+      {icon ? <img src={icon} width="24" height="24" alt="" loading="lazy" className="size-6 rounded-md" /> : <span />}
       <div>
         <div className="flex items-baseline justify-between gap-4">
           <Title level={3} className="text-base/normal font-medium">

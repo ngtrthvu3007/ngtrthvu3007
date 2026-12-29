@@ -34,7 +34,8 @@ export const adminMessages = {
       "Somebody saved a newer version in another tab or on another device. Reload to continue from it. The changes in this tab are lost then.",
     signedOut: "You are signed out. Sign in again in another tab, then come back and save.",
     broken: "This cannot be saved: a part of the page is missing.",
-    required: "Some required fields are empty. Check SEO, Logo in Master data, and the details of every page and project that is shown.",
+    required:
+      "Some required fields are empty. Check SEO, Logo in Master data, and the details of every page and project that is shown.",
     noBucket: "Saving is off: the server needs CONTENT_BUCKET.",
     noStore: "Saving is off: S3 does not answer. This is the original version of the site, not the saved one.",
   },
@@ -280,7 +281,8 @@ export const adminMessages = {
     site: "Whole site",
     live: "Let search engines show this site",
     liveHint: "Off: every page tells search engines to stay away.",
-    notLive: "Off: every page tells search engines to stay away. This copy of the site does so anyway, until SITE_LIVE is 1.",
+    notLive:
+      "Off: every page tells search engines to stay away. This copy of the site does so anyway, until SITE_LIVE is 1.",
     siteName: "Site name",
     icon: "Icon in search results and browser tabs",
     siteImage: "Picture for shared links",

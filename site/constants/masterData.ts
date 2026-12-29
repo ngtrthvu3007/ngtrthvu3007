@@ -32,9 +32,7 @@ function toLinkItem({ label, href, external, icon }: Link) {
 
 const stageIds = ["released", "beta", "building", "soon"];
 
-const toolIcons = tools
-  .filter(({ icon }) => icon)
-  .map(({ id, icon }) => ({ id, label: id, file: icon }));
+const toolIcons = tools.filter(({ icon }) => icon).map(({ id, icon }) => ({ id, label: id, file: icon }));
 
 const projectIcons = originalProjects.map(({ name }) => ({
   id: name,

@@ -40,9 +40,7 @@ export function fillsColumn({ kind }: Pick<Block, "kind">) {
 type BlockChange = (block: Block) => Block | undefined;
 
 function changeInColumn(blocks: Block[], id: string, change: BlockChange) {
-  return blocks
-    .map((block) => (block.id === id ? change(block) : block))
-    .filter((block) => block !== undefined);
+  return blocks.map((block) => (block.id === id ? change(block) : block)).filter((block) => block !== undefined);
 }
 
 function changeInRow(row: Row, id: string, change: BlockChange): Row {

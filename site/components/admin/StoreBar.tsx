@@ -38,11 +38,7 @@ export function StoreBar({ search, query, onSearch, importLabel, types, onImport
     <>
       <Flex wrap gap="small" className="mb-3">
         <SearchBox label={search} value={query} onChange={onSearch} />
-        <Upload
-          multiple
-          accept={types.join(",")}
-          showUploadList={false}
-          beforeUpload={takeFile}>
+        <Upload multiple accept={types.join(",")} showUploadList={false} beforeUpload={takeFile}>
           <Button icon={<UploadOutlined />}>{importLabel}</Button>
         </Upload>
       </Flex>

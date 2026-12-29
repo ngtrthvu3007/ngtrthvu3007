@@ -75,7 +75,7 @@ export function SeoEditor({ live, notes }: { live: boolean; notes: SeoNote[] }) 
         <ul className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-sm">
           {files.map((file) => (
             <li key={file}>
-              <a href={file} target="_blank" className="hairline hover:text-foreground">
+              <a href={file} target="_blank" rel="noopener" className="hairline hover:text-foreground">
                 {file}
               </a>
             </li>

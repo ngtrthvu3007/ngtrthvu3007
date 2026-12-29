@@ -13,8 +13,9 @@ const { images: text } = adminMessages;
 // The bytes that every file of a type starts with. The four between RIFF and WEBP are the size of the file.
 const signatures: { type: ImageType; start: RegExp }[] = [
   { type: "jpg", start: /^\xff\xd8\xff/ },
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: every PNG has it
   { type: "png", start: /^\x89PNG\r\n\x1a\n/ },
-  { type: "webp", start: /^RIFF[^]{4}WEBP/ },
+  { type: "webp", start: /^RIFF.{4}WEBP/s },
 ];
 
 const longestSignature = 12;

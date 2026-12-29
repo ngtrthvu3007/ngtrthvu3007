@@ -103,7 +103,5 @@ export async function readNotes(): Promise<Note[]> {
   const files = await readNoteFiles();
   const notes = Array.from(files, ([slug, { live }]) => live && { ...live, slug });
 
-  return notes
-    .filter((note) => note !== undefined)
-    .toSorted((first, second) => second.date.localeCompare(first.date));
+  return notes.filter((note) => note !== undefined).toSorted((first, second) => second.date.localeCompare(first.date));
 }

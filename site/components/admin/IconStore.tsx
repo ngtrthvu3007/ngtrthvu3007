@@ -52,11 +52,7 @@ function IconCard({ icon, isOpen, onEdit, onRemove }: IconCardProps) {
       </p>
       <div className="absolute end-1 top-1 flex opacity-0 group-has-focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
         {file && (
-          <CopyButton
-            label={fillText(text.copySvg, { name })}
-            icon={<CodeOutlined />}
-            copy={() => copySvgCode(file)}
-          />
+          <CopyButton label={fillText(text.copySvg, { name })} icon={<CodeOutlined />} copy={() => copySvgCode(file)} />
         )}
         <Button
           type="text"

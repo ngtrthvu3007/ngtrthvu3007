@@ -36,6 +36,7 @@ export async function SiteShell({ hasContact = true, children }: SiteShellProps)
   return (
     <>
       <style id="site-colors">{paletteCss(colors.public)}</style>
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed text of this file */}
       <script dangerouslySetInnerHTML={{ __html: lightOnly }} />
       <div className="reading-progress fixed inset-x-0 top-0 z-40 h-0.75 origin-left bg-primary" aria-hidden="true" />
       <a

@@ -1,4 +1,4 @@
-import { SendEmailCommand, SESv2Client } from "@aws-sdk/client-sesv2";
+import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 import { messages } from "@/constants/messages";
 import { site } from "@/constants/site";
 import { canReceiveMail } from "@/lib/mailDomain";

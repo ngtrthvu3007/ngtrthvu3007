@@ -38,7 +38,7 @@ function PlaceList({ places }: { places: ImagePlace[] }) {
       {places.map(({ name, href }) => (
         <li key={`${name} ${href}`}>
           {href ? (
-            <a href={href} target="_blank" className="text-primary hairline">
+            <a href={href} target="_blank" rel="noopener" className="text-primary hairline">
               {name}
             </a>
           ) : (
@@ -193,9 +193,7 @@ export function ImageStore({ places }: { places: ImagePlace[] }) {
           type="error"
           showIcon
           role="alert"
-          title={problems.map((problem) => (
-            <p key={problem}>{problem}</p>
-          ))}
+          title={problems.map((problem) => <p key={problem}>{problem}</p>)}
           className="mt-2 text-sm wrap-anywhere"
         />
       )}
@@ -207,12 +205,7 @@ export function ImageStore({ places }: { places: ImagePlace[] }) {
         />
       )}
       {folders.map(([folder, images]) => (
-        <ImageFolder
-          key={folder}
-          folder={folder}
-          images={images}
-          onView={(id) => setViewed({ id, open: true })}
-        />
+        <ImageFolder key={folder} folder={folder} images={images} onView={(id) => setViewed({ id, open: true })} />
       ))}
       <Modal
         open={viewed.open && Boolean(viewedImage)}

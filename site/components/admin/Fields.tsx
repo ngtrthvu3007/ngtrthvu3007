@@ -134,9 +134,7 @@ function inputOf(field: Field) {
 
   if (field.from === "topics") return <TopicSelect />;
   if (field.from) {
-    return (
-      <MasterSelect from={field.from} only={field.only} multiple={multiple} placeholder={field.placeholder} />
-    );
+    return <MasterSelect from={field.from} only={field.only} multiple={multiple} placeholder={field.placeholder} />;
   }
   if (field.options) {
     return (

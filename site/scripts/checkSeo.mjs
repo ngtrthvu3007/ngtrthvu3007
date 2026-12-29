@@ -35,7 +35,8 @@ describe("Home", () => {
     assert.equal(home.graph.at(-1).name, site.author);
   });
   test(live ? "lets search engines in" : "keeps search engines out", () =>
-    assert.equal(home.robots.includes("noindex"), !live, `robots is "${home.robots}"`));
+    assert.equal(home.robots.includes("noindex"), !live, `robots is "${home.robots}"`),
+  );
 });
 
 describe("Files", () => {

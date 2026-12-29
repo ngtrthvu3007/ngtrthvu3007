@@ -23,7 +23,7 @@ export type Field = {
   hint?: string;
   limit?: number;
   // Only shown while the other fields of the form allow it
-  when?: (valueOf: (name: string) => Value) => boolean;
+  when?: (readValue: (name: string) => Value) => boolean;
 };
 export type Detail = Pick<Field, "label" | "required" | "link">;
 export type Item = {

@@ -90,7 +90,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 key: "site",
                 icon: <ExportOutlined />,
                 label: (
-                  <a href="/" target="_blank">
+                  <a href="/" target="_blank" rel="noopener">
                     {nav.site}
                   </a>
                 ),

@@ -9,10 +9,7 @@ export function isMasterTab(key: string): key is MasterKey {
 }
 
 // Only the store of icons holds files. The id of a picture is its address already.
-export function findImageFile(
-  { icons }: MasterData,
-  { file, icon, picture }: Pick<Item, "file" | "icon" | "picture">,
-) {
+export function findImageFile({ icons }: MasterData, { file, icon, picture }: Pick<Item, "file" | "icon" | "picture">) {
   const iconItem = icons.items.find(({ id }) => id === icon);
 
   return file ?? iconItem?.file ?? picture;

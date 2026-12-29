@@ -17,8 +17,8 @@ import { fillText } from "@/utils/text";
 import { findVersion } from "../BuiltWith";
 import { ToolIcon } from "../ToolIcon";
 import { ActionMenu, arrowItem, giveFocusBack, hideItem } from "./ActionMenu";
-import { HiddenIcon } from "./HiddenIcon";
 import { useDraft } from "./DraftProvider";
+import { HiddenIcon } from "./HiddenIcon";
 import { itemFields } from "./ItemList";
 import { useSidePanel } from "./SidePanel";
 

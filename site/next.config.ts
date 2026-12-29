@@ -27,8 +27,6 @@ export default {
     { source: `${adminPath}login/:path*`, headers: noStore },
   ],
   // The address of the CV on the site before this one
-  redirects: async () => [
-    { source: "/NguyenTranTheVu_Fullstack_CV.pdf", destination: site.cv, permanent: false },
-  ],
+  redirects: async () => [{ source: "/NguyenTranTheVu_Fullstack_CV.pdf", destination: site.cv, permanent: false }],
   outputFileTracingIncludes: { "/*": ["./content/notes/*"] },
 } satisfies NextConfig;

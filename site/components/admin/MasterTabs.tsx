@@ -5,10 +5,10 @@ import { adminPath } from "@/constants/adminPath";
 import type { MasterKey } from "@/types/masterData";
 import { isMasterTab } from "@/utils/masterData";
 import { keysOf } from "@/utils/object";
+import { useDraft } from "./DraftProvider";
 import { IconStore } from "./IconStore";
 import { MasterList } from "./ItemList";
 import { LogoSettings } from "./LogoSettings";
-import { useDraft } from "./DraftProvider";
 
 function TabContent({ type }: { type: MasterKey }) {
   if (type === "logo") return <LogoSettings />;

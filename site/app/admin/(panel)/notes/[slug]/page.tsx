@@ -43,7 +43,5 @@ export default async function NoteScreen({ params }: { params: Promise<{ slug: s
 
   if (!file || !note) notFound();
 
-  return (
-    <NoteEditor key={slug} slug={slug} etag={file.etag} note={note} status={noteStatus(file)} others={others} />
-  );
+  return <NoteEditor key={slug} slug={slug} etag={file.etag} note={note} status={noteStatus(file)} others={others} />;
 }

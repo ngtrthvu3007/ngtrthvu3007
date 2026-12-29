@@ -12,8 +12,8 @@ import { AdminSection } from "./AdminSection";
 import { useDraft } from "./DraftProvider";
 import { Fields } from "./Fields";
 import { ItemEditor } from "./ItemList";
-import { RichText } from "./RichText";
 import { titleField } from "./layoutFields";
+import { RichText } from "./RichText";
 import { SeoSection } from "./SeoSection";
 
 const { common, list, projects: text } = adminMessages;

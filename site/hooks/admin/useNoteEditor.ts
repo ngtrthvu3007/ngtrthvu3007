@@ -46,6 +46,7 @@ export function useNoteEditor({ slug: saved, etag, note: original, status: first
   };
 
   // After the first paint: the server knows nothing about them
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only once
   useEffect(() => {
     const kept = unsaved.get(key.current);
 

@@ -9,6 +9,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "lint": "biome check --error-on-warnings .",
+    "format": "biome check --write .",
     "theme": "tw-fuse generate --yes",
     "bucket": "node --env-file=.env.development scripts/createBucket.mjs",
     "check:seo": "node --import ./scripts/alias.mjs scripts/checkSeo.mjs",
@@ -37,6 +39,7 @@
     "tw-fuse": "0.4.3"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "22.20.8",
     "@types/react": "19.3.4",

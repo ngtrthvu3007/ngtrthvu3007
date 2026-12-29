@@ -57,6 +57,7 @@ export function BuiltWith({ text, links, master }: BuiltWithProps) {
       {parts.map(({ type, value }, index) => {
         const link = type === "element" && linksById.get(value);
 
+        // biome-ignore lint/suspicious/noArrayIndexKey: the parts have no name, and never move
         return link ? <BuiltLink key={index} link={link} master={master} /> : value;
       })}
     </p>

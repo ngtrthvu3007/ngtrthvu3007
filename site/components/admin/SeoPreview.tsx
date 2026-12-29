@@ -3,7 +3,7 @@ import { WarningOutlined } from "@ant-design/icons";
 import { useState } from "react";
 import { adminMessages } from "@/constants/adminMessages";
 import { limits } from "@/constants/seo";
-import { shareImageSize, site as address } from "@/constants/site";
+import { site as address, shareImageSize } from "@/constants/site";
 import type { SeoPage, SiteSeo } from "@/types/seo";
 import { canShareImage, shownSeo } from "@/utils/seo";
 import { fillText } from "@/utils/text";

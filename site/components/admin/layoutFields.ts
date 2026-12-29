@@ -110,7 +110,7 @@ function sideName(column: number) {
 }
 
 function sideField(column: number, side: Side = "left"): Field {
-  const hasColumn = (valueOf: (name: string) => Value) => column < columnCount(String(valueOf("widths")));
+  const hasColumn = (readValue: (name: string) => Value) => column < columnCount(String(readValue("widths")));
 
   return {
     name: sideName(column),

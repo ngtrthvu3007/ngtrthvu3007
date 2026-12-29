@@ -51,9 +51,7 @@ export function LayoutPreview({ rows, page, content, phone }: LayoutPreviewProps
           <div inert className="min-h-dvh">
             <style>{paletteCss(sources.public)}</style>
             <SiteRows rows={rows} master={master} notes={content.notes}>
-              <main>
-                {page && <PageRows page={page} content={{ ...content, master, projects, writing }} />}
-              </main>
+              <main>{page && <PageRows page={page} content={{ ...content, master, projects, writing }} />}</main>
             </SiteRows>
           </div>,
           body,

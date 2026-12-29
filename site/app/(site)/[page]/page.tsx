@@ -9,8 +9,8 @@ import { readNotes } from "@/lib/notes";
 import { getSiteData } from "@/lib/siteStore";
 import type { Page } from "@/types/site";
 import { withoutHidden } from "@/utils/items";
-import { breadcrumbData, pageMetadata, pageSeo, shownSeo, withSavedSeo } from "@/utils/seo";
 import { isFixedPage, pagePath } from "@/utils/page";
+import { breadcrumbData, pageMetadata, pageSeo, shownSeo, withSavedSeo } from "@/utils/seo";
 
 type OwnPageProps = { params: Promise<{ page: string }> };
 

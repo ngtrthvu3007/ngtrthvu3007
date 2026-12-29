@@ -26,5 +26,10 @@ async function copyCode({ target }: MouseEvent) {
 // A text written in the editor of the admin
 export function Prose({ html }: { html: string }) {
   const textRef = useAutoPlay();
+
+  // The clicks are of the buttons inside, which take the keyboard too
+  // biome-ignore lint/a11y/noStaticElementInteractions: see above
+  // biome-ignore lint/a11y/useKeyWithClickEvents: see above
+  // biome-ignore lint/security/noDangerouslySetInnerHtml: only the owner writes it
   return <div ref={textRef} onClick={copyCode} className="prose" dangerouslySetInnerHTML={{ __html: html }} />;
 }

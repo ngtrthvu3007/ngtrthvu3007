@@ -8,8 +8,8 @@ import { homeSeo } from "@/constants/seo";
 import { site } from "@/constants/site";
 import { getSiteData } from "@/lib/siteStore";
 import type { SiteData } from "@/types/site";
-import { authorData, pageMetadata, shownSeo, withSavedSeo } from "@/utils/seo";
 import { homeId } from "@/utils/page";
+import { authorData, pageMetadata, shownSeo, withSavedSeo } from "@/utils/seo";
 import { splitText } from "@/utils/text";
 
 const { locale } = messages;

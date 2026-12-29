@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SiteShell } from "@/components/SiteShell";
 import { Link, Paragraph, Title } from "@/components/antd";
 import { JsonLd } from "@/components/JsonLd";
 import { OtherProjects } from "@/components/OtherProjects";
@@ -9,6 +8,7 @@ import { ProjectPart } from "@/components/ProjectPart";
 import { ProjectStatus } from "@/components/ProjectStatus";
 import { Prose } from "@/components/Prose";
 import { ReleaseItem } from "@/components/ReleaseItem";
+import { SiteShell } from "@/components/SiteShell";
 import { StackList } from "@/components/StackList";
 import { toolsDisplay } from "@/constants/content";
 import { messages } from "@/constants/messages";
@@ -16,10 +16,10 @@ import { site } from "@/constants/site";
 import { getProjectReleases } from "@/lib/releases";
 import { getSiteData } from "@/lib/siteStore";
 import { withoutHidden } from "@/utils/items";
-import { authorData, breadcrumbData, pageMetadata, projectSeo } from "@/utils/seo";
 import { findImageFile, listTools } from "@/utils/masterData";
 import { projectPath } from "@/utils/page";
 import { closingText, hasReleases } from "@/utils/project";
+import { authorData, breadcrumbData, pageMetadata, projectSeo } from "@/utils/seo";
 import { fillText } from "@/utils/text";
 
 type ProjectPageProps = { params: Promise<{ name: string }> };

@@ -4,14 +4,7 @@ import type { Block, Row } from "@/types/layout";
 import type { PlainNote } from "@/types/note";
 import type { SiteData } from "@/types/site";
 import { withoutHidden } from "@/utils/items";
-import {
-  columnCount,
-  fillsColumn,
-  gridStyle,
-  hasPageContent,
-  visibleBlocks,
-  visibleRows,
-} from "@/utils/layout";
+import { columnCount, fillsColumn, gridStyle, hasPageContent, visibleBlocks, visibleRows } from "@/utils/layout";
 import { SiteBlock } from "./SiteBlock";
 
 // Lines of text follow each other closely, everything else keeps a distance
@@ -84,7 +77,9 @@ export function SiteRows({ rows, master, notes, children }: SiteRowsProps) {
         key={row.id}
         id={hasContact ? "contact" : undefined}
         className={`@container column ${rowSpace(index, contentIndex)}`}>
-        <div className={`@xl:grid-cols-(--shares) ${gridClass(row)} ${levelClass[level]}`} style={gridStyle(row.widths)}>
+        <div
+          className={`@xl:grid-cols-(--shares) ${gridClass(row)} ${levelClass[level]}`}
+          style={gridStyle(row.widths)}>
           {row.columns.map((blocks, column) => showColumn(blocks, row, column))}
         </div>
       </div>

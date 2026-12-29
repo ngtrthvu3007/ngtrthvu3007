@@ -212,9 +212,7 @@ npx tw-fuse init</code></pre></div>
     description:
       "lar-slm is my plan to train a small language model from scratch on one GTX 1660 Super, to answer questions about my projects. Nothing to try yet.",
     stack: ["python", "pytorch", "claude", "huggingface", "ollama"],
-    links: [
-      { label: "GitHub", href: "https://github.com/ngtrthvu3007/lar-slm" },
-    ],
+    links: [{ label: "GitHub", href: "https://github.com/ngtrthvu3007/lar-slm" }],
     body: `
 <h2>Why train a small language model?</h2>
 <p>In ancient Rome, every house had its own Lar, a spirit that watched over the home. My portfolio is the house, and this model is meant to look after it.</p>

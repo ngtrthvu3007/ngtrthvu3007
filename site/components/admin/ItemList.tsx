@@ -1,5 +1,4 @@
 "use client";
-import { useState } from "react";
 import {
   ArrowDownOutlined,
   ArrowUpOutlined,
@@ -9,6 +8,7 @@ import {
   RightOutlined,
 } from "@ant-design/icons";
 import { Button, Empty, Flex, Popconfirm, Switch, Tag } from "antd";
+import { useState } from "react";
 import { adminMessages } from "@/constants/adminMessages";
 import { useCatalogs } from "@/hooks/admin";
 import type { Field, Item, ItemsUpdate } from "@/types/item";
@@ -17,9 +17,9 @@ import { itemActions } from "@/utils/items";
 import { findImageFile } from "@/utils/masterData";
 import { fillText, matchesQuery } from "@/utils/text";
 import { ToolIcon } from "../ToolIcon";
-import { HiddenIcon } from "./HiddenIcon";
 import { useDraft } from "./DraftProvider";
 import { EditButton } from "./EditButton";
+import { HiddenIcon } from "./HiddenIcon";
 import { SearchBox } from "./SearchBox";
 import { useSidePanel } from "./SidePanel";
 
@@ -136,17 +136,7 @@ type ItemRowProps = {
   onRemove: () => void;
 };
 
-function ItemRow({
-  item,
-  isOpen,
-  canHide,
-  removeAsk,
-  onToggle,
-  onMoveUp,
-  onMoveDown,
-  onEdit,
-  onRemove,
-}: ItemRowProps) {
+function ItemRow({ item, isOpen, canHide, removeAsk, onToggle, onMoveUp, onMoveDown, onEdit, onRemove }: ItemRowProps) {
   const { master } = useDraft();
   const name = item.label;
   const iconFile = findImageFile(master, item);
