@@ -14,9 +14,12 @@ const files = ["/sitemap.xml", "/robots.txt", siteDetails.feed, "/site.webmanife
 
 // The pages fall back to the values of the whole site, so a change there shows on every page at once
 export function SeoEditor({ live, notes }: { live: boolean; notes: SeoNote[] }) {
-  const { seo, setSeo } = useDraft();
+  const { seo, changePart } = useDraft();
   const { site } = seo;
-  const change = (values: Values) => setSeo((old) => ({ ...old, site: { ...old.site, ...values } }));
+
+  const change = (values: Values) => {
+    changePart("seo", (old) => ({ ...old, site: { ...old.site, ...values } }));
+  };
 
   return (
     <>

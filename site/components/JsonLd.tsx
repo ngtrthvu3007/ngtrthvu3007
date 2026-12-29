@@ -1,10 +1,7 @@
 export function JsonLd({ data }: { data: object }) {
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify({ "@context": "https://schema.org", ...data }).replaceAll("<", "\\u003c"),
-      }}
-    />
-  );
+  const json = JSON.stringify({ "@context": "https://schema.org", ...data });
+  // A "</script>" inside a text would end the script here
+  const safeJson = json.replaceAll("<", "\\u003c");
+
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson }} />;
 }

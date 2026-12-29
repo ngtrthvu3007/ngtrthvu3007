@@ -9,8 +9,8 @@ export type SeoText = {
   imageAlt: string;
 };
 export type SeoValues = SeoText & { visible: boolean };
-// An empty value falls back to the text that the page already has. With a href, it is changed there.
-export type SeoPage = { path: string; name: string; group: string; values: SeoValues; own: Partial<SeoText>; href?: string };
+// An empty value falls back to the text that the page already has. It is changed in the admin at href.
+export type SeoPage = { path: string; name: string; group: string; values: SeoValues; own: Partial<SeoText>; href: string };
 export type SiteSeo = {
   live: boolean;
   name: string;

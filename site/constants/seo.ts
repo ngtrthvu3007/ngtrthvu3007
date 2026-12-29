@@ -1,5 +1,6 @@
 import type { SeoPage, SeoValues, SiteSeo } from "@/types/seo";
 import { adminMessages } from "./adminMessages";
+import { adminPath } from "./adminPath";
 import { messages } from "./messages";
 import { site } from "./site";
 
@@ -17,7 +18,7 @@ export const siteSeo: SiteSeo = {
   jobTitle: meta.jobTitle,
   portrait: "/img/avatar.webp",
   profiles: [nav.github, nav.linkedin],
-  closed: "/admin/",
+  closed: "",
   feedTitle: meta.feedTitle,
 };
 export const limits = { title: 60, description: 160 };
@@ -39,4 +40,5 @@ export const homeSeo: SeoPage = {
   group: text.pages,
   values: { ...emptySeo, title: meta.title, description: meta.description },
   own: {},
+  href: `${adminPath}pages/home/#seo`,
 };
