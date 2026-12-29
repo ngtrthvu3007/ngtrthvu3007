@@ -291,7 +291,7 @@ describe("A hidden address of the admin", { skip: adminPath === "/admin/" && "it
     return response.status;
   };
 
-  ["/admin/", "/admin/login/", "/admin/notes/", "/api/auth/login/"].forEach((path) =>
+  ["/admin/", "/admin/login/", "/admin/notes/", "/%61dmin/", "/%61dmin/login/", "/api/auth/login/"].forEach((path) =>
     test(`${path} does not exist`, async () => {
       assert.equal(await isSilent(path), 404);
       assert.equal(await isSilent(path, { rsc: "1" }), 404);

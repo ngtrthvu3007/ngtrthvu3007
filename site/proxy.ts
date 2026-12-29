@@ -3,6 +3,15 @@ import { adminPath } from "./constants/adminPath";
 
 const adminFolder = "/admin/";
 
+// Amplify hands over /%61dmin/ as it was typed, and then opens /admin/
+function decodePath(pathname: string) {
+  try {
+    return decodeURIComponent(pathname);
+  } catch {
+    return pathname;
+  }
+}
+
 // The pages of the admin are in app/admin. With another address in the environment, /admin/ itself does not exist.
 // Not done with rewrites in next.config.ts: Next lists those in a file that every visitor can open.
 export function proxy({ nextUrl }: NextRequest) {
@@ -14,7 +23,7 @@ export function proxy({ nextUrl }: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  if (url.pathname.startsWith(adminFolder)) {
+  if (decodePath(url.pathname).startsWith(adminFolder)) {
     url.pathname = "/no/such/page/";
 
     return NextResponse.rewrite(url);
