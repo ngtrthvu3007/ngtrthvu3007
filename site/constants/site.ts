@@ -9,7 +9,7 @@ export const site = {
   linkedin: "https://www.linkedin.com/in/vu-nguyen-tran-the-1537041a1/",
   writing: "/writing/",
   feed: "/feed.xml",
-  cv: "https://thevudev.site/NguyenTranTheVu_Fullstack_CV.pdf",
+  cv: "/cv.pdf",
   github: "https://github.com/ngtrthvu3007",
   githubId: 103686648,
   githubAvatar: "https://avatars.githubusercontent.com/u/103686648?v=4&s=192",
