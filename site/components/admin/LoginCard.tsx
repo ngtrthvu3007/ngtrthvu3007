@@ -2,6 +2,7 @@
 import { GithubOutlined } from "@ant-design/icons";
 import { Alert, Button, Flex, Typography } from "antd";
 import { adminMessages } from "@/constants/adminMessages";
+import { adminPath } from "@/constants/adminPath";
 import { Brand } from "../Brand";
 
 const { login } = adminMessages;
@@ -30,7 +31,7 @@ export function LoginCard({ ready, error }: { ready: boolean; error?: string }) 
           <Button
             type="primary"
             disabled={!ready}
-            href="/api/auth/login/"
+            href={`${adminPath}login/github/`}
             icon={<GithubOutlined />}
             className="h-11 px-5">
             {login.button}

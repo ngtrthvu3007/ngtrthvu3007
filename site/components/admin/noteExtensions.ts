@@ -3,6 +3,7 @@ import { CodeBlock } from "@tiptap/extension-code-block";
 import { TableKit } from "@tiptap/extension-table";
 import { Extension, Mark, mergeAttributes, Node } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
+import DOMPurify from "dompurify";
 
 const Lead = Extension.create({
   name: "lead",
@@ -123,14 +124,15 @@ const Column = Node.create({
   renderHTML: () => ["div", { class: "columns-box" }, 0],
 });
 
-// Drawings, and the few parts made by hand for one note: kept as they are, to move or to delete
+// Drawings, and the few parts made by hand for one note: kept as they are, to move or to delete.
+// Pasted text can hold them too, so what could run a script is taken out.
 const Locked = Node.create({
   name: "locked",
   group: "block",
   atom: true,
   draggable: true,
   addAttributes: () => ({
-    html: { default: "", rendered: false, parseHTML: (element) => element.outerHTML },
+    html: { default: "", rendered: false, parseHTML: (element) => DOMPurify.sanitize(element.outerHTML) },
   }),
   parseHTML: () => [{ tag: "figure, ul.state-grid, ul.state-homes", priority: 150 }],
   renderHTML: ({ node }) => {
