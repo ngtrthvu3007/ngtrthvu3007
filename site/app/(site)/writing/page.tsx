@@ -1,42 +1,44 @@
 import type { Metadata } from "next";
-import { Link, Paragraph, Title } from "@/components/antd";
+import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
-import { NoteList } from "@/components/NoteList";
-import { messages } from "@/constants/messages";
+import { SitePage } from "@/components/SitePage";
+import { SiteShell } from "@/components/SiteShell";
 import { site } from "@/constants/site";
 import { readNotes } from "@/lib/notes";
 import { getSiteData } from "@/lib/siteStore";
-import { author, breadcrumb } from "@/utils/jsonLd";
-import { pageMetadata } from "@/utils/metadata";
-import { plainNote, summaryOf, topicsIn } from "@/utils/note";
-import { notePath } from "@/utils/paths";
-import { writingSeo } from "@/utils/seo";
-import { fill } from "@/utils/text";
+import { authorData, breadcrumbData, pageMetadata, pageSeo } from "@/utils/seo";
+import { notePath, pageLead, writingId } from "@/utils/page";
 
-const { nav, writing } = messages;
+async function readWriting() {
+  const data = await getSiteData();
+  const notes = await readNotes();
+  const page = data.pages.find(({ id }) => id === writingId) ?? notFound();
+
+  return { data, notes, page };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { seo } = await getSiteData();
-  return pageMetadata(writingSeo(await readNotes()), seo);
+  const { data, notes, page } = await readWriting();
+
+  return pageMetadata(pageSeo(page, notes.length), data.seo);
 }
 
 export default async function WritingPage() {
-  const notes = await readNotes();
-  const { seo, master, writing: settings } = await getSiteData();
-  const lead = fill(writing.lead, { count: notes.length });
+  const { data, notes, page } = await readWriting();
+  const { seo } = data;
 
   return (
-    <>
+    <SiteShell>
       <JsonLd
         data={{
           "@graph": [
             {
               "@type": "Blog",
               "@id": `${site.url}${site.writing}#blog`,
-              name: `${writing.title} · ${seo.site.name}`,
-              description: lead,
+              name: `${page.name} · ${seo.site.name}`,
+              description: pageLead(page, notes.length),
               url: site.url + site.writing,
-              author: author(seo),
+              author: authorData(seo),
               blogPost: notes.map(({ slug, title, date }) => ({
                 "@type": "BlogPosting",
                 headline: title,
@@ -44,31 +46,12 @@ export default async function WritingPage() {
                 datePublished: date,
               })),
             },
-            breadcrumb(seo, [{ name: writing.title, path: site.writing }]),
+            breadcrumbData(seo, [{ name: page.name, path: site.writing }]),
           ],
         }}
       />
 
-      <section className="pt-[clamp(2.5rem,7vw,4rem)]">
-        <Title className="text-[clamp(1.875rem,5.5vw,2.75rem)]/[1.12] font-medium tracking-[-0.035em] text-balance">
-          {writing.headline}
-        </Title>
-        <Paragraph type="secondary" className="mt-4 mb-0 text-pretty">
-          {lead}{" "}
-          <Link href={site.feed} className="hairline">
-            {nav.rss}
-          </Link>
-        </Paragraph>
-        <NoteList
-          notes={notes.map((note) => summaryOf(plainNote(note), master))}
-          topics={topicsIn(
-            master,
-            master.topics.items.map(({ id }) => id),
-          )}
-          catalogs={master.catalogs.items.map(({ id, label }) => ({ value: id, label }))}
-          settings={settings}
-        />
-      </section>
-    </>
+      <SitePage page={page} data={data} />
+    </SiteShell>
   );
 }

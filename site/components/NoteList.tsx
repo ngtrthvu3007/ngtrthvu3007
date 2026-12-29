@@ -13,6 +13,9 @@ const sorts: { value: NoteSort; label: string }[] = [
   { value: "newest", label: writing.newest },
   { value: "oldest", label: writing.oldest },
 ];
+const allCatalogs = { value: "", label: writing.allCatalogs };
+const allTopics = { value: "", label: writing.allTags };
+
 const picker =
   "px-0 py-1 font-mono text-tiny/[1.4] text-muted-foreground outline-none hover:text-foreground focus-within:text-foreground [&_.ant-select-content]:opacity-100 [&_.ant-select-content]:decoration-primary [&_.ant-select-content]:underline-offset-4 focus-within:[&_.ant-select-content]:underline";
 
@@ -23,8 +26,9 @@ const pickerProps = {
   className: picker,
 };
 
-export function NoteList({ settings, ...data }: NoteListData) {
-  const list = useNoteList({ settings, ...data });
+export function NoteList(props: NoteListData) {
+  const { settings } = props;
+  const list = useNoteList(props);
 
   return (
     <>
@@ -50,7 +54,7 @@ export function NoteList({ settings, ...data }: NoteListData) {
               {...pickerProps}
               value={list.catalog}
               aria-label={writing.catalog}
-              options={[{ value: "", label: writing.allCatalogs }, ...list.catalogOptions]}
+              options={[allCatalogs].concat(list.catalogOptions)}
               // A topic belongs to one catalog, so another catalog starts with all of its topics
               onChange={(catalog) => list.filter({ catalog, tag: "" })}
             />
@@ -61,7 +65,7 @@ export function NoteList({ settings, ...data }: NoteListData) {
               listHeight={400}
               value={list.tag}
               aria-label={writing.filter}
-              options={[{ value: "", label: writing.allTags }, ...list.topicOptions]}
+              options={[allTopics].concat(list.topicOptions)}
               onChange={(tag) => list.filter({ tag })}
             />
           )}

@@ -6,22 +6,28 @@ import { patterns } from "@/constants/patterns";
 import { emptySeo } from "@/constants/seo";
 import type { Note, NoteData, NoteFile, SavedNote } from "@/types/note";
 import { countMinutes } from "@/utils/note";
-import { partsOf } from "@/utils/text";
-import { bucket, s3 } from "./s3";
-import { read, write } from "./siteStore";
+import { splitText } from "@/utils/text";
+import { bucket, ignoreInDev, s3 } from "./s3";
+import { readJson, writeJson } from "./siteStore";
 
 const folder = join(process.cwd(), "content/notes");
 const prefix = "content/notes/";
 
-// The notes that came with the code: how each one starts, until it is saved from the admin
+type NamedNote = [slug: string, note: SavedNote];
+
+// "title: What's new" becomes ["title", "What's new"]
+function parseField(line: string) {
+  const colon = line.indexOf(":");
+  const name = line.slice(0, colon).trim();
+  const value = line.slice(colon + 1).trim();
+
+  return [name, value];
+}
+
 function parseNote(slug: string, source: string): NoteData {
   const [, head = "", body = ""] = source.match(patterns.noteFile) ?? [];
-  const fields: Record<string, string | undefined> = Object.fromEntries(
-    head.split(patterns.lineBreak).map((line) => {
-      const colon = line.indexOf(":");
-      return [line.slice(0, colon).trim(), line.slice(colon + 1).trim()];
-    }),
-  );
+  const lines = head.split(patterns.lineBreak);
+  const fields: Record<string, string | undefined> = Object.fromEntries(lines.map(parseField));
   const { title = "", summary = "", date = "" } = fields;
 
   return {
@@ -30,8 +36,8 @@ function parseNote(slug: string, source: string): NoteData {
     date,
     updated: fields.updated || date,
     minutes: Number(fields.minutes) || countMinutes(body),
-    tags: partsOf(fields.tags ?? "", ","),
-    related: partsOf(fields.related ?? "", ","),
+    tags: splitText(fields.tags ?? "", ","),
+    related: splitText(fields.related ?? "", ","),
     body: body.trim(),
     seo: {
       ...emptySeo,
@@ -42,46 +48,62 @@ function parseNote(slug: string, source: string): NoteData {
   };
 }
 
-const readOriginals = async () => {
-  const files = (await readdir(folder)).filter((file) => file.endsWith(".html"));
-  return Promise.all(
-    files.map(async (file) => {
-      const slug = basename(file, ".html");
-      return [slug, { live: parseNote(slug, await readFile(join(folder, file), "utf8")) }] as const;
-    }),
-  );
-};
+async function readOriginal(file: string): Promise<NamedNote> {
+  const slug = basename(file, ".html");
+  const source = await readFile(join(folder, file), "utf8");
 
-// ponytail: reads every saved note, and only the first 1000. One list of summaries in S3 once that gets slow.
-async function readSaved() {
-  if (!bucket) return [];
-  const { Contents = [] } = await s3.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix }));
-  return Promise.all(
-    Contents.map(async ({ Key = "" }) => {
-      const saved = await read(Key);
-      const file: NoteFile = saved ? JSON.parse(saved.json) : {};
-      return [basename(Key, ".json"), { ...file, etag: saved?.etag }] as const;
-    }),
-  );
+  return [slug, { live: parseNote(slug, source) }];
 }
 
-// A saved note replaces the one that came with the code. As with the site data, only next dev goes on without S3.
-export const readNoteFiles = cache(async (): Promise<Map<string, SavedNote>> => {
-  const saved = await readSaved().catch((error) => {
-    if (process.env.NODE_ENV !== "development") throw error;
-    console.warn("The original notes are shown, S3 did not answer:", error instanceof Error ? error.name : error);
+// The notes that came with the code: how each one starts, until it is saved from the admin
+async function readOriginals() {
+  const files = await readdir(folder);
+  const notes = files.filter((file) => file.endsWith(".html"));
+
+  return Promise.all(notes.map(readOriginal));
+}
+
+async function readSavedNote(key: string): Promise<NamedNote> {
+  const slug = basename(key, ".json");
+  const saved = await readJson(key);
+  const file: NoteFile = saved ? JSON.parse(saved.json) : {};
+
+  return [slug, { ...file, etag: saved?.etag }];
+}
+
+// ponytail: reads every saved note, and only the first 1000. One list of summaries in S3 once that gets slow.
+async function readSavedNotes() {
+  if (!bucket) return [];
+
+  const command = new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix });
+  const { Contents = [] } = await s3.send(command);
+
+  return Promise.all(Contents.map(({ Key = "" }) => readSavedNote(Key)));
+}
+
+// A saved note replaces the one that came with the code
+export const readNoteFiles = cache(async () => {
+  const originals = await readOriginals();
+
+  const saved = await readSavedNotes().catch((error) => {
+    ignoreInDev("The original notes are shown, S3 did not answer:", error);
+
     return [];
   });
-  return new Map<string, SavedNote>([...(await readOriginals()), ...saved]);
+
+  return new Map(originals.concat(saved));
 });
 
-export const writeNote = (slug: string, file: NoteFile, etag?: string) =>
-  write(`${prefix}${slug}.json`, JSON.stringify(file), etag);
+export function writeNote(slug: string, file: NoteFile, etag?: string) {
+  return writeJson(`${prefix}${slug}.json`, JSON.stringify(file), etag);
+}
 
 // What visitors see, the newest first
 export async function readNotes(): Promise<Note[]> {
   const files = await readNoteFiles();
-  return [...files]
-    .flatMap(([slug, { live }]) => (live ? [{ ...live, slug }] : []))
+  const notes = Array.from(files, ([slug, { live }]) => live && { ...live, slug });
+
+  return notes
+    .filter((note) => note !== undefined)
     .toSorted((first, second) => second.date.localeCompare(first.date));
 }

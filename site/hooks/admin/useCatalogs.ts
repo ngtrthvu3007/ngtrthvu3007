@@ -2,16 +2,31 @@ import { useDraft } from "@/components/admin/DraftProvider";
 import { adminMessages } from "@/constants/adminMessages";
 import type { Item } from "@/types/item";
 
+const { list: text } = adminMessages;
+
 export function useCatalogs() {
   const { catalogs } = useDraft().master;
 
-  const catalogOf = (item: Item) => catalogs.items.find(({ id }) => id === item.catalog)?.id;
-  const byCatalog = (items: Item[]) =>
-    [...catalogs.items, { id: undefined, label: adminMessages.list.noCatalog }].map(({ id, label }) => ({
+  // Nothing when its catalog was deleted
+  const catalogOf = (item: Item) => {
+    const catalog = catalogs.items.find(({ id }) => id === item.catalog);
+
+    return catalog?.id;
+  };
+
+  const groupByCatalog = (items: Item[]) => {
+    const itemsByCatalog = Map.groupBy(items, catalogOf);
+
+    const groups: { id?: string; label: string; items: Item[] }[] = catalogs.items.map(({ id, label }) => ({
       id,
       label,
-      items: items.filter((item) => catalogOf(item) === id),
+      items: itemsByCatalog.get(id) ?? [],
     }));
 
-  return { catalogOf, byCatalog };
+    const others = { label: text.noCatalog, items: itemsByCatalog.get(undefined) ?? [] };
+
+    return groups.concat(others);
+  };
+
+  return { catalogOf, groupByCatalog };
 }

@@ -1,13 +1,18 @@
 import { messages } from "@/constants/messages";
 import type { NoteSummary } from "@/types/note";
-import { notePath } from "@/utils/paths";
-import { fill } from "@/utils/text";
+import { notePath } from "@/utils/page";
+import { fillText } from "@/utils/text";
 import { Link, Paragraph, Title } from "./antd";
 import { Day } from "./Section";
 
 const { details, pinned } = messages.writing;
 
-export function NoteItem({ note, level = 3, hidden = false }: { note: NoteSummary; level?: 2 | 3; hidden?: boolean }) {
+type NoteItemProps = { note: NoteSummary; level?: 2 | 3; hidden?: boolean };
+
+export function NoteItem({ note, level = 3, hidden = false }: NoteItemProps) {
+  const topicLabels = note.topics.map(({ label }) => label);
+  const labels = note.pinned ? [pinned].concat(topicLabels) : topicLabels;
+
   return (
     <li
       className={`rise-in-view group relative border-b border-border py-4.5 ${hidden ? "hidden noscript:list-item" : ""}`}>
@@ -25,10 +30,7 @@ export function NoteItem({ note, level = 3, hidden = false }: { note: NoteSummar
         {note.summary}
       </Paragraph>
       <p className="mt-2 font-mono text-tiny/[1.4] text-muted-foreground">
-        {fill(details, {
-          topic: [...(note.pinned ? [pinned] : []), ...note.topics.map(({ label }) => label)].join(" · "),
-          minutes: note.minutes,
-        })}
+        {fillText(details, { topic: labels.join(" · "), minutes: note.minutes })}
       </p>
     </li>
   );

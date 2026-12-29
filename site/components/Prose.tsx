@@ -6,14 +6,21 @@ import "./prose.css";
 
 const { copy, copied } = messages.contact;
 
+// How long the button says that it copied, in milliseconds
+const copiedTime = 2000;
+
 async function copyCode({ target }: MouseEvent) {
   const button = (target as Element).closest(".code-copy");
   const label = button?.querySelector("span");
   if (!button || !label) return;
 
-  await navigator.clipboard.writeText(button.parentElement?.querySelector("pre")?.textContent ?? "");
+  const code = button.parentElement?.querySelector("pre")?.textContent ?? "";
+  await navigator.clipboard.writeText(code);
+
   label.textContent = copied;
-  setTimeout(() => (label.textContent = copy), 2000);
+  setTimeout(() => {
+    label.textContent = copy;
+  }, copiedTime);
 }
 
 // A text written in the editor of the admin

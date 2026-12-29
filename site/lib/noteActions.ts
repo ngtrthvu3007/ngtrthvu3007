@@ -3,63 +3,95 @@ import { revalidatePath } from "next/cache";
 import { adminMessages } from "@/constants/adminMessages";
 import type { NoteData, NoteFile, NoteOrigin } from "@/types/note";
 import type { SaveResult } from "@/types/site";
-import { dayOf } from "@/utils/day";
-import { slugOf } from "@/utils/fileName";
-import { countMinutes } from "@/utils/note";
-import { canPublish, isNoteData } from "@/utils/noteCheck";
+import { countMinutes, today } from "@/utils/note";
+import { canPublish, isNoteData } from "@/utils/check";
+import { slugOf } from "@/utils/slug";
 import { isAdmin } from "./auth";
 import { readNoteFiles, writeNote } from "./notes";
 import { bucket } from "./s3";
-import { problemOf } from "./saveProblem";
+import { findSaveProblem } from "./saveProblem";
 
 const { notes: text, save } = adminMessages;
 
-const refresh = () => revalidatePath("/", "layout");
-const textOf = ({ title, summary, body }: NoteData) => JSON.stringify([title, summary, body]);
+// The address notes/new/ is the screen for a new note
+const takenSlug = "new";
+
+function refreshSite() {
+  revalidatePath("/", "layout");
+}
+
+function hasSameText(one: NoteData, other: NoteData) {
+  return one.title === other.title && one.summary === other.summary && one.body === other.body;
+}
+
+function findMinutes(note: NoteData, live?: NoteData) {
+  return live?.body === note.body ? live.minutes : countMinutes(note.body);
+}
+
+// The day that visitors see. Only a new text changes it.
+function findUpdated(note: NoteData, live?: NoteData) {
+  if (!live) return note.date;
+
+  return hasSameText(live, note) ? live.updated : today();
+}
 
 export async function saveNote(slug: string, note: unknown, from: NoteOrigin, publish: boolean): Promise<SaveResult> {
   if (!(await isAdmin())) return { problem: save.signedOut };
   if (!bucket) return { problem: save.noBucket };
   if (!isNoteData(note)) return { problem: save.broken };
-  if (!note.title.trim() || !slug || slug !== slugOf(slug)) return { problem: text.noTitle };
+
+  const hasAddress = slug !== "" && slug === slugOf(slug);
+
+  if (!note.title.trim() || !hasAddress) return { problem: text.noTitle };
   if (publish && !canPublish(note)) return { problem: text.unfinished };
+
   try {
     const files = await readNoteFiles();
-    const old = files.get(from.slug ?? slug);
+    const live = files.get(from.slug ?? slug)?.live;
     const there = files.get(slug);
-    const moved = slug !== from.slug;
-    // The address /admin/notes/new/ is the screen for a new note
-    if (moved && (slug === "new" || there?.draft || there?.live)) return { problem: text.taken };
-    if (moved && from.slug && old?.live) return { problem: text.fixed };
 
-    const before = old?.live;
-    const today = dayOf(new Date());
+    const isMoved = slug !== from.slug;
+    const isTaken = slug === takenSlug || there?.draft || there?.live;
+
+    if (isMoved && isTaken) return { problem: text.taken };
+    if (isMoved && from.slug && live) return { problem: text.fixed };
+
     const next: NoteData = {
       ...note,
-      minutes: before?.body === note.body ? before.minutes : countMinutes(note.body),
-      updated: before ? (textOf(before) === textOf(note) ? before.updated : today) : note.date,
+      minutes: findMinutes(note, live),
+      updated: findUpdated(note, live),
     };
-    const file: NoteFile = publish ? { live: next } : { draft: next, live: before };
-    const etag = await writeNote(slug, file, moved ? there?.etag : from.etag);
-    if (moved && from.slug) await writeNote(from.slug, {}, from.etag);
-    if (publish) refresh();
+    const file: NoteFile = publish ? { live: next } : { draft: next, live };
+    const etag = await writeNote(slug, file, isMoved ? there?.etag : from.etag);
+
+    // The old address stays behind as an empty file
+    if (isMoved && from.slug) await writeNote(from.slug, {}, from.etag);
+    if (publish) refreshSite();
+
     return { etag };
   } catch (error) {
-    return { problem: problemOf(error) };
+    return { problem: findSaveProblem(error) };
   }
 }
 
 // Taking a note off the site keeps it as a draft. S3 keeps the old versions of a deleted one.
-export async function takeNote(slug: string, etag: string | undefined, remove: boolean): Promise<SaveResult> {
+export async function withdrawNote(slug: string, etag: string | undefined, remove: boolean): Promise<SaveResult> {
   if (!(await isAdmin())) return { problem: save.signedOut };
   if (!bucket) return { problem: save.noBucket };
+
   try {
-    const file = (await readNoteFiles()).get(slug);
+    const files = await readNoteFiles();
+    const file = files.get(slug);
+
     if (!file) return { problem: save.conflict };
-    await writeNote(slug, remove ? {} : { draft: file.draft ?? file.live }, etag);
-    refresh();
+
+    const next: NoteFile = remove ? {} : { draft: file.draft ?? file.live };
+
+    await writeNote(slug, next, etag);
+    refreshSite();
+
     return {};
   } catch (error) {
-    return { problem: problemOf(error) };
+    return { problem: findSaveProblem(error) };
   }
 }

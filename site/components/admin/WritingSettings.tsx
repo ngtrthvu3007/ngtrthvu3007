@@ -1,15 +1,16 @@
 "use client";
 import { adminMessages } from "@/constants/adminMessages";
+import { toOptions } from "@/utils/object";
 import { AdminSection } from "./AdminSection";
 import { useDraft } from "./DraftProvider";
 import { Fields } from "./Fields";
 
 const { notes: text } = adminMessages;
 
-const sorts = Object.entries(text.sorts).map(([value, label]) => ({ value, label }));
+const sorts = toOptions(text.sorts);
 
 export function WritingSettings() {
-  const { writing, setWriting } = useDraft();
+  const { writing, changePart } = useDraft();
 
   return (
     <AdminSection title={text.list}>
@@ -22,7 +23,7 @@ export function WritingSettings() {
           { name: "sort", label: text.sort, value: writing.sort, options: sorts },
           { name: "pageSize", label: text.pageSize, value: writing.pageSize, required: true },
         ]}
-        onChange={(values) => setWriting((old) => ({ ...old, ...values }))}
+        onChange={(values) => changePart("writing", (old) => ({ ...old, ...values }))}
       />
     </AdminSection>
   );

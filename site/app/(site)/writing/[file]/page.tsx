@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { SiteShell } from "@/components/SiteShell";
 import { Link, Title } from "@/components/antd";
 import { JsonLd } from "@/components/JsonLd";
 import { NoteItem } from "@/components/NoteItem";
@@ -10,31 +11,39 @@ import { messages } from "@/constants/messages";
 import { shareImageSize, site } from "@/constants/site";
 import { readNotes } from "@/lib/notes";
 import { getSiteData } from "@/lib/siteStore";
-import { author, breadcrumb } from "@/utils/jsonLd";
-import { pageMetadata } from "@/utils/metadata";
-import { plainNote, summaryOf, topicsIn } from "@/utils/note";
-import { notePath } from "@/utils/paths";
-import { noteSeo, shownSeo } from "@/utils/seo";
-import { fill } from "@/utils/text";
+import { authorData, breadcrumbData, noteSeo, pageMetadata, shownSeo } from "@/utils/seo";
+import { findTopics, toNoteSummary, toPlainNote } from "@/utils/note";
+import { notePath } from "@/utils/page";
+import { fillText } from "@/utils/text";
 
 type NotePageProps = { params: Promise<{ file: string }> };
 
 const { locale, writing } = messages;
 
 // A note published after the build gets its page on the first visit
-export const generateStaticParams = async () => (await readNotes()).map(({ slug }) => ({ file: `${slug}.html` }));
+export async function generateStaticParams() {
+  const notes = await readNotes();
+
+  return notes.map(({ slug }) => ({ file: `${slug}.html` }));
+}
 
 async function readNote({ params }: NotePageProps) {
   const { file } = await params;
   const notes = await readNotes();
   const note = notes.find(({ slug }) => `${slug}.html` === file) ?? notFound();
-  return { note, related: note.related.flatMap((name) => notes.filter(({ slug }) => slug === name)) };
+
+  const notesBySlug = new Map(notes.map((other) => [other.slug, other]));
+  const related = note.related.map((slug) => notesBySlug.get(slug)).filter((other) => other !== undefined);
+
+  return { note, related };
 }
 
 export async function generateMetadata(props: NotePageProps): Promise<Metadata> {
   const { note } = await readNote(props);
   const { seo, master } = await getSiteData();
   const page = pageMetadata(noteSeo(note), seo);
+  const topics = findTopics(master, note.tags);
+
   return {
     ...page,
     openGraph: {
@@ -43,7 +52,7 @@ export async function generateMetadata(props: NotePageProps): Promise<Metadata> 
       publishedTime: note.date,
       modifiedTime: note.updated,
       authors: [`${site.url}/`],
-      tags: topicsIn(master, note.tags).map(({ key }) => key),
+      tags: topics.map(({ key }) => key),
     },
   };
 }
@@ -54,10 +63,10 @@ export default async function NotePage(props: NotePageProps) {
   const url = site.url + notePath(slug);
   const { seo, master } = await getSiteData();
   const { description, image } = shownSeo(noteSeo(note), seo.site);
-  const topics = topicsIn(master, tags);
+  const topics = findTopics(master, tags);
 
   return (
-    <>
+    <SiteShell>
       <JsonLd
         data={{
           "@graph": [
@@ -70,13 +79,13 @@ export default async function NotePage(props: NotePageProps) {
               image: { "@type": "ImageObject", url: site.url + image, ...shareImageSize },
               datePublished: date,
               dateModified: updated,
-              author: author(seo),
+              author: authorData(seo),
               publisher: { "@id": `${site.url}/#person` },
               isPartOf: { "@type": "Blog", "@id": `${site.url}${site.writing}#blog` },
               keywords: topics.map(({ key }) => key).join(", "),
               inLanguage: locale.lang,
             },
-            breadcrumb(seo, [
+            breadcrumbData(seo, [
               { name: writing.title, path: site.writing },
               { name: title, path: notePath(slug) },
             ]),
@@ -95,7 +104,7 @@ export default async function NotePage(props: NotePageProps) {
         </Title>
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-tiny/[1.4] text-muted-foreground">
           <Day date={date} />
-          <span>{fill(writing.minutes, { minutes })}</span>
+          <span>{fillText(writing.minutes, { minutes })}</span>
           <ul className="flex flex-wrap gap-x-5">
             {topics.map(({ key, label }) => (
               <li key={key}>
@@ -114,12 +123,12 @@ export default async function NotePage(props: NotePageProps) {
           <ProjectPart title={writing.related}>
             <ul className="border-t border-border">
               {related.map((other) => (
-                <NoteItem key={other.slug} note={summaryOf(plainNote(other), master)} />
+                <NoteItem key={other.slug} note={toNoteSummary(toPlainNote(other), master)} />
               ))}
             </ul>
           </ProjectPart>
         )}
       </article>
-    </>
+    </SiteShell>
   );
 }

@@ -21,8 +21,8 @@ import { Alert, Button, Select } from "antd";
 import { type ReactNode, useState } from "react";
 import { adminMessages } from "@/constants/adminMessages";
 import { useImageUpload } from "@/hooks/admin";
-import { drawingHtml, sameContent, toEditor, toSite } from "@/utils/noteHtml";
-import { optionsOf } from "@/utils/object";
+import { drawingHtml, hasSameContent, toEditorHtml, toSiteHtml } from "@/utils/noteHtml";
+import { toOptions } from "@/utils/object";
 import { pictureSize } from "@/utils/picture";
 import "../prose.css";
 import { ActionMenu } from "./ActionMenu";
@@ -32,46 +32,71 @@ import { useSidePanel } from "./SidePanel";
 const { editor: text } = adminMessages;
 
 type Style = keyof typeof text.styles;
-const styles = optionsOf(text.styles);
+const styles = toOptions(text.styles);
 
-const styleOf = (editor: Editor): Style | undefined => {
+function currentStyle(editor: Editor): Style | undefined {
   if (editor.isActive("heading", { level: 2 })) return "h2";
   if (editor.isActive("heading", { level: 3 })) return "h3";
   if (editor.isActive("paragraph", { lead: true })) return "lead";
-  return editor.isActive("paragraph") ? "text" : undefined;
-};
-const setStyle = (editor: Editor, style: Style) => {
+  if (editor.isActive("paragraph")) return "text";
+
+  return undefined;
+}
+
+function setStyle(editor: Editor, style: Style) {
   const chain = editor.chain().focus();
-  if (style === "h2" || style === "h3") chain.setHeading({ level: style === "h2" ? 2 : 3 }).run();
-  else chain.setParagraph().updateAttributes("paragraph", { lead: style === "lead" }).run();
-};
+
+  switch (style) {
+    case "h2":
+      return chain.setHeading({ level: 2 }).run();
+    case "h3":
+      return chain.setHeading({ level: 3 }).run();
+    default:
+      return chain
+        .setParagraph()
+        .updateAttributes("paragraph", { lead: style === "lead" })
+        .run();
+  }
+}
 
 const emptyColumn: JSONContent = { type: "column", content: [{ type: "paragraph" }] };
-// How deep the column around this place is, or -1
-const columnDepth = (editor: Editor, at: number) => {
+
+// How deep the column around this place is, or 0 outside of one: the page itself is at 0
+function columnDepth(editor: Editor, at: number) {
   const spot = editor.state.doc.resolve(at);
-  return Array.from({ length: spot.depth + 1 }, (_, depth) => spot.node(depth).type.name).lastIndexOf("column");
-};
+
+  for (let depth = spot.depth; depth > 0; depth--) {
+    if (spot.node(depth).type.name === "column") return depth;
+  }
+
+  return 0;
+}
 
 // Goes after the part with the cursor, or in its place when that is an empty line. Not inside: a caption or a cell has
 // no room for it. A column does, so there it stays in the column.
-const insertBlock = (editor: Editor, block: JSONContent, at = editor.state.selection.to) => {
+function insertBlock(editor: Editor, block: JSONContent, at = editor.state.selection.to) {
   const spot = editor.state.doc.resolve(at);
-  const depth = 1 + Math.max(0, columnDepth(editor, at));
+  const depth = columnDepth(editor, at) + 1;
+  const isEmptyLine = spot.parent.type.name === "paragraph" && spot.parent.childCount === 0;
+
   const to = spot.depth >= depth ? spot.after(depth) : at;
-  const inEmptyLine = spot.depth === depth && spot.parent.type.name === "paragraph" && !spot.parent.childCount;
-  const from = inEmptyLine ? spot.before(depth) : to;
+  const from = isEmptyLine && spot.depth === depth ? spot.before(depth) : to;
+
   editor.chain().focus().insertContentAt({ from, to }, block).run();
-};
-const insertPicture = async (editor: Editor, src: string, alt = "", at?: number) =>
-  insertBlock(editor, { type: "picture", attrs: { src, alt, ...(await pictureSize(src)) } }, at);
+}
+
+async function insertPicture(editor: Editor, src: string, alt = "", at?: number) {
+  const size = await pictureSize(src);
+
+  insertBlock(editor, { type: "picture", attrs: { src, alt, ...size } }, at);
+}
 
 function Tools({ editor }: { editor: Editor }) {
   const { openPanel } = useSidePanel();
   const now = useEditorState({
     editor,
     selector: ({ editor }) => ({
-      style: styleOf(editor),
+      style: currentStyle(editor),
       bold: editor.isActive("bold"),
       italic: editor.isActive("italic"),
       code: editor.isActive("code"),
@@ -110,7 +135,7 @@ function Tools({ editor }: { editor: Editor }) {
     />
   );
 
-  const editLink = () =>
+  const editLink = () => {
     openPanel({
       id: "note-link",
       title: text.link,
@@ -125,11 +150,19 @@ function Tools({ editor }: { editor: Editor }) {
       ],
       onSave: ({ href }) => {
         const link = chain().extendMarkRange("link");
-        (href ? link.setLink({ href: String(href) }) : link.unsetLink()).run();
+
+        if (href) {
+          link.setLink({ href: String(href) }).run();
+        } else {
+          link.unsetLink().run();
+        }
       },
     });
+  };
+
   const editPicture = () => {
     const { src, alt }: { src?: string; alt?: string } = now.picture ? editor.getAttributes("picture") : {};
+
     openPanel({
       id: "note-picture",
       title: text.picture,
@@ -139,18 +172,24 @@ function Tools({ editor }: { editor: Editor }) {
         { name: "alt", label: text.pictureAlt, value: alt ?? "", required: true },
       ],
       onSave: async (values) => {
-        const next = { src: String(values.src), alt: String(values.alt) };
-        if (!now.picture) return insertPicture(editor, next.src, next.alt);
-        const size = await pictureSize(next.src);
+        const newSrc = String(values.src);
+        const newAlt = String(values.alt);
+
+        if (!now.picture) return insertPicture(editor, newSrc, newAlt);
+
+        const size = await pictureSize(newSrc);
+
         chain()
-          .updateAttributes("picture", { ...next, ...size })
+          .updateAttributes("picture", { src: newSrc, alt: newAlt, ...size })
           .run();
       },
     });
   };
+
   const editVideo = () => {
     const video: Record<string, string | undefined> = now.video ? editor.getAttributes("video") : {};
     const { src, poster, "aria-label": label } = video;
+
     openPanel({
       id: "note-video",
       title: text.video,
@@ -160,24 +199,35 @@ function Tools({ editor }: { editor: Editor }) {
         { name: "label", label: text.videoLabel, value: label ?? "", required: true },
       ],
       onSave: async (values) => {
-        const cover = String(values.poster);
-        const next = {
+        const newPoster = String(values.poster);
+        const size = await pictureSize(newPoster);
+        const attrs = {
           src: String(values.src).trim(),
-          poster: cover,
+          poster: newPoster,
           "aria-label": String(values.label),
-          ...(await pictureSize(cover)),
+          ...size,
         };
-        if (now.video) chain().updateAttributes("video", next).run();
-        else insertBlock(editor, { type: "video", attrs: next });
+
+        if (now.video) {
+          chain().updateAttributes("video", attrs).run();
+        } else {
+          insertBlock(editor, { type: "video", attrs });
+        }
       },
     });
   };
+
   const addColumn = () => {
     const { to } = editor.state.selection;
     const depth = columnDepth(editor, to);
-    if (depth > 0) chain().insertContentAt(editor.state.doc.resolve(to).after(depth), emptyColumn).run();
+    if (depth === 0) return;
+
+    const afterColumn = editor.state.doc.resolve(to).after(depth);
+
+    chain().insertContentAt(afterColumn, emptyColumn).run();
   };
-  const addDrawing = () =>
+
+  const addDrawing = () => {
     openPanel({
       id: "note-drawing",
       title: text.drawing,
@@ -188,14 +238,18 @@ function Tools({ editor }: { editor: Editor }) {
       ],
       onSave: ({ code, label, caption }) => {
         const html = drawingHtml({ code: String(code), label: String(label), caption: String(caption ?? "") });
+
         insertBlock(editor, { type: "locked", attrs: { html } });
       },
     });
-  const addCallout = () =>
-    insertBlock(editor, {
-      type: "callout",
-      content: [{ type: "calloutTitle", content: [{ type: "text", text: text.calloutTitle }] }, { type: "paragraph" }],
-    });
+  };
+
+  const addCallout = () => {
+    const title: JSONContent = { type: "calloutTitle", content: [{ type: "text", text: text.calloutTitle }] };
+
+    insertBlock(editor, { type: "callout", content: [title, { type: "paragraph" }] });
+  };
+
   const addTable = () => {
     insertBlock(editor, { type: "paragraph" });
     chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
@@ -297,42 +351,54 @@ export function RichText({ label, html, onChange }: RichTextProps) {
   const [problem, setProblem] = useState("");
 
   const addFiles = (editor: Editor, files: FileList | undefined, at?: number) => {
-    const file = [...(files ?? [])].find(({ type }) => type.startsWith("image/"));
+    const file = Array.from(files ?? []).find(({ type }) => type.startsWith("image/"));
     if (!file) return false;
+
     setProblem("");
     upload(file).then(({ image, problem = "" }) => {
       setProblem(problem);
       if (image) insertPicture(editor, image.id, "", at);
     });
+
     return true;
   };
 
   const editor: Editor | null = useEditor({
     immediatelyRender: false,
     extensions: noteExtensions,
-    content: toEditor(html),
+    content: toEditorHtml(html),
     editorProps: {
-      attributes: { class: "prose min-h-80 outline-none", role: "textbox", "aria-multiline": "true", "aria-label": label },
-      handlePaste: (_view, event) => Boolean(editor && addFiles(editor, event.clipboardData?.files)),
-      handleDrop: (view, event) =>
-        Boolean(
-          editor &&
-            addFiles(
-              editor,
-              event.dataTransfer?.files,
-              view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos,
-            ),
-        ),
+      attributes: {
+        class: "prose min-h-80 outline-none",
+        role: "textbox",
+        "aria-multiline": "true",
+        "aria-label": label,
+      },
+      handlePaste: (_view, event) => {
+        if (!editor) return false;
+
+        return addFiles(editor, event.clipboardData?.files);
+      },
+      handleDrop: (view, event) => {
+        if (!editor) return false;
+
+        const dropped = view.posAtCoords({ left: event.clientX, top: event.clientY });
+
+        return addFiles(editor, event.dataTransfer?.files, dropped?.pos);
+      },
     },
     // A text that would come out with something missing is only shown
     onCreate: ({ editor }) => {
       // The browser looks for the section of the address before it is there, and the text pushes it down
       if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
-      if (!html || sameContent(html, toSite(editor.getHTML()))) return;
+
+      const isComplete = !html || hasSameContent(html, toSiteHtml(editor.getHTML()));
+      if (isComplete) return;
+
       editor.setEditable(false);
       setLocked(true);
     },
-    onUpdate: ({ editor }) => onChange(toSite(editor.getHTML())),
+    onUpdate: ({ editor }) => onChange(toSiteHtml(editor.getHTML())),
   });
 
   return (

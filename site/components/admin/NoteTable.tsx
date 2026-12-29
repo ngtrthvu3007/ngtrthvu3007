@@ -1,16 +1,19 @@
 "use client";
 import { DeleteOutlined, ExportOutlined, MoreOutlined, StopOutlined } from "@ant-design/icons";
-import { Alert, Table, Tag } from "antd";
+import { Alert, type MenuProps, Table, type TableColumnsType, Tag } from "antd";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { adminMessages } from "@/constants/adminMessages";
+import { adminPath } from "@/constants/adminPath";
 import { useCatalogs } from "@/hooks/admin";
-import { takeNote } from "@/lib/noteActions";
+import { withdrawNote } from "@/lib/noteActions";
+import type { Item } from "@/types/item";
 import type { NoteStatus, PlainNote } from "@/types/note";
-import { topicsIn } from "@/utils/note";
-import { notePath } from "@/utils/paths";
-import { fill, matches } from "@/utils/text";
+import { findTopics } from "@/utils/note";
+import { toOptions } from "@/utils/object";
+import { notePath } from "@/utils/page";
+import { fillText, matchesQuery } from "@/utils/text";
 import { ActionMenu } from "./ActionMenu";
 import { useDraft } from "./DraftProvider";
 import { SearchBox } from "./SearchBox";
@@ -19,30 +22,133 @@ const { list, menu, notes: text, common, save } = adminMessages;
 
 export type NoteRow = PlainNote & { status: NoteStatus; etag?: string };
 
-const statuses = Object.entries(text.statuses).map(([value, label]) => ({ value, text: label }));
+const statusFilters = toOptions(text.statuses).map(({ value, label }) => ({ value, text: label }));
+
+const statusColors: Record<NoteStatus, string | undefined> = {
+  live: "success",
+  changed: "warning",
+  draft: undefined,
+};
+
+function toTopicFilter({ id, label }: Item) {
+  return { value: id, text: label };
+}
 
 export function NoteTable({ rows }: { rows: NoteRow[] }) {
   const router = useRouter();
   const { master } = useDraft();
-  const { byCatalog } = useCatalogs();
+  const { groupByCatalog } = useCatalogs();
   const [query, setQuery] = useState("");
   const [problem, setProblem] = useState("");
-  const labelsOf = ({ tags }: NoteRow) => topicsIn(master, tags).map(({ label }) => label);
-  const shown = rows.filter((row) => matches(query, [row.title, row.slug, row.summary, ...labelsOf(row)]));
-  // Topics in their catalog, once there is more than one
-  const catalogs = byCatalog(master.topics.items).filter(({ items }) => items.length);
-  const topics = catalogs.map(({ id = "", label, items }) => ({
-    text: label,
-    value: `catalog-${id}`,
-    children: items.map((topic) => ({ text: topic.label, value: topic.id })),
-  }));
 
-  const take = async ({ slug, title, etag }: NoteRow, remove: boolean) => {
-    if (!window.confirm(fill(remove ? text.removeAsk : text.takeDownAsk, { name: title }))) return;
-    const result = await takeNote(slug, etag, remove).catch(() => ({ problem: save.failed }));
+  const topicLabels = ({ tags }: NoteRow) => findTopics(master, tags).map(({ label }) => label);
+
+  const shown = rows.filter((row) => {
+    const texts = [row.title, row.slug, row.summary].concat(topicLabels(row));
+
+    return matchesQuery(query, texts);
+  });
+
+  // Topics in their catalog, once there is more than one
+  const catalogs = groupByCatalog(master.topics.items).filter(({ items }) => items.length > 0);
+  const catalogFilters = catalogs.map(({ id = "", label, items }) => ({
+    value: `catalog-${id}`,
+    text: label,
+    children: items.map(toTopicFilter),
+  }));
+  const plainFilters = catalogs.flatMap(({ items }) => items).map(toTopicFilter);
+  const topicFilters = catalogs.length > 1 ? catalogFilters : plainFilters;
+
+  // Takes the note off the site, or deletes it with its draft
+  const withdraw = async ({ slug, title, etag }: NoteRow, remove: boolean) => {
+    const question = remove ? text.removeAsk : text.takeDownAsk;
+    if (!window.confirm(fillText(question, { name: title }))) return;
+
+    const result = await withdrawNote(slug, etag, remove).catch(() => ({ problem: save.failed }));
+
     setProblem(result.problem ?? "");
     router.refresh();
   };
+
+  const rowMenu = (row: NoteRow): MenuProps["items"] => {
+    const isDraft = row.status === "draft";
+
+    return [
+      {
+        key: "open",
+        icon: <ExportOutlined />,
+        label: common.open,
+        disabled: isDraft,
+        onClick: () => window.open(notePath(row.slug)),
+      },
+      {
+        key: "take",
+        icon: <StopOutlined />,
+        label: text.takeDown,
+        disabled: isDraft,
+        onClick: () => withdraw(row, false),
+      },
+      { type: "divider" },
+      {
+        key: "remove",
+        icon: <DeleteOutlined />,
+        label: menu.remove,
+        danger: true,
+        onClick: () => withdraw(row, true),
+      },
+    ];
+  };
+
+  const columns: TableColumnsType<NoteRow> = [
+    {
+      title: text.heading,
+      dataIndex: "title",
+      sorter: (a, b) => a.title.localeCompare(b.title),
+      render: (title: string, { slug, pinned }) => (
+        <div className="max-w-md min-w-56 whitespace-normal">
+          <Link href={`${adminPath}notes/${slug}/`} className="font-medium wrap-anywhere hover:underline">
+            {title}
+          </Link>
+          {pinned && <Tag className="ms-2">{text.pinnedShort}</Tag>}
+        </div>
+      ),
+    },
+    {
+      title: text.topics,
+      key: "topics",
+      filters: topicFilters,
+      filterMode: "tree",
+      filterSearch: true,
+      onFilter: (value, { tags }) => tags.includes(String(value)),
+      render: (_, row) => <span className="text-muted-foreground">{topicLabels(row).join(", ")}</span>,
+    },
+    {
+      title: text.status,
+      dataIndex: "status",
+      filters: statusFilters,
+      onFilter: (value, { status }) => status === value,
+      render: (status: NoteStatus) => <Tag color={statusColors[status]}>{text.statuses[status]}</Tag>,
+    },
+    {
+      title: text.date,
+      dataIndex: "date",
+      defaultSortOrder: "descend",
+      sorter: (a, b) => a.date.localeCompare(b.date),
+      render: (date: string) => <span className="font-mono text-tiny">{date}</span>,
+    },
+    {
+      key: "menu",
+      align: "end",
+      render: (_, row) => (
+        <ActionMenu
+          id={`note-${row.slug}`}
+          icon={<MoreOutlined />}
+          aria-label={fillText(menu.options, { name: row.title })}
+          items={rowMenu(row)}
+        />
+      ),
+    },
+  ];
 
   return (
     <div>
@@ -60,85 +166,9 @@ export function NoteTable({ rows }: { rows: NoteRow[] }) {
           defaultPageSize: 20,
           hideOnSinglePage: true,
           showSizeChanger: false,
-          showTotal: (count) => fill(text.count, { count }),
+          showTotal: (count) => fillText(text.count, { count }),
         }}
-        columns={[
-          {
-            title: text.heading,
-            dataIndex: "title",
-            sorter: (a, b) => a.title.localeCompare(b.title),
-            render: (title: string, { slug, pinned }) => (
-              <div className="max-w-md min-w-56 whitespace-normal">
-                <Link href={`/admin/notes/${slug}/`} className="font-medium wrap-anywhere hover:underline">
-                  {title}
-                </Link>
-                {pinned && <Tag className="ms-2">{text.pinnedShort}</Tag>}
-              </div>
-            ),
-          },
-          {
-            title: text.topics,
-            key: "topics",
-            filters: topics.length > 1 ? topics : topics.flatMap(({ children }) => children),
-            filterMode: "tree",
-            filterSearch: true,
-            onFilter: (value, { tags }) => tags.includes(String(value)),
-            render: (_, row) => <span className="text-muted-foreground">{labelsOf(row).join(", ")}</span>,
-          },
-          {
-            title: text.status,
-            dataIndex: "status",
-            filters: statuses,
-            onFilter: (value, { status }) => status === value,
-            render: (status: NoteStatus) => (
-              <Tag color={status === "live" ? "success" : status === "changed" ? "warning" : undefined}>
-                {text.statuses[status]}
-              </Tag>
-            ),
-          },
-          {
-            title: text.date,
-            dataIndex: "date",
-            defaultSortOrder: "descend",
-            sorter: (a, b) => a.date.localeCompare(b.date),
-            render: (date: string) => <span className="font-mono text-tiny">{date}</span>,
-          },
-          {
-            key: "menu",
-            align: "end",
-            render: (_, row) => (
-              <ActionMenu
-                id={`note-${row.slug}`}
-                icon={<MoreOutlined />}
-                aria-label={fill(menu.options, { name: row.title })}
-                items={[
-                  {
-                    key: "open",
-                    icon: <ExportOutlined />,
-                    label: common.open,
-                    disabled: row.status === "draft",
-                    onClick: () => window.open(notePath(row.slug)),
-                  },
-                  {
-                    key: "take",
-                    icon: <StopOutlined />,
-                    label: text.takeDown,
-                    disabled: row.status === "draft",
-                    onClick: () => take(row, false),
-                  },
-                  { type: "divider" },
-                  {
-                    key: "remove",
-                    icon: <DeleteOutlined />,
-                    label: menu.remove,
-                    danger: true,
-                    onClick: () => take(row, true),
-                  },
-                ]}
-              />
-            ),
-          },
-        ]}
+        columns={columns}
       />
     </div>
   );
