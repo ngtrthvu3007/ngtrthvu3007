@@ -10,7 +10,9 @@ const { master: text } = adminMessages;
 const { nav } = messages;
 const { closing, building, soon } = messages.projects;
 
-const links: { label: string; href: string; external?: boolean; icon?: string }[] = [
+type Link = { label: string; href: string; external?: boolean; icon?: string };
+
+const links: Link[] = [
   { label: nav.projects, href: "/#projects" },
   { label: nav.writing, href: site.writing },
   { label: nav.contact, href: "#contact" },
@@ -24,6 +26,30 @@ const links: { label: string; href: string; external?: boolean; icon?: string }[
   { label: "local-console", href: `${site.github}/local-console`, external: true, icon: "local-console" },
 ];
 
+function toLinkItem({ label, href, external, icon }: Link) {
+  return { id: label, label, detail: href, external, icon };
+}
+
+const stageIds = ["released", "beta", "building", "soon"];
+
+const toolIcons = tools
+  .filter(({ icon }) => icon)
+  .map(({ id, icon }) => ({ id, label: id, file: icon }));
+
+const projectIcons = originalProjects.map(({ name }) => ({
+  id: name,
+  label: name,
+  file: `/projects/${name}.svg`,
+}));
+
+const stageIcons = stageIds.map((id) => ({
+  id,
+  label: id,
+  file: `/stages/${id}.svg`,
+}));
+
+const kindIds = ["app", "package", "tool", "infrastructure", "experiment"] as const;
+
 // One entry is one kind of master data. The rest of the admin points at items by id.
 export const masterData = {
   links: {
@@ -32,7 +58,7 @@ export const masterData = {
     external: true,
     icon: true,
     version: true,
-    items: links.map(({ href, ...link }) => ({ ...link, id: link.label, detail: href })),
+    items: links.map(toLinkItem),
   },
   // One logo, so this is a form and not a list
   logo: { label: text.logo, items: [{ id: "logo", label: site.logo.name, detail: site.logo.ending }] },
@@ -41,15 +67,17 @@ export const masterData = {
     detail: { label: text.certificateLink, required: true, link: true },
     picture: true,
     short: true,
-    items: certificates.map(({ href, ...certificate }) => ({ ...certificate, detail: href })),
+    items: certificates.map((certificate) => ({
+      id: certificate.id,
+      label: certificate.label,
+      short: certificate.short,
+      picture: certificate.picture,
+      detail: certificate.href,
+    })),
   },
   icons: {
     label: text.icons,
-    items: [
-      ...tools.flatMap(({ id, icon }) => (icon ? [{ id, label: id, file: icon }] : [])),
-      ...originalProjects.map(({ name }) => ({ id: name, label: name, file: `/projects/${name}.svg` })),
-      ...["released", "beta", "building", "soon"].map((id) => ({ id, label: id, file: `/stages/${id}.svg` })),
-    ],
+    items: [toolIcons, projectIcons, stageIcons].flat(),
   },
   // The files in public/, read by the panel layout. They have a page of their own instead of a tab.
   images: { label: adminMessages.images.title, items: [] },
@@ -82,7 +110,7 @@ export const masterData = {
   kinds: {
     label: text.kinds,
     detail: { label: text.closing },
-    items: (["app", "package", "tool", "infrastructure", "experiment"] as const).map((id) => ({
+    items: kindIds.map((id) => ({
       id,
       label: id,
       detail: closing[id],

@@ -2,15 +2,37 @@ import { masterData } from "@/constants/masterData";
 import type { Item } from "@/types/item";
 import type { PickedLink } from "@/types/layout";
 import type { MasterData, MasterKey } from "@/types/masterData";
+import { indexById } from "./items";
 
-export const isMasterTab = (key: string): key is MasterKey => key !== "images" && Object.hasOwn(masterData, key);
+export function isMasterTab(key: string): key is MasterKey {
+  return key !== "images" && Object.hasOwn(masterData, key);
+}
 
 // Only the store of icons holds files. The id of a picture is its address already.
-export const fileIn = ({ icons }: MasterData, { file, icon, picture }: Pick<Item, "file" | "icon" | "picture">) =>
-  file ?? icons.items.find(({ id }) => id === icon)?.file ?? picture;
+export function findImageFile(
+  { icons }: MasterData,
+  { file, icon, picture }: Pick<Item, "file" | "icon" | "picture">,
+) {
+  const iconItem = icons.items.find(({ id }) => id === icon);
 
-export const linksIn = ({ links }: MasterData, picked: PickedLink[]) =>
-  picked.flatMap(({ id, hidden }) => links.items.filter((link) => link.id === id).map((link) => ({ ...link, hidden })));
+  return file ?? iconItem?.file ?? picture;
+}
 
-export const toolsOf = (master: MasterData) =>
-  master.tools.items.map((tool) => ({ id: tool.id, label: tool.label, icon: fileIn(master, tool) }));
+// In the order they were picked. A link that was deleted is left out.
+export function findLinks({ links }: MasterData, picked: PickedLink[]) {
+  const linksById = indexById(links.items);
+
+  return picked.flatMap(({ id, hidden }) => {
+    const link = linksById.get(id);
+
+    return link ? [{ ...link, hidden }] : [];
+  });
+}
+
+export function listTools(master: MasterData) {
+  return master.tools.items.map((tool) => ({
+    id: tool.id,
+    label: tool.label,
+    icon: findImageFile(master, tool),
+  }));
+}

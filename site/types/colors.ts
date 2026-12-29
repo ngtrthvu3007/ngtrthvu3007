@@ -1,12 +1,12 @@
-import type { antdNames } from "@/constants/colors";
+import type { antdNames, shadedIds } from "@/constants/colors";
 
 export type Mode = "light" | "dark";
 export type Area = "public" | "admin";
 export type Source = Area | "original";
 
 export type ColorId = keyof typeof antdNames;
+export type ShadedId = (typeof shadedIds)[number];
 export type Colors = Record<ColorId, string>;
-export type Rgb = [red: number, green: number, blue: number];
 export type ReadRule = { on: ColorId[]; least: number };
 export type Palette = Record<Mode, Colors>;
 

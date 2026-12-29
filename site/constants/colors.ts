@@ -1,7 +1,7 @@
 import { tokens } from "@/tw-fuse/theme";
-import type { ColorId, Colors, Mode, Palette, ReadRule, Source } from "@/types/colors";
+import type { ColorId, Colors, Mode, Palette, ReadRule, ShadedId, Source } from "@/types/colors";
 import { keysOf } from "@/utils/object";
-import { kebab } from "@/utils/text";
+import { toKebabCase } from "@/utils/text";
 
 // Every colour token: its name is its --fuse-* variable, the list holds the antd tokens that carry the same colour
 export const antdNames = {
@@ -67,47 +67,75 @@ export const colorGroups = {
   warning: ["warning", "warning-foreground", "warning-hover", "warning-active", "warning-subtle"],
   accent: ["accent-soft"],
 } satisfies Record<string, ColorId[]>;
+
 export const colorIds = keysOf(antdNames);
+export const shadedIds = ["primary", "danger", "success", "warning"] as const;
+
 export const modes: Mode[] = ["light", "dark"];
 export const sourceModes: Record<Source, Mode[]> = { public: ["light"], admin: modes, original: modes };
 
-const original = (mode: Mode) =>
-  ({
-    ...Object.fromEntries(
-      Object.entries(tokens[mode].color).flatMap(([name, value]) =>
-        typeof value === "string"
-          ? [[kebab(name), value]]
-          : Object.entries(value).map(([part, color]) => [part === "DEFAULT" ? name : `${name}-${part}`, color]),
-      ),
-    ),
-    "accent-soft": "#8b9bb0", // --fuse-accent-soft in app/globals.css
-  }) as Colors;
-export const originalPalette: Palette = { light: original("light"), dark: original("dark") };
+// The same as --fuse-accent-soft in app/globals.css
+const accentSoft = "#8b9bb0";
 
-// A filled button or tag: its colour is read on the page, its text on the colour
-const filledRules = (id: "primary" | "danger" | "success" | "warning"): Partial<Record<ColorId, ReadRule>> => {
-  const colour: ReadRule = { on: ["background", "surface", `${id}-subtle`], least: 4.5 };
-  const text: ReadRule = { on: [id, `${id}-hover`, `${id}-active`], least: 4.5 };
-  return { [id]: colour, [`${id}-foreground`]: text };
+// The theme holds "border" as one colour, and "primary" as a group: primary.DEFAULT, primary.hover
+function toColorPairs([name, value]: [string, string | Record<string, string>]) {
+  if (typeof value === "string") return [[toKebabCase(name), value]];
+
+  return Object.entries(value).map(([part, color]) => {
+    const id = part === "DEFAULT" ? name : `${name}-${part}`;
+
+    return [id, color];
+  });
+}
+
+function readThemeColors(mode: Mode): Colors {
+  const pairs = Object.entries(tokens[mode].color).flatMap(toColorPairs);
+
+  return { ...Object.fromEntries(pairs), "accent-soft": accentSoft };
+}
+
+export const originalPalette: Palette = {
+  light: readThemeColors("light"),
+  dark: readThemeColors("dark"),
 };
-// What each colour is read on, and the least contrast it needs there: 4.5 for text, 3 for edges
+
+// WCAG AA
+const least = { text: 4.5, edge: 3 };
+
+const onPage: ColorId[] = ["background", "surface"];
+
+// The colour of a filled button or tag, read on the page
+function filledRule(id: ShadedId): ReadRule {
+  return { on: ["background", "surface", `${id}-subtle`], least: least.text };
+}
+
+// The text on that button or tag
+function filledTextRule(id: ShadedId): ReadRule {
+  return { on: [id, `${id}-hover`, `${id}-active`], least: least.text };
+}
+
+// What each colour is read on, and the least contrast it needs there
 export const readOn: Partial<Record<ColorId, ReadRule>> = {
-  foreground: { on: ["background", "surface", "primary-subtle"], least: 4.5 },
-  "muted-foreground": { on: ["background", "surface"], least: 4.5 },
-  input: { on: ["background", "surface"], least: 3 },
-  ring: { on: ["background", "surface"], least: 3 },
-  ...filledRules("primary"),
-  ...filledRules("danger"),
-  ...filledRules("success"),
-  ...filledRules("warning"),
+  foreground: { on: ["background", "surface", "primary-subtle"], least: least.text },
+  "muted-foreground": { on: onPage, least: least.text },
+  input: { on: onPage, least: least.edge },
+  ring: { on: onPage, least: least.edge },
+  primary: filledRule("primary"),
+  "primary-foreground": filledTextRule("primary"),
+  danger: filledRule("danger"),
+  "danger-foreground": filledTextRule("danger"),
+  success: filledRule("success"),
+  "success-foreground": filledTextRule("success"),
+  warning: filledRule("warning"),
+  "warning-foreground": filledTextRule("warning"),
 };
 
-// The point where black text and white text have the same contrast
-export const lightFrom = 0.179;
 export const textOn = { light: "#161616", dark: "#ffffff" };
-// How much of the strong colour goes into each shade, and how much of the colour goes into the surface behind it
-export const shadeShares = { hover: 0.25, active: 0.45 };
+
+// Percent: how much of the strong colour goes into each shade, and how much of the colour into the surface behind it
+export const shadeShares = { hover: 25, active: 45 };
+
 export const shadeMix = {
-  light: { strong: "#000000", tint: 0.1 },
-  dark: { strong: "#ffffff", tint: 0.15 },
+  light: { strong: "#000000", tint: 10 },
+  dark: { strong: "#ffffff", tint: 15 },
 } satisfies Record<Mode, { strong: string; tint: number }>;

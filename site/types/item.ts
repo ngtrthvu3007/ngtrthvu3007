@@ -41,6 +41,7 @@ export type Item = {
   catalog?: string;
   href?: string;
   hidden?: boolean;
+  // Cannot be hidden or deleted
   fixed?: boolean;
   fields?: Field[];
 };

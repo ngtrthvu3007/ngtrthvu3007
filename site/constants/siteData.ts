@@ -1,6 +1,7 @@
 import type { Block, Row } from "@/types/layout";
 import type { Entry } from "@/types/project";
 import type { SiteData } from "@/types/site";
+import { makeHomePage, makeWritingPage } from "@/utils/page";
 import { originalPalette } from "./colors";
 import { certificates, stack, toolsDisplay } from "./content";
 import { masterData } from "./masterData";
@@ -10,13 +11,14 @@ import { siteSeo } from "./seo";
 
 const { announcements, contact, footer, intro, nav, profile, projects, writing } = messages;
 
-const links = (id: string, name: string, direction: "row" | "column", labels: string[]): Block => ({
-  id,
-  kind: "links",
-  values: { name, direction },
-  links: labels.map((label) => ({ id: label })),
-});
-const noTools = { tools: [], toolsDisplay: "icon-label" };
+function makeLinks(id: string, name: string, direction: "row" | "column", labels: string[]): Block {
+  return {
+    id,
+    kind: "links",
+    values: { name, direction },
+    links: labels.map((label) => ({ id: label })),
+  };
+}
 
 const rows: Row[] = [
   {
@@ -27,7 +29,7 @@ const rows: Row[] = [
     level: "center",
     columns: [
       [{ id: "logo", kind: "logo", values: { home: true } }],
-      [links("header-links", nav.label, "row", [nav.projects, nav.writing, nav.contact])],
+      [makeLinks("header-links", nav.label, "row", [nav.projects, nav.writing, nav.contact])],
     ],
   },
   { id: "page", name: "Page", widths: "1", columns: [[{ id: "content", kind: "content", values: {} }]] },
@@ -56,13 +58,13 @@ const rows: Row[] = [
         { id: "built-with", kind: "builtWith", values: { text: footer.builtWith }, links: [{ id: "tw-fuse" }] },
         { id: "copyright", kind: "text", values: { text: footer.copyright, look: "small" } },
       ],
-      [links("site-links", footer.siteLabel, "column", [nav.projects, nav.writing, nav.rss])],
-      [links("profile-links", footer.profilesLabel, "column", [nav.github, nav.linkedin, nav.cv])],
+      [makeLinks("site-links", footer.siteLabel, "column", [nav.projects, nav.writing, nav.rss])],
+      [makeLinks("profile-links", footer.profilesLabel, "column", [nav.github, nav.linkedin, nav.cv])],
     ],
   },
 ];
 
-const home: Entry[] = [
+const homeSections: Entry[] = [
   {
     id: "intro",
     values: {
@@ -75,16 +77,25 @@ const home: Entry[] = [
       toolsDisplay: toolsDisplay.intro,
     },
   },
-  { id: "projects", values: { title: projects.title, tools: [], toolsDisplay: toolsDisplay.projects } },
-  { id: "announcements", values: { title: announcements.title, count: "5", ...noTools } },
-  { id: "writing", values: { title: writing.title, count: "4", ...noTools } },
+  {
+    id: "projects",
+    values: { title: projects.title, tools: [], toolsDisplay: toolsDisplay.projects },
+  },
+  {
+    id: "announcements",
+    values: { title: announcements.title, count: "5", tools: [], toolsDisplay: "icon-label" },
+  },
+  {
+    id: "writing",
+    values: { title: writing.title, count: "4", tools: [], toolsDisplay: "icon-label" },
+  },
 ];
 
 // The first state of the site, until something is saved
 export const siteData: SiteData = {
   master: masterData,
   rows,
-  home,
+  pages: [makeHomePage(homeSections), makeWritingPage(writing.title, writing.headline, writing.lead)],
   projects: firstProjects,
   writing: { search: true, filter: true, sorter: true, sort: "newest", pageSize: "10" },
   colors: { draft: originalPalette, public: originalPalette, admin: originalPalette },

@@ -11,12 +11,18 @@ export type NoteSort = "newest" | "oldest";
 // The list on the Writing page
 export type WritingSettings = { search: boolean; filter: boolean; sorter: boolean; sort: NoteSort; pageSize: string };
 type PaletteKey = "draft" | "public" | "admin";
-type Pages = { rows: Row[]; home: Entry[]; projects: Project[]; writing: WritingSettings; seo: SeoData };
-export type SiteData = Pages & { master: MasterData; colors: Record<PaletteKey, Palette> };
+// The id is also the address: /about/ for "about". Only Home has another one, "/".
+export type Page = { id: string; name: string; hidden?: boolean; rows: Row[] };
+// The rows here are the ones of Layout, around every page
+type Parts = { rows: Row[]; pages: Page[]; projects: Project[]; writing: WritingSettings; seo: SeoData };
+export type SiteData = Parts & { master: MasterData; colors: Record<PaletteKey, Palette> };
 // What goes to S3: the items without the settings of their lists, and only the changed colours
-export type SavedSite = Pages & {
+export type SavedSite = Parts & {
   master: Partial<Record<MasterKey, Item[]>>;
   colors: Partial<Record<PaletteKey, PaletteChanges>>;
 };
+
+// A file from before Home was a page
+export type OldSite = Omit<SavedSite, "pages"> & { home: Entry[] };
 
 export type DraftState = { data: SiteData; etag?: string; published: boolean; problem?: string };
