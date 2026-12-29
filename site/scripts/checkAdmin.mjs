@@ -270,10 +270,17 @@ describe("Screens", { concurrency: true }, () => {
       assert.equal((await open(screen, site.githubId)).status, 200);
     }),
   );
+  // Next wants a hash of these headers in the address, as a browser sends it, and answers with it when it is missing.
+  // Amplify sends that answer to /admin/, so only the hash is used.
+  const askAlone = async (screen) => {
+    const first = await client.fetch(adminPath + screen, { headers: pageAlone, redirect: "manual" });
+    const { search } = new URL(first.headers.get("location") ?? "", site.url);
+    return client.fetch(adminPath + screen + search, { headers: pageAlone });
+  };
   // A click in the admin asks for the page alone, and then the layout does not check who asks
   admin.screens.forEach((screen) =>
     test(`/admin/${screen} alone is closed too`, async () => {
-      const response = await client.fetch(adminPath + screen, { headers: pageAlone });
+      const response = await askAlone(screen);
       const text = await response.text();
       assert.ok(response.url.includes(`${adminPath}login/`) || text.includes("NEXT_REDIRECT"), "open to visitors");
     }),
