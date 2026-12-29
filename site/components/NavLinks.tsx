@@ -1,15 +1,9 @@
 import type { Item } from "@/types/item";
 import { Link } from "./antd";
 
-export function NavLinks({
-  links,
-  className = "",
-  linkClassName = "py-2 text-tiny",
-}: {
-  links: Item[];
-  className?: string;
-  linkClassName?: string;
-}) {
+type NavLinksProps = { links: Item[]; className?: string; linkClassName?: string };
+
+export function NavLinks({ links, className = "", linkClassName = "py-2 text-tiny" }: NavLinksProps) {
   return (
     <ul className={`flex flex-wrap gap-x-6 ${className}`}>
       {links.map(({ id, label, detail, external }) => (

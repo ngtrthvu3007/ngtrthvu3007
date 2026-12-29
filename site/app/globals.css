@@ -23,8 +23,8 @@
   }
 }
 @keyframes grow {
-  from {
-    transform: scaleX(0);
+  to {
+    transform: scaleX(1);
   }
 }
 
@@ -35,6 +35,12 @@
   /* Folding a long list in the admin must not move the page sideways */
   html:has(.ant-layout-sider) {
     scrollbar-gutter: stable;
+  }
+  /* A black icon on the dark admin. The plate is a shadow, so nothing moves. */
+  :root[data-mode="dark"] img[data-dark-icon] {
+    border-radius: var(--fuse-radius-sm);
+    background: white;
+    box-shadow: 0 0 0 2px white;
   }
   :focus-visible {
     outline: 2px solid var(--fuse-ring);
@@ -90,6 +96,8 @@
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       display: block;
+      /* A page too short to scroll keeps it like this */
+      transform: scaleX(0);
       animation: grow linear both;
       animation-timeline: scroll(root);
     }

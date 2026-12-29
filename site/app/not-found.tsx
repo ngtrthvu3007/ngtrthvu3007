@@ -9,12 +9,13 @@ const { nav, notFound } = messages;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { seo } = await getSiteData();
+
   return { title: `${notFound.title} · ${seo.site.name}` };
 }
 
 export default function NotFound() {
   return (
-    <SiteShell>
+    <SiteShell hasContact={false}>
       <Result
         className="px-0 pt-[clamp(4rem,12vw,7rem)] pb-0"
         classNames={{

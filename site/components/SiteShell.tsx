@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { messages } from "@/constants/messages";
 import { readNotes } from "@/lib/notes";
 import { getSiteData } from "@/lib/siteStore";
+import type { Item } from "@/types/item";
+import type { Row } from "@/types/layout";
 import { paletteCss } from "@/utils/colors";
 import { ScrollEffects } from "./ScrollEffects";
 import { SiteRows } from "./SiteRows";
@@ -10,8 +12,26 @@ import { SiteRows } from "./SiteRows";
 // so it is stopped here. It has to be an inline script: it must listen before the theme library does.
 const lightOnly = `addEventListener("storage",e=>{if(e.key==="tw-fuse-mode")e.stopImmediatePropagation()})`;
 
-export async function SiteShell({ children }: { children: ReactNode }) {
+function removeContact(row: Row): Row {
+  const columns = row.columns.map((blocks) => blocks.filter(({ kind }) => kind !== "contact"));
+
+  return { ...row, columns };
+}
+
+// Without a form on the page, a link to it opens the one on the home page
+function openHomeContact(link: Item): Item {
+  return link.detail === "#contact" ? { ...link, detail: "/#contact" } : link;
+}
+
+type SiteShellProps = { hasContact?: boolean; children: ReactNode };
+
+export async function SiteShell({ hasContact = true, children }: SiteShellProps) {
   const { rows, master, colors } = await getSiteData();
+  const notes = await readNotes();
+
+  const links = { ...master.links, items: master.links.items.map(openHomeContact) };
+  const shownRows = hasContact ? rows : rows.map(removeContact);
+  const shownMaster = hasContact ? master : { ...master, links };
 
   return (
     <>
@@ -23,7 +43,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
         className="fixed -top-20 left-4 z-50 rounded-md bg-foreground px-4 py-3 text-background focus:top-4">
         {messages.nav.skip}
       </a>
-      <SiteRows rows={rows} master={master} notes={await readNotes()}>
+      <SiteRows rows={shownRows} master={shownMaster} notes={notes}>
         <main id="main">{children}</main>
       </SiteRows>
       <ScrollEffects />

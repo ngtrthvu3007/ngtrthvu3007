@@ -12,11 +12,13 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const { seo } = await getSiteData();
+  const isPublic = live && seo.site.live;
+
   return {
     metadataBase: new URL(site.url),
     title: messages.meta.title,
     authors: [{ name: seo.site.person, url: site.url }],
-    robots: live && seo.site.live ? { index: true, follow: true, "max-image-preview": "large" } : { index: false },
+    robots: isPublic ? { index: true, follow: true, "max-image-preview": "large" } : { index: false },
     icons: {
       icon: { url: seo.site.icon },
       apple: { url: "/img/apple-touch-icon.png", sizes: "180x180" },
@@ -27,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export async function generateViewport(): Promise<Viewport> {
   const { colors } = await getSiteData();
+
   return { colorScheme: "light", themeColor: colors.public.light.background };
 }
 
@@ -37,7 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       data-mode="light"
       className={`${geist.variable} ${mono.variable} scroll-pt-8`}
       suppressHydrationWarning>
-      <body className="leading-[1.7] antialiased">
+      <body className="min-h-dvh leading-[1.7] antialiased">
         <FuseProvider>{children}</FuseProvider>
       </body>
     </html>

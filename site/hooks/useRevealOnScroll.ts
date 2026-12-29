@@ -1,16 +1,19 @@
 import { useEffect } from "react";
-import { prefersReducedMotion } from "@/utils/motion";
+import { prefersReducedMotion } from "@/utils/browser";
+
+function markWaiting({ isIntersecting, boundingClientRect, target }: IntersectionObserverEntry) {
+  const isBelow = !isIntersecting && boundingClientRect.top > 0;
+
+  target.toggleAttribute("data-waiting", isBelow);
+}
 
 export function useRevealOnScroll() {
   useEffect(() => {
     if (prefersReducedMotion()) return;
 
     const items = document.querySelectorAll(".rise-in-view");
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(({ isIntersecting, boundingClientRect, target }) => {
-        target.toggleAttribute("data-waiting", !isIntersecting && boundingClientRect.top > 0);
-      });
-    });
+    const observer = new IntersectionObserver((entries) => entries.forEach(markWaiting));
+
     items.forEach((item) => observer.observe(item));
 
     return () => {

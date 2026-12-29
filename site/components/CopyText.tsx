@@ -4,15 +4,9 @@ import { Paragraph } from "./antd";
 
 const { copy, copied } = messages.contact;
 
-export function CopyText({
-  text,
-  className = "",
-  children,
-}: {
-  text: string;
-  className?: string;
-  children?: ReactNode;
-}) {
+type CopyTextProps = { text: string; className?: string; children?: ReactNode };
+
+export function CopyText({ text, className = "", children }: CopyTextProps) {
   return (
     <Paragraph
       copyable={{ text, icon: [`[ ${copy} ]`, `[ ${copied} ]`], tooltips: false }}
