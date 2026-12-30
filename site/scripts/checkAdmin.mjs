@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import { adminPath } from "@/constants/adminPath";
+import { adminData, adminPath } from "@/constants/adminPath";
 import { originalProjects, stack } from "@/constants/content";
 import { patterns } from "@/constants/patterns";
 import { sessionSeconds } from "@/constants/session";
@@ -249,12 +249,10 @@ describe("Session", () => {
   });
 });
 
+// The cookie has another name on a built site than under next dev
+const cookieOf = (id) => ["admin", "__Host-admin"].map((name) => `${name}=${createSession(id, secret)}`).join("; ");
+
 describe("Screens", { concurrency: true }, () => {
-  // The cookie has another name on a built site than under next dev
-  const cookieOf = (id) => ["admin", "__Host-admin"].map((name) => `${name}=${createSession(id, secret)}`).join("; ");
-  const openPage = ["another-screen", { children: ["__PAGE__", {}] }];
-  const tree = ["", { children: ["admin", { children: ["(panel)", { children: openPage }] }] }];
-  const pageAlone = { rsc: "1", "next-router-state-tree": encodeURIComponent(JSON.stringify(tree)) };
   const open = (screen, id) =>
     client.fetch(adminPath + screen, { headers: id ? { cookie: cookieOf(id) } : {}, redirect: "manual" });
   const checkClosed = async (screen, id) => {
@@ -270,24 +268,38 @@ describe("Screens", { concurrency: true }, () => {
       assert.equal((await open(screen, site.githubId)).status, 200);
     }),
   );
-  // Next wants a hash of these headers in the address, as a browser sends it, and answers with it when it is missing.
-  // Amplify sends that answer to /admin/, so only the hash is used.
-  const askAlone = async (screen) => {
-    const first = await client.fetch(adminPath + screen, { headers: pageAlone, redirect: "manual" });
-    const { search } = new URL(first.headers.get("location") ?? "", site.url);
-    return client.fetch(adminPath + screen + search, { headers: pageAlone });
-  };
-  // A click in the admin asks for the page alone, and then the layout does not check who asks
-  admin.screens.forEach((screen) =>
-    test(`/admin/${screen} alone is closed too`, async () => {
-      const response = await askAlone(screen);
-      const text = await response.text();
-      assert.ok(response.url.includes(`${adminPath}login/`) || text.includes("NEXT_REDIRECT"), "open to visitors");
+});
+
+// The browser asks for everything here, so this is what has to be closed
+describe("Data of the admin", () => {
+  const ask = (part, id) => client.fetch(`${adminData}${part}/`, { headers: id ? { cookie: cookieOf(id) } : {} });
+
+  admin.parts.forEach((part) =>
+    test(`${part} is for the owner only`, async () => {
+      for (const id of [undefined, site.githubId + 1]) {
+        const response = await ask(part, id);
+        assert.equal(response.status, 401, `open to ${id ? "another account" : "visitors"}`);
+        assert.equal(await response.text(), "");
+      }
+      const response = await ask(part, site.githubId);
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get("cache-control"), "no-store");
     }),
   );
-  admin.missingScreens.forEach((screen) =>
-    test(`/admin/${screen} does not exist`, async () => assert.equal((await open(screen, site.githubId)).status, 404)),
-  );
+  test("a part that does not exist", async () => {
+    assert.equal((await ask("no-such-part")).status, 401);
+    assert.equal((await ask("no-such-part", site.githubId)).status, 404);
+  });
+  test("the texts of the notes come later", async () => {
+    const { notes } = await (await ask("start", site.githubId)).json();
+    const bodies = notes.flatMap(([, { draft, live }]) => [draft?.body, live?.body]).filter(Boolean);
+    assert.ok(notes.length);
+    assert.deepEqual(bodies, []);
+  });
+  test("a closed answer does not name the address of the admin", async () => {
+    const response = await ask("start");
+    assert.ok(!JSON.stringify([...response.headers]).includes(adminPath));
+  });
 });
 
 describe("A hidden address of the admin", { skip: adminPath === "/admin/" && "it is /admin/ here" }, () => {

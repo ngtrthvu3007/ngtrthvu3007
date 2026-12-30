@@ -38,7 +38,7 @@ export const admin = {
     "master/topics/",
     "master/stages/",
   ],
-  missingScreens: ["pages/no-such-page/", "projects/no-such-project/", "master/no-such-type/", "master/images/"],
+  parts: ["start", "notes", "releases"],
 };
 
 // What the rules of the admin must accept and refuse
