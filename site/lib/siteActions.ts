@@ -3,14 +3,18 @@ import { revalidatePath } from "next/cache";
 import { adminMessages } from "@/constants/adminMessages";
 import type { SaveResult } from "@/types/site";
 import { hasRequired, isSavedSite } from "@/utils/check";
+import { unpack } from "@/utils/pack";
 import { isAdmin } from "./auth";
 import { findSaveProblem } from "./saveProblem";
 import { copyDraftToLive, writeDraft } from "./siteStore";
 
 const { save: text } = adminMessages;
 
-export async function saveDraft(site: unknown, etag?: string): Promise<SaveResult> {
+export async function saveDraft(packedSite: string, etag?: string): Promise<SaveResult> {
   if (!(await isAdmin())) return { problem: text.signedOut };
+
+  const site = unpack(packedSite);
+
   if (!isSavedSite(site)) return { problem: text.broken };
   if (!hasRequired(site)) return { problem: text.required };
 

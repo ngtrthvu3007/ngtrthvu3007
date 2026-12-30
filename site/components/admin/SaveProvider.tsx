@@ -4,6 +4,7 @@ import { createContext, type ReactNode, useContext, useEffect, useState } from "
 import { adminMessages } from "@/constants/adminMessages";
 import { publishDraft, saveDraft } from "@/lib/siteActions";
 import type { DraftState } from "@/types/site";
+import { pack } from "@/utils/pack";
 import { toSavedSite } from "@/utils/siteData";
 import { useColors } from "./ColorsProvider";
 import { useDraft } from "./DraftProvider";
@@ -48,7 +49,7 @@ export function SaveProvider({ state, children }: { state: Omit<DraftState, "dat
   const save = async () => {
     if (!changed) return { etag: saved.etag };
 
-    const result = await saveDraft(site, saved.etag);
+    const result = await saveDraft(pack(site), saved.etag);
     if (!result.problem) setSaved({ json, etag: result.etag, published: false });
 
     return result;

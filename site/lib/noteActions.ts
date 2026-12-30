@@ -4,6 +4,7 @@ import { adminMessages } from "@/constants/adminMessages";
 import type { NoteData, NoteFile, NoteOrigin, NoteResult } from "@/types/note";
 import { canPublish, isNoteData } from "@/utils/check";
 import { countMinutes, today } from "@/utils/note";
+import { unpack } from "@/utils/pack";
 import { slugOf } from "@/utils/slug";
 import { isAdmin } from "./auth";
 import { readNoteFiles, writeNote } from "./notes";
@@ -34,9 +35,17 @@ function findUpdated(note: NoteData, live?: NoteData) {
   return hasSameText(live, note) ? live.updated : today();
 }
 
-export async function saveNote(slug: string, note: unknown, from: NoteOrigin, publish: boolean): Promise<NoteResult> {
+export async function saveNote(
+  slug: string,
+  packedNote: string,
+  from: NoteOrigin,
+  publish: boolean,
+): Promise<NoteResult> {
   if (!(await isAdmin())) return { problem: save.signedOut };
   if (!bucket) return { problem: save.noBucket };
+
+  const note = unpack(packedNote);
+
   if (!isNoteData(note)) return { problem: save.broken };
 
   const hasAddress = slug !== "" && slug === slugOf(slug);

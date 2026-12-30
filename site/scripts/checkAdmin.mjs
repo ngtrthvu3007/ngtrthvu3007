@@ -18,6 +18,7 @@ import { makeContactMail } from "@/utils/contactMail";
 import { imagePlaces, imageTypeOf } from "@/utils/images";
 import { blocksOf, changeBlock, gridStyle, placeBlock, resizeRow } from "@/utils/layout";
 import { isDay, today } from "@/utils/note";
+import { pack, unpack } from "@/utils/pack";
 import { hasHiddenInfo } from "@/utils/picture";
 import { createSession, isSession } from "@/utils/session";
 import { fromSavedSite, toSavedSite } from "@/utils/siteData";
@@ -210,6 +211,12 @@ describe("What can be typed or uploaded", () => {
   });
   test("pictures are known by their content", () =>
     Object.entries(samples.images).forEach(([path, type]) => assert.equal(imageTypeOf(readFileSync(path)), type)));
+  test("what is saved gets past the firewall and comes back the same", () => {
+    const note = { title: "Vũ", body: '<svg viewBox="0 0 1 1"><style>a{}</style></svg>' };
+    assert.match(pack(note), /^[\w+/=]+$/);
+    assert.deepEqual(unpack(pack(note)), note);
+    ["", "<svg>", undefined, null, {}].forEach((other) => assert.equal(unpack(other), undefined));
+  });
   test("both kinds of GIF are known", () =>
     ["GIF87a", "GIF89a"].forEach((text) => assert.equal(imageTypeOf(bytesOf(text)), "gif")));
   test("other files are refused", () =>

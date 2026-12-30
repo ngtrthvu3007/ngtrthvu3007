@@ -5,6 +5,7 @@ import { adminPath } from "@/constants/adminPath";
 import { saveNote } from "@/lib/noteActions";
 import type { NoteData, NoteResult, NoteWork, OpenedNote } from "@/types/note";
 import type { SeoValues } from "@/types/seo";
+import { pack } from "@/utils/pack";
 import { slugOf } from "@/utils/slug";
 
 const { save: text } = adminMessages;
@@ -81,7 +82,7 @@ export function useNoteEditor({ slug: saved, etag, note: original, status: first
     setBusy(publish ? "publish" : "save");
 
     const failed: NoteResult = { problem: text.failed };
-    const result = await saveNote(slug, sent.note, origin, publish).catch(() => failed);
+    const result = await saveNote(slug, pack(sent.note), origin, publish).catch(() => failed);
 
     setBusy(undefined);
     setProblem(result.problem ?? "");
