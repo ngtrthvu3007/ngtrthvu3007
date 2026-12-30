@@ -10,6 +10,8 @@ const securityHeaders = [
 
 const noStore = [{ key: "Cache-Control", value: "no-store" }];
 
+const { host } = new URL(site.url);
+
 export default {
   trailingSlash: true,
   poweredByHeader: false,
@@ -21,7 +23,7 @@ export default {
       // A draft holds the code of every added icon
       bodySizeLimit: "4mb",
       // Behind CloudFront the site hears the name of Amplify, and Next refuses to save for another one
-      allowedOrigins: [new URL(site.url).host],
+      allowedOrigins: [host, `www.${host}`],
     },
   },
   headers: () => [
