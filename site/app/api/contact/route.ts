@@ -1,11 +1,10 @@
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
-import { messages } from "@/constants/messages";
 import { site } from "@/constants/site";
 import { canReceiveMail } from "@/lib/mailDomain";
 import type { ContactMessage } from "@/types/contact";
 import { isRecord } from "@/utils/check";
 import { readContactMessage } from "@/utils/contact";
-import { fillText } from "@/utils/text";
+import { makeContactMail } from "@/utils/contactMail";
 
 const ses = new SESv2Client({ maxAttempts: 2 });
 
@@ -13,18 +12,17 @@ function toMailText(data: string) {
   return { Data: data, Charset: "UTF-8" };
 }
 
-async function sendMail({ name, email, message }: ContactMessage) {
-  const warning = fillText(messages.contact.mailWarning, { site: site.name });
-  const body = `${warning}\n\n${message}\n\n${name}\n${email}`;
+async function sendMail(contact: ContactMessage) {
+  const { subject, text, html } = makeContactMail(contact);
 
   const command = new SendEmailCommand({
     FromEmailAddress: process.env.CONTACT_FROM ?? site.email,
     Destination: { ToAddresses: [site.email] },
-    ReplyToAddresses: [email],
+    ReplyToAddresses: [contact.email],
     Content: {
       Simple: {
-        Subject: toMailText(`[${site.name}] ${name}`),
-        Body: { Text: toMailText(body) },
+        Subject: toMailText(subject),
+        Body: { Text: toMailText(text), Html: toMailText(html) },
       },
     },
   });

@@ -105,6 +105,8 @@ export const messages = {
     tooManyLinks: "Please keep it to two links.",
     sent: "Thank you, {name}. Your message has been sent.",
     failed: "That did not go through. Your message is still here: try again, or write to {email}.",
+    mailTitle: "{name} wrote to you",
+    mailReply: "Reply to {name}",
     mailWarning: "Sent from the form on {site}. The sender is not verified: be careful with links and files.",
   },
   footer: {
