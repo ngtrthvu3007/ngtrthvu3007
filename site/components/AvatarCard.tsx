@@ -49,8 +49,8 @@ export function AvatarCard() {
         className={`${card} cursor-pointer group-hover:-rotate-6 group-has-focus-visible:-rotate-6`}>
         <img
           src={portraitImage}
-          width="256"
-          height="256"
+          width="512"
+          height="512"
           alt=""
           fetchPriority="high"
           className="size-full object-cover"
