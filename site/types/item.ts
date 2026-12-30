@@ -43,6 +43,8 @@ export type Item = {
   hidden?: boolean;
   // Cannot be hidden or deleted
   fixed?: boolean;
+  // Can be hidden, but not deleted
+  kept?: boolean;
   fields?: Field[];
 };
 

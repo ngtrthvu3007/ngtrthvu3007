@@ -28,7 +28,7 @@ const rows: Row[] = [
     sides: ["left", "right"],
     level: "center",
     columns: [
-      [{ id: "logo", kind: "logo", values: { home: true } }],
+      [{ id: "logo", kind: "logo", values: {} }],
       [makeLinks("header-links", nav.label, "row", [nav.projects, nav.writing, nav.contact])],
     ],
   },
@@ -97,6 +97,7 @@ export const siteData: SiteData = {
   rows,
   pages: [makeHomePage(homeSections), makeWritingPage(writing.title, writing.headline, writing.lead)],
   projects: firstProjects,
+  announcements: [],
   writing: { search: true, filter: true, sorter: true, sort: "newest", pageSize: "10" },
   colors: { draft: originalPalette, public: originalPalette, admin: originalPalette },
   seo: { site: siteSeo, pages: {} },

@@ -1,4 +1,5 @@
 import { patterns } from "@/constants/patterns";
+import type { Announcement } from "@/types/announcement";
 import type { Item } from "@/types/item";
 import type { Block, Row } from "@/types/layout";
 import type { NoteData } from "@/types/note";
@@ -112,6 +113,13 @@ function areProjects(value: unknown) {
   return areDifferent(names);
 }
 
+// A day that is none would stop the page that shows it
+function isAnnouncement(value: unknown): value is Announcement {
+  if (!isItem(value)) return false;
+
+  return value.date === undefined || (isText(value.date) && isDay(value.date) && isFilled(value.text));
+}
+
 function isSeo(value: unknown) {
   return isRecord(value) && isRecord(value.site) && isRecord(value.pages) && Object.values(value.pages).every(isRecord);
 }
@@ -125,6 +133,7 @@ export function isSavedSite(value: unknown): value is SavedSite {
     hasOnePage(value.rows) &&
     arePages(value.pages) &&
     areProjects(value.projects) &&
+    isListOf(value.announcements, isAnnouncement) &&
     isRecord(value.writing) &&
     isRecord(value.colors) &&
     isSeo(value.seo)

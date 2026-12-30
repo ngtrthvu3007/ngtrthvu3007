@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import { useEffect, useState } from "react";
 import { adminMessages } from "@/constants/adminMessages";
 import { adminPath } from "@/constants/adminPath";
-import type { Field, Item, ItemsUpdate, Values } from "@/types/item";
+import type { Field, Item, ItemsUpdate } from "@/types/item";
 import type { Entry, Project } from "@/types/project";
+import { itemValues } from "@/utils/items";
 import { projectPath } from "@/utils/page";
 import { projectSeo } from "@/utils/seo";
 import { AdminScreen } from "./AdminScreen";
@@ -35,14 +36,8 @@ function linkToItem({ id, hidden, values }: Entry): Item {
   };
 }
 
-function itemToLink({ id, hidden, fields = [] }: Item): Entry {
-  const values: Values = {};
-
-  for (const { name, value } of fields) {
-    if (value !== undefined) values[name] = value;
-  }
-
-  return { id, hidden, values };
+function itemToLink({ id, hidden, fields }: Item): Entry {
+  return { id, hidden, values: itemValues(fields) };
 }
 
 function changeLinks(links: Entry[], update: ItemsUpdate) {

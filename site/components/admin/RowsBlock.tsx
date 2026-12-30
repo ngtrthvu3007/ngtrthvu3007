@@ -30,7 +30,7 @@ function emptyMessage({ kind, values }: Block) {
 
 // The block as the site draws it. Links and long texts are edited in place, and the page itself is a box.
 export function RowsBlock({ block, content, onPick, onBody }: RowsBlockProps) {
-  const { master, projects, writing } = useDraft();
+  const { master, projects, announcements, writing } = useDraft();
   const { id, kind, values, links = [] } = block;
 
   if (kind === "content") {
@@ -70,7 +70,7 @@ export function RowsBlock({ block, content, onPick, onBody }: RowsBlockProps) {
       {kind === "allNotes" && <p className="text-tiny text-muted-foreground">{text.allNotesHint}</p>}
       {/* The distance to the part above is for the site */}
       <div inert className="[&>section]:mt-0 [&>section]:pt-0">
-        <PageBlock block={block} content={{ ...content, master, projects, writing }} />
+        <PageBlock block={block} content={{ ...content, master, projects, announcements, writing }} />
       </div>
     </>
   );

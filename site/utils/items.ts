@@ -1,4 +1,4 @@
-import type { Item, ItemsUpdate, Values } from "@/types/item";
+import type { Field, Item, ItemsUpdate, Values } from "@/types/item";
 
 export function withoutHidden<Part extends { hidden?: boolean }>(parts: Part[]) {
   return parts.filter(({ hidden }) => !hidden);
@@ -35,6 +35,16 @@ function fillItem(item: Item, values: Values): Item {
   const fields = item.fields.map((field) => ({ ...field, value: values[field.name] }));
 
   return { ...item, label, fields };
+}
+
+export function itemValues(fields: Field[] = []) {
+  const values: Values = {};
+
+  for (const { name, value } of fields) {
+    if (value !== undefined) values[name] = value;
+  }
+
+  return values;
 }
 
 function changeItem(items: Item[], id: string, change: (item: Item) => Item) {

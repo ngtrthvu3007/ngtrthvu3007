@@ -30,7 +30,7 @@ async function readShell() {
 export function LayoutPreview({ rows, page, content, phone }: LayoutPreviewProps) {
   const [shell, setShell] = useState("");
   const [body, setBody] = useState<HTMLElement>();
-  const { master, projects, writing } = useDraft();
+  const { master, projects, announcements, writing } = useDraft();
   const { sources } = useColors();
 
   useEffect(() => {
@@ -51,7 +51,9 @@ export function LayoutPreview({ rows, page, content, phone }: LayoutPreviewProps
           <div inert className="min-h-dvh">
             <style>{paletteCss(sources.public)}</style>
             <SiteRows rows={rows} master={master} notes={content.notes}>
-              <main>{page && <PageRows page={page} content={{ ...content, master, projects, writing }} />}</main>
+              <main>
+                {page && <PageRows page={page} content={{ ...content, master, projects, announcements, writing }} />}
+              </main>
             </SiteRows>
           </div>,
           body,

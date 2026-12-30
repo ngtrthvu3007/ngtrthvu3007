@@ -41,6 +41,7 @@ export function fromSavedSite(saved: SavedSite | OldSite): SiteData {
     rows: saved.rows ?? siteData.rows,
     pages: findPages(saved),
     projects: saved.projects ?? siteData.projects,
+    announcements: saved.announcements ?? siteData.announcements,
     writing: saved.writing ?? siteData.writing,
     seo,
     colors,

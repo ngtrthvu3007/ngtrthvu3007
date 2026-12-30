@@ -19,13 +19,15 @@ function BlockTitle({ title }: { title?: Value }) {
 
 type PartProps = { values: Values; master: MasterData };
 
-function Logo({ values, master }: PartProps) {
+function Logo({ master }: { master: MasterData }) {
   const [logo] = master.logo.items;
   if (!logo) return null;
 
-  const brand = <Brand name={logo.label} ending={logo.detail} image={findImageFile(master, logo)} />;
-
-  return values.home ? <a href="/">{brand}</a> : brand;
+  return (
+    <a href="/">
+      <Brand name={logo.label} ending={logo.detail} image={findImageFile(master, logo)} />
+    </a>
+  );
 }
 
 function Links({ values, links }: { values: Values; links: Item[] }) {
@@ -115,7 +117,7 @@ export function SiteBlock({ block, master, notes }: SiteBlockProps) {
 
   switch (kind) {
     case "logo":
-      return <Logo values={values} master={master} />;
+      return <Logo master={master} />;
     case "links":
       return <Links values={values} links={shownLinks} />;
     case "text":

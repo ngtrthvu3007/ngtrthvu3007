@@ -9,6 +9,7 @@ import {
   LayoutOutlined,
   LogoutOutlined,
   MoonOutlined,
+  NotificationOutlined,
   PictureOutlined,
   SearchOutlined,
   SunOutlined,
@@ -31,6 +32,7 @@ const { nav } = adminMessages;
 const screens = [
   { path: adminPath, label: nav.pages, icon: <GlobalOutlined /> },
   { path: `${adminPath}projects/`, label: nav.projects, icon: <AppstoreOutlined /> },
+  { path: `${adminPath}announcements/`, label: nav.announcements, icon: <NotificationOutlined /> },
   { path: `${adminPath}notes/`, label: nav.notes, icon: <FileTextOutlined /> },
   { path: `${adminPath}layout/`, label: nav.layout, icon: <LayoutOutlined /> },
   { path: `${adminPath}master/`, label: nav.master, icon: <DatabaseOutlined /> },

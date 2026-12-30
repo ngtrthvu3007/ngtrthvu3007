@@ -8,8 +8,6 @@ import { readNoteFiles } from "./notes";
 import { getReleases } from "./releases";
 import { getDraft } from "./siteStore";
 
-const mostReleases = 20;
-
 function withoutBody(note?: NoteData) {
   return note && { ...note, body: "" };
 }
@@ -36,7 +34,7 @@ async function readStart(): Promise<AdminStart> {
 async function readReleases() {
   const { data } = await getDraft();
 
-  return getReleases(data.projects, mostReleases);
+  return getReleases(data.projects);
 }
 
 // The parts that the admin asks for, by the last word of their address

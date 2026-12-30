@@ -127,6 +127,7 @@ type ItemRowProps = {
   item: Item;
   isOpen: boolean;
   canHide: boolean;
+  canMove: boolean;
   removeAsk: string;
   onToggle: () => void;
   // Nothing when the item cannot move that way
@@ -136,7 +137,18 @@ type ItemRowProps = {
   onRemove: () => void;
 };
 
-function ItemRow({ item, isOpen, canHide, removeAsk, onToggle, onMoveUp, onMoveDown, onEdit, onRemove }: ItemRowProps) {
+function ItemRow({
+  item,
+  isOpen,
+  canHide,
+  canMove,
+  removeAsk,
+  onToggle,
+  onMoveUp,
+  onMoveDown,
+  onEdit,
+  onRemove,
+}: ItemRowProps) {
   const { master } = useDraft();
   const name = item.label;
   const iconFile = findImageFile(master, item);
@@ -166,22 +178,26 @@ function ItemRow({ item, isOpen, canHide, removeAsk, onToggle, onMoveUp, onMoveD
             aria-label={fillText(text.visible, { name })}
           />
         )}
-        <Button
-          type="text"
-          icon={<ArrowUpOutlined />}
-          aria-label={fillText(text.up, { name })}
-          disabled={!onMoveUp}
-          onClick={onMoveUp}
-        />
-        <Button
-          type="text"
-          icon={<ArrowDownOutlined />}
-          aria-label={fillText(text.down, { name })}
-          disabled={!onMoveDown}
-          onClick={onMoveDown}
-        />
+        {canMove && (
+          <>
+            <Button
+              type="text"
+              icon={<ArrowUpOutlined />}
+              aria-label={fillText(text.up, { name })}
+              disabled={!onMoveUp}
+              onClick={onMoveUp}
+            />
+            <Button
+              type="text"
+              icon={<ArrowDownOutlined />}
+              aria-label={fillText(text.down, { name })}
+              disabled={!onMoveDown}
+              onClick={onMoveDown}
+            />
+          </>
+        )}
         <EditButton name={name} href={item.href} onClick={onEdit} />
-        {!item.fixed && (
+        {!item.fixed && !item.kept && (
           <Popconfirm title={fillText(removeAsk, { name })} onConfirm={onRemove}>
             <Button type="text" danger icon={<DeleteOutlined />} aria-label={fillText(text.remove, { name })} />
           </Popconfirm>
@@ -198,6 +214,7 @@ type ItemEditorProps = {
   addLabel?: string;
   newFields?: Field[];
   canHide?: boolean;
+  canMove?: boolean;
   removeAsk?: string;
   searchLabel?: string;
 };
@@ -209,6 +226,7 @@ export function ItemEditor({
   addLabel = text.add,
   newFields,
   canHide = true,
+  canMove = true,
   removeAsk = text.removeAsk,
   searchLabel,
 }: ItemEditorProps) {
@@ -274,6 +292,7 @@ export function ItemEditor({
           item={item}
           isOpen={item.id === openId}
           canHide={canHide}
+          canMove={canMove}
           removeAsk={removeAsk}
           onToggle={() => toggle(item.id)}
           onMoveUp={moveTo(item, listItems[index - 1])}

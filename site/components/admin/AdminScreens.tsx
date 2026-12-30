@@ -5,6 +5,7 @@ import { adminPath } from "@/constants/adminPath";
 import { Loading } from "./Loading";
 import { PageList } from "./PageList";
 
+const loadAnnouncements = () => import("./AnnouncementList").then((module) => ({ default: module.AnnouncementList }));
 const loadColors = () => import("./ColorSettings").then((module) => ({ default: module.ColorSettings }));
 const loadImages = () => import("./screens/ImagesScreen").then((module) => ({ default: module.ImagesScreen }));
 const loadLayout = () => import("./LayoutEditor").then((module) => ({ default: module.LayoutEditor }));
@@ -18,6 +19,7 @@ const loadSeo = () => import("./SeoEditor").then((module) => ({ default: module.
 
 const loadAll = [
   loadProjects,
+  loadAnnouncements,
   loadNotes,
   loadLayout,
   loadMaster,
@@ -29,6 +31,7 @@ const loadAll = [
   loadNote,
 ];
 
+const AnnouncementsScreen = lazy(loadAnnouncements);
 const ColorsScreen = lazy(loadColors);
 const ImagesScreen = lazy(loadImages);
 const LayoutScreen = lazy(loadLayout);
@@ -61,6 +64,8 @@ export function AdminScreens({ savedCvDay, live }: AdminScreensProps) {
         return <PageScreen key={id} id={id} />;
       case "projects":
         return id ? <ProjectScreen key={id} name={id} /> : <ProjectsScreen />;
+      case "announcements":
+        return <AnnouncementsScreen />;
       case "notes":
         return id ? <NoteScreen key={id} slug={id} /> : <NotesScreen />;
       case "layout":

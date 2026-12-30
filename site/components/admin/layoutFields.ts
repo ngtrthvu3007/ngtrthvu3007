@@ -31,7 +31,6 @@ const noteCountField: Field = { name: "count", label: text.noteCount, value: "4"
 
 // What can be set for each kind of block. The others have nothing to set.
 const fieldsByKind: Partial<Record<Kind, Field[]>> = {
-  logo: [{ name: "home", label: text.logoHome, toggle: true }],
   links: [
     { name: "name", label: text.linksName, hint: text.linksNameHint },
     {
@@ -80,7 +79,7 @@ const fieldsByKind: Partial<Record<Kind, Field[]>> = {
   projects: [titleField, toolsField, projectToolsDisplayField],
   announcements: [
     titleField,
-    { name: "count", label: pageText.announcementCount, value: "5", required: true },
+    { name: "count", label: pageText.announcementCount, value: "5", required: true, hint: pageText.announcementHint },
     toolsField,
     toolsDisplayField,
   ],

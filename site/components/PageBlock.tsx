@@ -8,17 +8,18 @@ import type { PlainNote } from "@/types/note";
 import type { Release } from "@/types/project";
 import type { SiteData } from "@/types/site";
 import type { ToolsDisplay } from "@/types/tools";
+import { listAnnouncements } from "@/utils/announcements";
 import { findByIds, withoutHidden } from "@/utils/items";
 import { findImageFile, listTools } from "@/utils/masterData";
 import { findTopics, toNoteSummary } from "@/utils/note";
 import { fillText } from "@/utils/text";
+import { AnnouncementItems } from "./AnnouncementItems";
 import { AvatarCard } from "./AvatarCard";
 import { Link, Paragraph, Title } from "./antd";
 import { NoteItem } from "./NoteItem";
 import { NoteList } from "./NoteList";
 import { ProjectItem } from "./ProjectItem";
 import { Prose } from "./Prose";
-import { ReleaseList } from "./ReleaseList";
 import { Section } from "./Section";
 import { SiteBlock } from "./SiteBlock";
 import { StackList } from "./StackList";
@@ -26,7 +27,7 @@ import { TypedText } from "./TypedText";
 
 const { intro, nav, writing } = messages;
 
-export type PageContent = Pick<SiteData, "master" | "projects" | "writing"> & {
+export type PageContent = Pick<SiteData, "master" | "projects" | "announcements" | "writing"> & {
   releases: Release[];
   notes: PlainNote[];
 };
@@ -195,8 +196,13 @@ export function PageBlock({ block, content }: PageBlockProps) {
           ))}
         </Section>
       );
-    case "announcements":
-      return count > 0 && <ReleaseList title={title} releases={releases.slice(0, count)} after={toolsBelow} />;
+    case "announcements": {
+      const announcements = withoutHidden(listAnnouncements(releases, content.announcements)).slice(0, count);
+
+      return (
+        announcements.length > 0 && <AnnouncementItems title={title} announcements={announcements} after={toolsBelow} />
+      );
+    }
     case "writing": {
       const after = (
         <>

@@ -1,3 +1,4 @@
+import type { Announcement } from "./announcement";
 import type { Palette, PaletteChanges } from "./colors";
 import type { Item } from "./item";
 import type { Row } from "./layout";
@@ -14,7 +15,14 @@ type PaletteKey = "draft" | "public" | "admin";
 // The id is also the address: /about/ for "about". Only Home has another one, "/".
 export type Page = { id: string; name: string; hidden?: boolean; rows: Row[] };
 // The rows here are the ones of Layout, around every page
-type Parts = { rows: Row[]; pages: Page[]; projects: Project[]; writing: WritingSettings; seo: SeoData };
+type Parts = {
+  rows: Row[];
+  pages: Page[];
+  projects: Project[];
+  announcements: Announcement[];
+  writing: WritingSettings;
+  seo: SeoData;
+};
 export type SiteData = Parts & { master: MasterData; colors: Record<PaletteKey, Palette> };
 // What goes to S3: the items without the settings of their lists, and only the changed colours
 export type SavedSite = Parts & {

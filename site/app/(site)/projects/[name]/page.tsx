@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AnnouncementItem } from "@/components/AnnouncementItem";
 import { Link, Paragraph, Title } from "@/components/antd";
 import { JsonLd } from "@/components/JsonLd";
 import { OtherProjects } from "@/components/OtherProjects";
@@ -7,7 +8,6 @@ import { ProjectActions } from "@/components/ProjectActions";
 import { ProjectPart } from "@/components/ProjectPart";
 import { ProjectStatus } from "@/components/ProjectStatus";
 import { Prose } from "@/components/Prose";
-import { ReleaseItem } from "@/components/ReleaseItem";
 import { SiteShell } from "@/components/SiteShell";
 import { StackList } from "@/components/StackList";
 import { toolsDisplay } from "@/constants/content";
@@ -15,6 +15,7 @@ import { messages } from "@/constants/messages";
 import { site } from "@/constants/site";
 import { getProjectReleases } from "@/lib/releases";
 import { getSiteData } from "@/lib/siteStore";
+import { releaseAddress } from "@/utils/announcements";
 import { withoutHidden } from "@/utils/items";
 import { findImageFile, listTools } from "@/utils/masterData";
 import { projectPath } from "@/utils/page";
@@ -111,7 +112,12 @@ export default async function ProjectPage(props: ProjectPageProps) {
           <ProjectPart title={text.releases}>
             <ul>
               {releases.map((release) => (
-                <ReleaseItem key={release.version} release={release} label={release.version} />
+                <AnnouncementItem
+                  key={release.version}
+                  label={release.version}
+                  href={releaseAddress(release)}
+                  date={release.date}
+                />
               ))}
             </ul>
             <Link
