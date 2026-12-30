@@ -10,12 +10,12 @@ export const patterns = {
   hexColor: /^#[0-9a-f]{6}$/i,
   extension: /^\.[a-z0-9]+$/,
   capital: /[A-Z]/g,
-  uploadedImage: /^\/media\/\d{4}\/[a-z0-9][a-z0-9.-]*\.(jpg|png|webp)$/,
+  uploadedImage: /^\/media\/\d{4}\/[a-z0-9][a-z0-9.-]*\.(jpg|png|webp|gif)$/,
   // The parts of a PNG or a WebP that say where, when and with what it was made
   hiddenInfo: /eXIf|tEXt|iTXt|zTXt|EXIF|XMP /,
-  imageFile: /\.(jpe?g|png|webp)$/,
+  imageFile: /\.(jpe?g|png|webp|gif)$/,
   shareImage: /\.(jpe?g|png)$/,
-  imagePath: /\/favicon\.ico|\/(?:img|media)\/[\w./-]+\.(?:jpe?g|png|webp)/g,
+  imagePath: /\/favicon\.ico|\/(?:img|media)\/[\w./-]+\.(?:jpe?g|png|webp|gif)/g,
   svgFile: /\.svg$|^data:image\/svg/,
   leadingDots: /^\.*/,
   svgToken:

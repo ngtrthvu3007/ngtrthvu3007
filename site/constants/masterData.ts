@@ -90,7 +90,7 @@ export const masterData = {
     icon: true,
     items: [
       { id: "icon", label: text.icon, extensions: [".svg"] },
-      { id: "image", label: text.image, extensions: [".jpg", ".jpeg", ".png", ".webp"] },
+      { id: "image", label: text.image, extensions: [".jpg", ".jpeg", ".png", ".webp", ".gif"] },
       { id: "video", label: text.video, extensions: [".mp4", ".webm"] },
       { id: "text", label: text.textFile, extensions: [".txt", ".md", ".pdf"] },
     ],

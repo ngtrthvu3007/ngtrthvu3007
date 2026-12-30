@@ -210,6 +210,8 @@ describe("What can be typed or uploaded", () => {
   });
   test("pictures are known by their content", () =>
     Object.entries(samples.images).forEach(([path, type]) => assert.equal(imageTypeOf(readFileSync(path)), type)));
+  test("both kinds of GIF are known", () =>
+    ["GIF87a", "GIF89a"].forEach((text) => assert.equal(imageTypeOf(bytesOf(text)), "gif")));
   test("other files are refused", () =>
     samples.notImages.forEach((text) => assert.ok(!imageTypeOf(bytesOf(text)), text)));
   test("hidden info in a picture is found", async () => {

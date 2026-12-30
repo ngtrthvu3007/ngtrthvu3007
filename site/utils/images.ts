@@ -16,6 +16,7 @@ const signatures: { type: ImageType; start: RegExp }[] = [
   // biome-ignore lint/suspicious/noControlCharactersInRegex: every PNG has it
   { type: "png", start: /^\x89PNG\r\n\x1a\n/ },
   { type: "webp", start: /^RIFF.{4}WEBP/s },
+  { type: "gif", start: /^GIF8[79]a/ },
 ];
 
 const longestSignature = 12;

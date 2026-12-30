@@ -51,11 +51,11 @@ export const samples = {
   projectNames: { good: ["tw-fuse", "a1"], bad: ["Tw", "a b", "-a", "a--b", "../a", ""] },
   extensions: { good: [".svg", ".mp4"], bad: ["jpg", ".*", ".", ".jpg,.png"] },
   uploads: {
-    good: ["/media/2026/a-1.webp", "/media/2026/a.b-1.jpg"],
+    good: ["/media/2026/a-1.webp", "/media/2026/a.b-1.jpg", "/media/2026/meme.gif"],
     bad: ["/media/2026/../../content/site/draft.json", "/media/2026/a.svg", "/img/og.jpg", "/media/tw-fuse/a.png"],
   },
   images: { "public/img/og.jpg": "jpg", "public/img/favicon-192.png": "png", "public/img/avatar.webp": "webp" },
-  notImages: ["", "<svg onload=alert(1)>", "RIFF1234WAVE", "GIF89a"],
+  notImages: ["", "<svg onload=alert(1)>", "RIFF1234WAVE", "GIF12345"],
   notSites: [undefined, null, [], "text", {}],
 };
 

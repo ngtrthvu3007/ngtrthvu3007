@@ -93,6 +93,9 @@ export async function hasHiddenInfo(file: Blob) {
 export async function shrinkImage(file: File): Promise<Blob> {
   const picture = await createImageBitmap(file);
 
+  // Drawn again, it would stop moving
+  if (file.type === "image/gif") return file;
+
   const fits = picture.width <= widestImage;
 
   if (fits && !(await hasHiddenInfo(file))) return file;
