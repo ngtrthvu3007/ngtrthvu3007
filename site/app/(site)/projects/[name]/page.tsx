@@ -73,14 +73,17 @@ export default async function ProjectPage(props: ProjectPageProps) {
               codeRepository: `${site.github}/${name}`,
               author: authorData(seo),
             },
-            breadcrumbData(seo, [{ name, path: projectPath(name) }]),
+            breadcrumbData(seo, [
+              { name: text.title, path: site.projects },
+              { name, path: projectPath(name) },
+            ]),
           ],
         }}
       />
 
       <article className="pt-[clamp(1.75rem,4vw,2.75rem)]">
         <Link
-          href="/#projects"
+          href={site.projects}
           className="inline-block py-2 font-mono text-tiny/[1.4] text-muted-foreground hover:text-foreground">
           {text.back}
         </Link>

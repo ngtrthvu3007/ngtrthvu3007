@@ -7,6 +7,7 @@ import { fillText } from "./text";
 
 export const homeId = "home";
 export const writingId = "writing";
+const projectsId = "projects";
 
 // Other parts of the site have these addresses, or link to them
 export const takenIds = [homeId, writingId, "admin", "api"];
@@ -54,6 +55,17 @@ export function makeWritingPage(name: string, title: string, text: string): Page
     rows: [
       makeRow("Title", { id: "title", kind: "title", values: { title, text, feed: true } }),
       makeRow("Notes", { id: "all-notes", kind: "allNotes", values: {} }),
+    ],
+  };
+}
+
+export function makeProjectsPage(name: string, title: string, text: string): Page {
+  return {
+    id: projectsId,
+    name,
+    rows: [
+      makeRow("Title", { id: "title", kind: "title", values: { title, text } }),
+      makeRow("Projects", { id: "all-projects", kind: "projects", values: { title: name, toolsDisplay: "label" } }),
     ],
   };
 }

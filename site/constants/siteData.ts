@@ -1,7 +1,7 @@
 import type { Block, Row } from "@/types/layout";
 import type { Entry } from "@/types/project";
 import type { SiteData } from "@/types/site";
-import { makeHomePage, makeWritingPage } from "@/utils/page";
+import { makeHomePage, makeProjectsPage, makeWritingPage } from "@/utils/page";
 import { originalPalette } from "./colors";
 import { certificates, stack, toolsDisplay } from "./content";
 import { masterData } from "./masterData";
@@ -95,7 +95,11 @@ const homeSections: Entry[] = [
 export const siteData: SiteData = {
   master: masterData,
   rows,
-  pages: [makeHomePage(homeSections), makeWritingPage(writing.title, writing.headline, writing.lead)],
+  pages: [
+    makeHomePage(homeSections),
+    makeProjectsPage(projects.title, projects.headline, projects.lead),
+    makeWritingPage(writing.title, writing.headline, writing.lead),
+  ],
   projects: firstProjects,
   announcements: [],
   writing: { search: true, filter: true, sorter: true, sort: "newest", pageSize: "10" },

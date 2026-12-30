@@ -133,7 +133,7 @@ describe("Pages", () => {
     const [{ rows }] = pages;
     assert.deepEqual(
       pages.map(({ id }) => id),
-      ["home", "writing"],
+      ["home", "projects", "writing"],
     );
     assert.deepEqual(
       blocksOf(rows).map(({ kind }) => kind),

@@ -13,7 +13,7 @@ const { closing, building, soon } = messages.projects;
 type Link = { label: string; href: string; external?: boolean; icon?: string };
 
 const links: Link[] = [
-  { label: nav.projects, href: "/#projects" },
+  { label: nav.projects, href: site.projects },
   { label: nav.writing, href: site.writing },
   { label: nav.contact, href: "#contact" },
   { label: nav.rss, href: site.feed },

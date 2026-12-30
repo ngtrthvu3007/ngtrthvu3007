@@ -40,6 +40,8 @@ export const messages = {
   },
   projects: {
     title: "Projects",
+    headline: "Things I build",
+    lead: "The apps, packages and tools I am building: some you can use today, some are in development, and some are only starting.",
     building: "In development",
     soon: "Coming soon",
     back: "← All projects",

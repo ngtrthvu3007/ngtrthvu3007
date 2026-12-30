@@ -10,7 +10,7 @@ const live = process.argv[3] === "live";
 const client = new SiteClient();
 const home = await client.page("/");
 const paths = await client.sitemap();
-const projects = paths.filter((path) => path.startsWith("/projects/"));
+const projects = paths.filter((path) => path.startsWith(site.projects) && path !== site.projects);
 const writing = paths.filter((path) => path.startsWith(site.writing));
 const notes = writing.filter((path) => path !== site.writing);
 

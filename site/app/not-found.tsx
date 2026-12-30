@@ -36,7 +36,7 @@ export default function NotFound() {
             <Button type="primary" className="h-11 px-5" href="/">
               {notFound.home}
             </Button>
-            <Link href="/#projects" className="inline-block py-2 hairline">
+            <Link href={site.projects} className="inline-block py-2 hairline">
               {nav.projects}
             </Link>
             <Link href={site.writing} className="inline-block py-2 hairline">

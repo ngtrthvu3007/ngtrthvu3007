@@ -1,6 +1,7 @@
 "use client";
 import { adminMessages } from "@/constants/adminMessages";
 import { adminPath } from "@/constants/adminPath";
+import { site } from "@/constants/site";
 import type { Field, Item, ItemsUpdate } from "@/types/item";
 import type { Project } from "@/types/project";
 import { newProject } from "@/utils/project";
@@ -46,7 +47,7 @@ export function ProjectList() {
   };
 
   return (
-    <AdminScreen title={text.title} lead={text.lead} siteHref="/#projects" saves>
+    <AdminScreen title={text.title} lead={text.lead} siteHref={site.projects} saves>
       <ItemEditor
         addLabel={text.add}
         newFields={[nameField]}

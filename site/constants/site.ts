@@ -7,6 +7,7 @@ export const site = {
   phone: "+84564651350",
   phoneLabel: "(+84) 564 651 350",
   linkedin: "https://www.linkedin.com/in/vu-nguyen-tran-the-1537041a1/",
+  projects: "/projects/",
   writing: "/writing/",
   feed: "/feed.xml",
   cv: "/cv.pdf",
