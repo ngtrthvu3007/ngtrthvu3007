@@ -1,6 +1,16 @@
 import { messages } from "@/constants/messages";
 import { patterns } from "@/constants/patterns";
-import type { Note, NoteFile, NoteStatus, NoteSummary, NoteView, PlainNote, Topic, Topics } from "@/types/note";
+import type {
+  Note,
+  NoteFile,
+  NoteStatus,
+  NoteSummary,
+  NoteView,
+  PlainNote,
+  SavedNote,
+  Topic,
+  Topics,
+} from "@/types/note";
 import type { NoteSort } from "@/types/site";
 import { findByIds } from "./items";
 import { fillText, splitText } from "./text";
@@ -13,6 +23,13 @@ export function noteStatus({ draft, live }: NoteFile): NoteStatus {
   if (!live) return "draft";
 
   return draft ? "changed" : "live";
+}
+
+// What visitors see, the newest first
+export function liveNotes(files: Map<string, SavedNote>): Note[] {
+  const notes = Array.from(files, ([slug, { live }]) => live && { ...live, slug });
+
+  return notes.filter((note) => note !== undefined).toSorted((first, second) => second.date.localeCompare(first.date));
 }
 
 export function findTopics({ topics }: Topics, ids: string[]): Topic[] {

@@ -1,8 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { adminMessages } from "@/constants/adminMessages";
-import type { NoteData, NoteFile, NoteOrigin } from "@/types/note";
-import type { SaveResult } from "@/types/site";
+import type { NoteData, NoteFile, NoteOrigin, NoteResult } from "@/types/note";
 import { canPublish, isNoteData } from "@/utils/check";
 import { countMinutes, today } from "@/utils/note";
 import { slugOf } from "@/utils/slug";
@@ -35,7 +34,7 @@ function findUpdated(note: NoteData, live?: NoteData) {
   return hasSameText(live, note) ? live.updated : today();
 }
 
-export async function saveNote(slug: string, note: unknown, from: NoteOrigin, publish: boolean): Promise<SaveResult> {
+export async function saveNote(slug: string, note: unknown, from: NoteOrigin, publish: boolean): Promise<NoteResult> {
   if (!(await isAdmin())) return { problem: save.signedOut };
   if (!bucket) return { problem: save.noBucket };
   if (!isNoteData(note)) return { problem: save.broken };
@@ -68,14 +67,14 @@ export async function saveNote(slug: string, note: unknown, from: NoteOrigin, pu
     if (isMoved && from.slug) await writeNote(from.slug, {}, from.etag);
     if (publish) refreshSite();
 
-    return { etag };
+    return { etag, file };
   } catch (error) {
     return { problem: findSaveProblem(error) };
   }
 }
 
 // Taking a note off the site keeps it as a draft. S3 keeps the old versions of a deleted one.
-export async function withdrawNote(slug: string, etag: string | undefined, remove: boolean): Promise<SaveResult> {
+export async function withdrawNote(slug: string, etag: string | undefined, remove: boolean): Promise<NoteResult> {
   if (!(await isAdmin())) return { problem: save.signedOut };
   if (!bucket) return { problem: save.noBucket };
 
@@ -87,10 +86,10 @@ export async function withdrawNote(slug: string, etag: string | undefined, remov
 
     const next: NoteFile = remove ? {} : { draft: file.draft ?? file.live };
 
-    await writeNote(slug, next, etag);
+    const newEtag = await writeNote(slug, next, etag);
     refreshSite();
 
-    return {};
+    return { etag: newEtag, file: next };
   } catch (error) {
     return { problem: findSaveProblem(error) };
   }

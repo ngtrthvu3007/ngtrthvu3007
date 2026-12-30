@@ -38,7 +38,10 @@ function imagesIn(content: unknown[]): string[] {
 }
 
 // Everything on the site that can show an image, with its link when visitors can open it
-export function imagePlaces(notes: Note[], { master, rows, pages, projects, seo }: SiteData): ImagePlace[] {
+export function imagePlaces(
+  notes: Note[],
+  { master, rows, pages, projects, seo }: Omit<SiteData, "colors">,
+): ImagePlace[] {
   const { site } = seo;
 
   const shareImage = (page: SeoPage) => {

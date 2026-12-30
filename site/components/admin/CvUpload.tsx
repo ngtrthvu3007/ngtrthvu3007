@@ -21,8 +21,9 @@ async function sendCv(file: File) {
   return uploadCv(form).catch(() => ({ problem: images.failed }));
 }
 
-export function CvUpload({ savedDay }: { savedDay?: string }) {
-  const [day, setDay] = useState(savedDay);
+type CvUploadProps = { day?: string; onSave: (day: string) => void };
+
+export function CvUpload({ day, onSave }: CvUploadProps) {
   const [problem, setProblem] = useState<string>();
   const [busy, setBusy] = useState(false);
 
@@ -32,7 +33,7 @@ export function CvUpload({ savedDay }: { savedDay?: string }) {
     setBusy(false);
 
     setProblem(result.problem);
-    if (!result.problem) setDay(today());
+    if (!result.problem) onSave(today());
   };
 
   // Without false, antd sends the file by itself

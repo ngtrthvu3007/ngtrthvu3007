@@ -15,6 +15,8 @@ export const adminMessages = {
     dark: "Dark theme",
     light: "Light theme",
   },
+  loading: "Loading…",
+  loadFailed: "The admin cannot be loaded. Check the connection, then reload.",
   login: {
     title: "Sign in",
     lead: "Only the owner of this site can sign in.",

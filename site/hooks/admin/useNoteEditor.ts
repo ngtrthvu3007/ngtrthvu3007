@@ -1,11 +1,10 @@
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useNotes } from "@/components/admin/NotesProvider";
 import { adminMessages } from "@/constants/adminMessages";
 import { adminPath } from "@/constants/adminPath";
 import { saveNote } from "@/lib/noteActions";
-import type { NoteData, NoteWork, OpenedNote } from "@/types/note";
+import type { NoteData, NoteResult, NoteWork, OpenedNote } from "@/types/note";
 import type { SeoValues } from "@/types/seo";
-import type { SaveResult } from "@/types/site";
 import { slugOf } from "@/utils/slug";
 
 const { save: text } = adminMessages;
@@ -22,7 +21,7 @@ if (typeof window !== "undefined") {
 }
 
 export function useNoteEditor({ slug: saved, etag, note: original, status: first }: OpenedNote) {
-  const router = useRouter();
+  const { keepNote } = useNotes();
   const [work, setWork] = useState<NoteWork>({ note: original, slug: saved ?? "", etag });
   const [changed, setChanged] = useState(false);
   const [status, setStatus] = useState(first);
@@ -81,7 +80,7 @@ export function useNoteEditor({ slug: saved, etag, note: original, status: first
 
     setBusy(publish ? "publish" : "save");
 
-    const failed: SaveResult = { problem: text.failed };
+    const failed: NoteResult = { problem: text.failed };
     const result = await saveNote(slug, sent.note, origin, publish).catch(() => failed);
 
     setBusy(undefined);
@@ -102,10 +101,10 @@ export function useNoteEditor({ slug: saved, etag, note: original, status: first
       setStatus("changed");
     }
 
-    if (slug !== saved) router.replace(`${adminPath}notes/${slug}/`);
-
     // Or Back shows this note as it was before the save
-    router.refresh();
+    keepNote(slug, result, saved);
+
+    if (slug !== saved) history.replaceState(null, "", `${adminPath}notes/${slug}/`);
   };
 
   return {

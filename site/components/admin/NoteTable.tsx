@@ -1,21 +1,21 @@
 "use client";
 import { DeleteOutlined, ExportOutlined, MoreOutlined, StopOutlined } from "@ant-design/icons";
 import { Alert, type MenuProps, Table, type TableColumnsType, Tag } from "antd";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { adminMessages } from "@/constants/adminMessages";
 import { adminPath } from "@/constants/adminPath";
 import { useCatalogs } from "@/hooks/admin";
 import { withdrawNote } from "@/lib/noteActions";
 import type { Item } from "@/types/item";
-import type { NoteStatus, PlainNote } from "@/types/note";
+import type { NoteResult, NoteStatus, PlainNote } from "@/types/note";
 import { findTopics } from "@/utils/note";
 import { toOptions } from "@/utils/object";
 import { notePath } from "@/utils/page";
 import { fillText, matchesQuery } from "@/utils/text";
 import { ActionMenu } from "./ActionMenu";
+import { AdminLink } from "./AdminLink";
 import { useDraft } from "./DraftProvider";
+import { useNotes } from "./NotesProvider";
 import { SearchBox } from "./SearchBox";
 
 const { list, menu, notes: text, common, save } = adminMessages;
@@ -35,7 +35,7 @@ function toTopicFilter({ id, label }: Item) {
 }
 
 export function NoteTable({ rows }: { rows: NoteRow[] }) {
-  const router = useRouter();
+  const { complete, keepNote } = useNotes();
   const { master } = useDraft();
   const { groupByCatalog } = useCatalogs();
   const [query, setQuery] = useState("");
@@ -64,10 +64,11 @@ export function NoteTable({ rows }: { rows: NoteRow[] }) {
     const question = remove ? text.removeAsk : text.takeDownAsk;
     if (!window.confirm(fillText(question, { name: title }))) return;
 
-    const result = await withdrawNote(slug, etag, remove).catch(() => ({ problem: save.failed }));
+    const failed: NoteResult = { problem: save.failed };
+    const result = await withdrawNote(slug, etag, remove).catch(() => failed);
 
     setProblem(result.problem ?? "");
-    router.refresh();
+    keepNote(slug, result);
   };
 
   const rowMenu = (row: NoteRow): MenuProps["items"] => {
@@ -85,7 +86,7 @@ export function NoteTable({ rows }: { rows: NoteRow[] }) {
         key: "take",
         icon: <StopOutlined />,
         label: text.takeDown,
-        disabled: isDraft,
+        disabled: isDraft || !complete,
         onClick: () => withdraw(row, false),
       },
       { type: "divider" },
@@ -94,6 +95,7 @@ export function NoteTable({ rows }: { rows: NoteRow[] }) {
         icon: <DeleteOutlined />,
         label: menu.remove,
         danger: true,
+        disabled: !complete,
         onClick: () => withdraw(row, true),
       },
     ];
@@ -106,9 +108,9 @@ export function NoteTable({ rows }: { rows: NoteRow[] }) {
       sorter: (a, b) => a.title.localeCompare(b.title),
       render: (title: string, { slug, pinned }) => (
         <div className="max-w-md min-w-56 whitespace-normal">
-          <Link href={`${adminPath}notes/${slug}/`} className="font-medium wrap-anywhere hover:underline">
+          <AdminLink href={`${adminPath}notes/${slug}/`} className="font-medium wrap-anywhere hover:underline">
             {title}
-          </Link>
+          </AdminLink>
           {pinned && <Tag className="ms-2">{text.pinnedShort}</Tag>}
         </div>
       ),

@@ -4,6 +4,7 @@ import { adminPath } from "@/constants/adminPath";
 import type { Field, Item, ItemsUpdate } from "@/types/item";
 import type { Page, SiteData } from "@/types/site";
 import { isFixedPage, newPage, pagePath, takenIds } from "@/utils/page";
+import { AdminScreen } from "./AdminScreen";
 import { useDraft } from "./DraftProvider";
 import { ItemEditor } from "./ItemList";
 
@@ -70,12 +71,14 @@ export function PageList() {
   };
 
   return (
-    <ItemEditor
-      addLabel={text.add}
-      newFields={newFields}
-      removeAsk={text.removeAsk}
-      items={pages.map(pageToItem)}
-      onChange={change}
-    />
+    <AdminScreen title={text.title} lead={text.lead} siteHref="/" saves>
+      <ItemEditor
+        addLabel={text.add}
+        newFields={newFields}
+        removeAsk={text.removeAsk}
+        items={pages.map(pageToItem)}
+        onChange={change}
+      />
+    </AdminScreen>
   );
 }

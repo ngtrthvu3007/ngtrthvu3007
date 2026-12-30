@@ -4,6 +4,7 @@ import { adminPath } from "@/constants/adminPath";
 import type { Field, Item, ItemsUpdate } from "@/types/item";
 import type { Project } from "@/types/project";
 import { newProject } from "@/utils/project";
+import { AdminScreen } from "./AdminScreen";
 import { useDraft } from "./DraftProvider";
 import { ItemEditor } from "./ItemList";
 
@@ -45,12 +46,14 @@ export function ProjectList() {
   };
 
   return (
-    <ItemEditor
-      addLabel={text.add}
-      newFields={[nameField]}
-      removeAsk={text.removeAsk}
-      items={projects.map(projectToItem)}
-      onChange={(update) => changePart("projects", (old) => changeProjects(old, update))}
-    />
+    <AdminScreen title={text.title} lead={text.lead} siteHref="/#projects" saves>
+      <ItemEditor
+        addLabel={text.add}
+        newFields={[nameField]}
+        removeAsk={text.removeAsk}
+        items={projects.map(projectToItem)}
+        onChange={(update) => changePart("projects", (old) => changeProjects(old, update))}
+      />
+    </AdminScreen>
   );
 }

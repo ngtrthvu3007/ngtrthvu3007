@@ -14,7 +14,7 @@ import { AdminSection } from "./AdminSection";
 import { useDraft } from "./DraftProvider";
 import { Fields } from "./Fields";
 import { LayoutPreview } from "./LayoutPreview";
-import type { ServerContent } from "./RowsBlock";
+import { useServerContent } from "./NotesProvider";
 import { RowsEditor } from "./RowsEditor";
 import { SeoSection } from "./SeoSection";
 
@@ -38,9 +38,9 @@ const kinds: Kind[] = [
   "logo",
 ];
 
-export function PageEditor({ id, content }: { id: string; content: ServerContent }) {
+export function PageEditor({ id }: { id: string }) {
+  const content = useServerContent();
   const { rows: layout, pages, seo, changePart } = useDraft();
-  // A new page is only in this browser until Save, so the server page cannot look it up
   const page = pages.find((other) => other.id === id) ?? notFound();
   const path = pagePath(id);
   const seoPage = withSavedSeo(pageSeo(page, content.notes.length), seo);

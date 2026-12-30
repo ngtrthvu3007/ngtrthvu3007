@@ -1,8 +1,8 @@
 "use client";
 import { Tabs } from "antd";
-import { useRouter } from "next/navigation";
 import { adminPath } from "@/constants/adminPath";
 import type { MasterKey } from "@/types/masterData";
+import { openScreen } from "@/utils/browser";
 import { isMasterTab } from "@/utils/masterData";
 import { keysOf } from "@/utils/object";
 import { useDraft } from "./DraftProvider";
@@ -19,7 +19,6 @@ function TabContent({ type }: { type: MasterKey }) {
 
 export function MasterTabs({ type }: { type: MasterKey }) {
   const { master } = useDraft();
-  const router = useRouter();
 
   const tabLabel = (key: MasterKey) => {
     const { label, items } = master[key];
@@ -38,7 +37,7 @@ export function MasterTabs({ type }: { type: MasterKey }) {
     <Tabs
       activeKey={type}
       tabBarGutter={24}
-      onChange={(key) => router.push(`${adminPath}master/${key}/`)}
+      onChange={(key) => openScreen(`${adminPath}master/${key}/`)}
       items={items}
     />
   );

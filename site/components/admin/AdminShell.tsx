@@ -14,7 +14,6 @@ import {
   SunOutlined,
 } from "@ant-design/icons";
 import { Layout, Menu } from "antd";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, startTransition, useState } from "react";
 import { useTheme } from "tw-fuse/react";
@@ -22,6 +21,8 @@ import { adminMessages } from "@/constants/adminMessages";
 import { adminPath } from "@/constants/adminPath";
 import { useDarkIcons } from "@/hooks/admin";
 import { signOut } from "@/lib/adminActions";
+import { screenId } from "@/utils/browser";
+import { AdminLink } from "./AdminLink";
 import { SidePanel } from "./SidePanel";
 import { SiteBrand } from "./SiteBrand";
 
@@ -59,12 +60,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
         onCollapse={setCollapsed}
         className="sticky top-0 h-dvh border-e border-border bg-background">
         <div className={`flex h-full flex-col py-6 ${collapsed ? "px-2" : "px-4"}`}>
-          <Link
+          <AdminLink
             href={adminPath}
             aria-label={adminMessages.title}
             className={`mb-6 flex overflow-hidden ${collapsed ? "w-6 self-center" : "px-2"}`}>
             <SiteBrand />
-          </Link>
+          </AdminLink>
           <Menu
             mode="inline"
             aria-label={nav.label}
@@ -72,12 +73,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             items={screens.map(({ path, label, icon }) => ({
               key: path,
               icon,
-              // Each screen takes the server a second, so all of them are loaded before the click
-              label: (
-                <Link href={path} prefetch>
-                  {label}
-                </Link>
-              ),
+              label: <AdminLink href={path}>{label}</AdminLink>,
             }))}
             className={`flex-1 ${menuClass}`}
           />
@@ -111,7 +107,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
           />
         </div>
       </Layout.Sider>
-      <Layout.Content className="min-w-0 transition-[padding] lg:in-[body:has(.ant-drawer-open)]:pe-104">
+      <Layout.Content
+        id={screenId}
+        tabIndex={-1}
+        className="min-w-0 outline-none transition-[padding] lg:in-[body:has(.ant-drawer-open)]:pe-104">
         <div className="mx-auto max-w-6xl px-10 py-10 max-sm:px-4">
           <SidePanel key={pathname}>{children}</SidePanel>
         </div>

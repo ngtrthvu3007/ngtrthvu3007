@@ -1,9 +1,9 @@
 "use client";
 import { Button, Flex, Typography } from "antd";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { adminMessages } from "@/constants/adminMessages";
 import { fillText } from "@/utils/text";
+import { AdminLink } from "./AdminLink";
 import { LinkButton } from "./LinkButton";
 import { SaveButtons, SaveProblem } from "./SaveProvider";
 
@@ -22,14 +22,13 @@ type AdminScreenProps = {
 };
 
 export const AdminScreen = ({ title, lead, parent, siteHref, add, saves, actions, children }: AdminScreenProps) => (
-  // One plain box: after a move Next scrolls to the first part of a page, and it skips a sticky one
   <div>
     {parent && (
-      <Link
+      <AdminLink
         href={parent.href}
         className="mb-6 inline-block font-mono text-tiny text-muted-foreground hover:text-foreground">
         {fillText(common.back, { name: parent.name })}
-      </Link>
+      </AdminLink>
     )}
     <Flex
       wrap

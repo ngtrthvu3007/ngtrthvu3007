@@ -7,6 +7,7 @@ import type { Area, ColorId, Colors, Mode, Source } from "@/types/colors";
 import { hardestToRead, paletteCss } from "@/utils/colors";
 import { keysOf } from "@/utils/object";
 import { fillText } from "@/utils/text";
+import { AdminScreen } from "./AdminScreen";
 import { AdminSection } from "./AdminSection";
 import { useColors } from "./ColorsProvider";
 import { CopyButton } from "./CopyButton";
@@ -131,58 +132,60 @@ export function ColorSettings() {
   };
 
   return (
-    <div className="grid gap-x-10 gap-y-12 xl:grid-cols-[minmax(0,1fr)_26rem]">
-      <AdminSection title={text.palette}>
-        <div className="grid grid-cols-[1fr_auto_auto] items-center gap-x-6 text-sm max-sm:grid-cols-2">
-          <span className="max-sm:hidden" />
-          {modes.map((mode) => (
-            <span key={mode} className="text-muted-foreground">
-              {text.modes[mode]}
-            </span>
-          ))}
-          {groups.map((group) => (
-            <ColorGroup key={group} group={group} />
-          ))}
-        </div>
-      </AdminSection>
-      <section
-        aria-label={text.preview}
-        className="flex flex-col gap-3 max-xl:order-first xl:sticky xl:top-28 xl:h-[calc(100dvh-8rem)]">
-        <Flex wrap align="center" gap="small" role="group" aria-label={text.applyTo}>
-          <span className="text-sm text-muted-foreground">{text.applyTo}</span>
-          {areas.map(showApplyButton)}
-        </Flex>
-        <Flex wrap align="center" gap={4} role="group" aria-label={text.startFrom}>
-          <span className="text-sm text-muted-foreground">{text.startFrom}</span>
-          {allSources.map((source) => (
-            <Button
-              key={source}
-              type="text"
-              size="small"
-              disabled={countChanges(source) === 0}
-              onClick={() => startFrom(source)}>
-              {text.sources[source]}
-            </Button>
-          ))}
-        </Flex>
-        {hardColors.length > 0 && (
-          <Alert
-            type="warning"
-            showIcon
-            title={fillText(text.low, { count: hardColors.length })}
-            description={
-              <ul className="max-h-32 overflow-y-auto text-tiny">
-                {hardColors.map(({ mode, id }) => (
-                  <HardColor key={`${mode}-${id}`} mode={mode} id={id} />
-                ))}
-              </ul>
-            }
-            className="text-sm"
-          />
-        )}
-        <p className="text-tiny text-muted-foreground">{text.preview}</p>
-        <SitePreview css={paletteCss(draft)} title={text.preview} />
-      </section>
-    </div>
+    <AdminScreen title={text.title} lead={text.lead} siteHref="/" saves>
+      <div className="grid gap-x-10 gap-y-12 xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <AdminSection title={text.palette}>
+          <div className="grid grid-cols-[1fr_auto_auto] items-center gap-x-6 text-sm max-sm:grid-cols-2">
+            <span className="max-sm:hidden" />
+            {modes.map((mode) => (
+              <span key={mode} className="text-muted-foreground">
+                {text.modes[mode]}
+              </span>
+            ))}
+            {groups.map((group) => (
+              <ColorGroup key={group} group={group} />
+            ))}
+          </div>
+        </AdminSection>
+        <section
+          aria-label={text.preview}
+          className="flex flex-col gap-3 max-xl:order-first xl:sticky xl:top-28 xl:h-[calc(100dvh-8rem)]">
+          <Flex wrap align="center" gap="small" role="group" aria-label={text.applyTo}>
+            <span className="text-sm text-muted-foreground">{text.applyTo}</span>
+            {areas.map(showApplyButton)}
+          </Flex>
+          <Flex wrap align="center" gap={4} role="group" aria-label={text.startFrom}>
+            <span className="text-sm text-muted-foreground">{text.startFrom}</span>
+            {allSources.map((source) => (
+              <Button
+                key={source}
+                type="text"
+                size="small"
+                disabled={countChanges(source) === 0}
+                onClick={() => startFrom(source)}>
+                {text.sources[source]}
+              </Button>
+            ))}
+          </Flex>
+          {hardColors.length > 0 && (
+            <Alert
+              type="warning"
+              showIcon
+              title={fillText(text.low, { count: hardColors.length })}
+              description={
+                <ul className="max-h-32 overflow-y-auto text-tiny">
+                  {hardColors.map(({ mode, id }) => (
+                    <HardColor key={`${mode}-${id}`} mode={mode} id={id} />
+                  ))}
+                </ul>
+              }
+              className="text-sm"
+            />
+          )}
+          <p className="text-tiny text-muted-foreground">{text.preview}</p>
+          <SitePreview css={paletteCss(draft)} title={text.preview} />
+        </section>
+      </div>
+    </AdminScreen>
   );
 }

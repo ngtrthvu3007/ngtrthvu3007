@@ -4,16 +4,14 @@ import { ListObjectsV2Command } from "@aws-sdk/client-s3";
 import { cache } from "react";
 import { patterns } from "@/constants/patterns";
 import { emptySeo } from "@/constants/seo";
-import type { Note, NoteData, NoteFile, SavedNote } from "@/types/note";
-import { countMinutes } from "@/utils/note";
+import type { NamedNote, NoteData, NoteFile } from "@/types/note";
+import { countMinutes, liveNotes } from "@/utils/note";
 import { splitText } from "@/utils/text";
 import { bucket, ignoreInDev, s3 } from "./s3";
 import { readJson, writeJson } from "./siteStore";
 
 const folder = join(process.cwd(), "content/notes");
 const prefix = "content/notes/";
-
-type NamedNote = [slug: string, note: SavedNote];
 
 // "title: What's new" becomes ["title", "What's new"]
 function parseField(line: string) {
@@ -98,10 +96,6 @@ export function writeNote(slug: string, file: NoteFile, etag?: string) {
   return writeJson(`${prefix}${slug}.json`, JSON.stringify(file), etag);
 }
 
-// What visitors see, the newest first
-export async function readNotes(): Promise<Note[]> {
-  const files = await readNoteFiles();
-  const notes = Array.from(files, ([slug, { live }]) => live && { ...live, slug });
-
-  return notes.filter((note) => note !== undefined).toSorted((first, second) => second.date.localeCompare(first.date));
+export async function readNotes() {
+  return liveNotes(await readNoteFiles());
 }
