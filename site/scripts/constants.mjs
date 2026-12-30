@@ -21,6 +21,7 @@ export const admin = {
     "pages/writing/",
     "projects/",
     "projects/tw-fuse/",
+    "announcements/",
     "notes/",
     "notes/new/",
     "notes/the-bugs-between-requests/",
@@ -77,8 +78,13 @@ export const sampleSite = {
     { id: "writing", name: "Writing", rows: [] },
   ],
   projects: [],
+  announcements: [],
   writing: {},
   colors: {},
   seo: { site: { name: "a", icon: "b", image: "c", imageAlt: "d", person: "e", feedTitle: "f" }, pages: {} },
 };
+export const sampleReleases = [
+  { project: "a", version: "v2", date: "2026-12-20T10:00:00Z", prerelease: false },
+  { project: "a", version: "v1", date: "2026-12-10T10:00:00Z", prerelease: false },
+];
 export const sampleProject = { name: "a", headline: "b", summary: "c", stack: [], links: [], body: "", seo: {} };

@@ -10,9 +10,11 @@ import { sessionSeconds } from "@/constants/session";
 import { site } from "@/constants/site";
 import { siteData } from "@/constants/siteData";
 import { tools } from "@/constants/tools";
+import { listAnnouncements } from "@/utils/announcements";
 import { hasRequired, isSavedSite } from "@/utils/check";
 import { contrast } from "@/utils/colors";
 import { isMockEmail, readContactMessage } from "@/utils/contact";
+import { makeContactMail } from "@/utils/contactMail";
 import { imagePlaces, imageTypeOf } from "@/utils/images";
 import { blocksOf, changeBlock, gridStyle, placeBlock, resizeRow } from "@/utils/layout";
 import { isDay, today } from "@/utils/note";
@@ -20,7 +22,7 @@ import { hasHiddenInfo } from "@/utils/picture";
 import { createSession, isSession } from "@/utils/session";
 import { fromSavedSite, toSavedSite } from "@/utils/siteData";
 import { slugOf } from "@/utils/slug";
-import { admin, sampleProject, sampleRows, sampleSite, samples, textBlock } from "./constants.mjs";
+import { admin, sampleProject, sampleReleases, sampleRows, sampleSite, samples, textBlock } from "./constants.mjs";
 import { SiteClient } from "./siteClient.mjs";
 
 const secret = process.env.SESSION_SECRET;
@@ -148,6 +150,37 @@ describe("Pages", () => {
   });
   test("a site saved now comes back the same", () =>
     assert.deepEqual(fromSavedSite(toSavedSite(siteData)).pages, siteData.pages));
+});
+
+describe("Announcements", () => {
+  const list = (saved) => listAnnouncements(sampleReleases, saved).map(({ id, text }) => `${id}: ${text}`);
+  const own = { id: "own", text: "Hello", date: "2026-12-15" };
+  const siteWith = (...announcements) => ({ ...sampleSite, announcements });
+
+  test("releases show by themselves, the newest first", () =>
+    assert.deepEqual(list([]), ["a/v2: a v2 is out", "a/v1: a v1 is out"]));
+  test("one written by hand goes between them by its day", () =>
+    assert.deepEqual(list([own]), ["a/v2: a v2 is out", "own: Hello", "a/v1: a v1 is out"]));
+  test("a release can be pinned and reworded", () =>
+    assert.deepEqual(list([{ id: "a/v1", text: "First", pinned: true }]), ["a/v1: First", "a/v2: a v2 is out"]));
+  test("a change of a release that is not listed shows nothing", () =>
+    assert.equal(list([{ id: "a/v0", text: "Old", pinned: true }]).length, 2));
+  test("what can be saved", () => {
+    assert.ok(isSavedSite(siteWith(own, { id: "a/v1", hidden: true })));
+    assert.ok(!isSavedSite(siteWith({ ...own, date: "soon" })));
+    assert.ok(!isSavedSite(siteWith({ ...own, text: "" })));
+  });
+  test("a site saved before there were any starts with none", () => {
+    const { announcements: _announcements, ...old } = toSavedSite(siteData);
+    assert.deepEqual(fromSavedSite(old).announcements, []);
+  });
+});
+
+test("the contact email shows what was typed, and never runs it", () => {
+  const { html, text } = makeContactMail({ name: "<b>A</b>", email: "a@b.co", message: 'Hi\n<a href="//x">"&"</a>' });
+  assert.ok(!html.includes("<b>A") && !html.includes('<a href="//x"'));
+  assert.ok(html.includes("Hi<br>&lt;a href=&quot;//x&quot;&gt;"));
+  assert.ok(text.includes('<a href="//x">'));
 });
 
 describe("What can be typed or uploaded", () => {
