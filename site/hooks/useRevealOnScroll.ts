@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { prefersReducedMotion } from "@/utils/browser";
+import { prefersReducedMotion } from "@/utils/motion";
 
 function markWaiting({ isIntersecting, boundingClientRect, target }: IntersectionObserverEntry) {
   const isBelow = !isIntersecting && boundingClientRect.top > 0;

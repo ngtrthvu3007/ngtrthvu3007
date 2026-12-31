@@ -1,7 +1,7 @@
 import type { MouseEvent } from "react";
 import { adminPath } from "@/constants/adminPath";
 
-export const prefersReducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Only for the admin: whatever imports this file also carries the address of the admin, which visitors must not get
 
 export async function readSvgCode(file: string) {
   const response = await fetch(file);

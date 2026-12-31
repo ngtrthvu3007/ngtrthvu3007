@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { prefersReducedMotion } from "@/utils/browser";
+import { prefersReducedMotion } from "@/utils/motion";
 
 const shownPart = 0.4;
 

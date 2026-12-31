@@ -1,6 +1,6 @@
 import Lenis from "lenis";
 import { useEffect } from "react";
-import { prefersReducedMotion } from "@/utils/browser";
+import { prefersReducedMotion } from "@/utils/motion";
 
 export function useSmoothScroll() {
   useEffect(() => {

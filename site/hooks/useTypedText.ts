@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { prefersReducedMotion } from "@/utils/browser";
+import { prefersReducedMotion } from "@/utils/motion";
 
 const pauses = { start: 500, letter: 95, punctuation: 320, end: 900 };
 
