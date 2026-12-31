@@ -28,6 +28,7 @@ export const admin = {
     "layout/",
     "colors/",
     "seo/",
+    "stats/",
     "images/",
     "master/links/",
     "master/logo/",
@@ -39,7 +40,7 @@ export const admin = {
     "master/topics/",
     "master/stages/",
   ],
-  parts: ["start", "notes", "releases"],
+  parts: ["start", "notes", "releases", "stats"],
 };
 
 // What the rules of the admin must accept and refuse

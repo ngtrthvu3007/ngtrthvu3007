@@ -2,8 +2,10 @@ import { Form } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { messages } from "@/constants/messages";
 import { site } from "@/constants/site";
+import { clickNames } from "@/constants/visits";
 import type { ContactMessage } from "@/types/contact";
 import { fillText } from "@/utils/text";
+import { countClick } from "@/utils/visitBrowser";
 
 const { contact } = messages;
 
@@ -50,6 +52,7 @@ export function useContactForm() {
     }
 
     if (ok) {
+      countClick(clickNames.sent);
       form.resetFields();
       setStatus(fillText(contact.sent, { name: fields.name.trim() }));
     } else {

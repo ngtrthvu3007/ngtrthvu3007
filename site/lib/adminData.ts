@@ -7,6 +7,7 @@ import { readImages } from "./images";
 import { readNoteFiles } from "./notes";
 import { getReleases } from "./releases";
 import { getDraft } from "./siteStore";
+import { readStats } from "./stats";
 
 function withoutBody(note?: NoteData) {
   return note && { ...note, body: "" };
@@ -42,4 +43,5 @@ export const adminParts = new Map<string, () => Promise<unknown>>([
   ["start", readStart],
   ["notes", readNoteList],
   ["releases", readReleases],
+  ["stats", readStats],
 ]);

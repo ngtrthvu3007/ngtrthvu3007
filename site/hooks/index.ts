@@ -5,3 +5,4 @@ export { useNoteList } from "./useNoteList";
 export { useRevealOnScroll } from "./useRevealOnScroll";
 export { useSmoothScroll } from "./useSmoothScroll";
 export { useTypedText } from "./useTypedText";
+export { useVisitCount } from "./useVisitCount";

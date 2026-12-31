@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function NotFound() {
   return (
-    <SiteShell hasContact={false}>
+    <SiteShell isFound={false}>
       <Result
         className="px-0 pt-[clamp(4rem,12vw,7rem)] pb-0"
         classNames={{

@@ -98,6 +98,7 @@ export const messages = {
     message: "Message",
     trap: "Website",
     send: "Send message",
+    privacy: "Your name and email are only used to answer this message.",
     nameMissing: "Write your name.",
     emailMissing: "Write your email, so I can reply.",
     emailInvalid: "Check this address.",

@@ -7,6 +7,7 @@ import type { Row } from "@/types/layout";
 import { paletteCss } from "@/utils/colors";
 import { ScrollEffects } from "./ScrollEffects";
 import { SiteRows } from "./SiteRows";
+import { VisitCounter } from "./VisitCounter";
 
 // The public site is always light. Choosing a mode in an admin tab reaches the other open tabs through this event,
 // so it is stopped here. It has to be an inline script: it must listen before the theme library does.
@@ -23,15 +24,16 @@ function openHomeContact(link: Item): Item {
   return link.detail === "#contact" ? { ...link, detail: "/#contact" } : link;
 }
 
-type SiteShellProps = { hasContact?: boolean; children: ReactNode };
+// The 404 page has no form, and is not counted
+type SiteShellProps = { isFound?: boolean; children: ReactNode };
 
-export async function SiteShell({ hasContact = true, children }: SiteShellProps) {
+export async function SiteShell({ isFound = true, children }: SiteShellProps) {
   const { rows, master, colors } = await getSiteData();
   const notes = await readNotes();
 
   const links = { ...master.links, items: master.links.items.map(openHomeContact) };
-  const shownRows = hasContact ? rows : rows.map(removeContact);
-  const shownMaster = hasContact ? master : { ...master, links };
+  const shownRows = isFound ? rows : rows.map(removeContact);
+  const shownMaster = isFound ? master : { ...master, links };
 
   return (
     <>
@@ -48,6 +50,7 @@ export async function SiteShell({ hasContact = true, children }: SiteShellProps)
         <main id="main">{children}</main>
       </SiteRows>
       <ScrollEffects />
+      {isFound && <VisitCounter />}
     </>
   );
 }

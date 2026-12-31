@@ -21,5 +21,8 @@ export const patterns = {
   svgToken:
     /(?<comment><!--[\s\S]*?-->)|(?<text>(?<=>)[^<]+)|(?<tag><[/?]?[\w:.-]*|[/?]?>)|(?<value>"[^"]*"?|'[^']*'?)|(?<name>[\w:-]+(?==))|[\s\S]/g,
   svgOrTag: /<svg[\s\S]*?<\/svg>|<[^>]+>/g,
+  sitePath: /^\/[\w./%~-]{0,150}$/,
+  siteName: /^[a-z0-9.-]{1,100}$/,
+  clickName: /^[\w./%~@:+-]{1,200}$/,
   noteFile: /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/,
 };

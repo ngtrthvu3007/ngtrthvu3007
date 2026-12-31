@@ -7,10 +7,14 @@ const { save: text } = adminMessages;
 // S3 answers with these when somebody saved a newer version since
 const conflictCodes = [409, 412];
 
-export function findSaveProblem(error: unknown) {
+export function isConflict(error: unknown) {
   const code = error instanceof S3ServiceException ? error.$metadata.httpStatusCode : undefined;
 
-  if (code && conflictCodes.includes(code)) return text.conflict;
+  return code !== undefined && conflictCodes.includes(code);
+}
+
+export function findSaveProblem(error: unknown) {
+  if (isConflict(error)) return text.conflict;
 
   console.error("Saving failed", error);
 

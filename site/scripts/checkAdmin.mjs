@@ -10,11 +10,14 @@ import { sessionSeconds } from "@/constants/session";
 import { site } from "@/constants/site";
 import { siteData } from "@/constants/siteData";
 import { tools } from "@/constants/tools";
+import { longestView, mostNames } from "@/constants/visits";
 import { listAnnouncements } from "@/utils/announcements";
+import { topOfScale } from "@/utils/chart";
 import { hasRequired, isSavedSite } from "@/utils/check";
 import { contrast } from "@/utils/colors";
 import { isMockEmail, readContactMessage } from "@/utils/contact";
 import { makeContactMail } from "@/utils/contactMail";
+import { countryOf } from "@/utils/country";
 import { imagePlaces, imageTypeOf } from "@/utils/images";
 import { blocksOf, changeBlock, gridStyle, placeBlock, resizeRow } from "@/utils/layout";
 import { isDay, today } from "@/utils/note";
@@ -23,6 +26,7 @@ import { hasHiddenInfo } from "@/utils/picture";
 import { createSession, isSession } from "@/utils/session";
 import { fromSavedSite, toSavedSite } from "@/utils/siteData";
 import { slugOf } from "@/utils/slug";
+import { countVisit, keepKnownPages, keepPage, makeReport, nameLink, readVisit, sumCounts } from "@/utils/visit";
 import { admin, sampleProject, sampleReleases, sampleRows, sampleSite, samples, textBlock } from "./constants.mjs";
 import { SiteClient } from "./siteClient.mjs";
 
@@ -278,6 +282,136 @@ describe("Contact form", () => {
     [{ message: "www.a.b www.a.b www.a.b" }, { elapsed: 100 }, { elapsed: undefined }].forEach(refuses));
 });
 
+describe("Visits", () => {
+  const first = {
+    page: "/",
+    from: "google.com",
+    stayed: 30,
+    clicks: ["github.com/a"],
+    device: "phone",
+    timeZone: "Asia/Saigon",
+  };
+  const next = { ...first, page: "/projects/", from: "/", stayed: 70, clicks: [] };
+  const count = (...visits) => visits.reduce((counts, visit) => countVisit(counts, visit, "VN"), {});
+  const refuses = (changes) => assert.equal(readVisit({ ...first, ...changes }), null, JSON.stringify(changes));
+
+  test("one visit of two pages", () =>
+    assert.deepEqual(count(first, next), {
+      visit: 1,
+      "country VN": 1,
+      "device phone": 1,
+      "view /": 1,
+      "stay / 30": 1,
+      "move google.com /": 1,
+      "click / github.com/a": 1,
+      "view /projects/": 1,
+      "stay /projects/ 70": 1,
+      "move / /projects/": 1,
+    }));
+  test("coming back to a tab makes that one view longer", () => {
+    const back = { ...first, from: undefined, before: 30, stayed: 200, clicks: [] };
+    const counts = count(first, first, back);
+    assert.deepEqual([counts["view /"], counts["stay / 30"], counts["stay / 200"]], [2, 1, 1]);
+    assert.equal(count(first, back)["stay / 30"], undefined);
+    assert.deepEqual(count(back), {}, "the first part was yesterday");
+  });
+  test("a reload or the Back button is a view, and no new visit", () => {
+    const reload = { ...first, from: undefined, stayed: 0, clicks: [] };
+    assert.deepEqual(count(reload), { "view /": 1, "stay / 0": 1 });
+  });
+  test("what the browser sends", () => {
+    assert.deepEqual(readVisit(first), { ...first, before: undefined });
+    assert.equal(readVisit({ ...first, from: undefined }).from, undefined);
+    assert.equal(readVisit({ ...first, before: 30, stayed: longestView }).stayed, longestView);
+    assert.equal(readVisit({ ...first, email: "a@b.co" }).email, undefined);
+  });
+  test("not: anything else", () => {
+    [undefined, null, [], "text", {}].forEach((other) => assert.equal(readVisit(other), null));
+    [
+      { page: "projects" },
+      { page: "/a b" },
+      { page: `/${"a".repeat(151)}` },
+      { from: "a b" },
+      { from: 1 },
+      { stayed: -1 },
+      { stayed: "9" },
+      { stayed: 1.5 },
+      { stayed: longestView + 1 },
+      { before: "1" },
+      { clicks: "a" },
+      { clicks: ["a b"] },
+      { clicks: Array(51).fill("a") },
+      { device: "tv" },
+      { timeZone: 7 },
+    ].forEach(refuses);
+  });
+  test("made-up names cannot fill a day", () => {
+    const names = Array.from({ length: mostNames }, (_, index) => [`view /${index}/`, 1]);
+    const full = Object.fromEntries(names);
+    assert.equal(Object.keys(countVisit(full, first, "VN")).length, mostNames);
+    assert.equal(countVisit(full, { ...first, page: "/1/" }, "VN")["view /1/"], 2);
+  });
+  test("pages that do not exist are left out", () => {
+    const fake = { ...next, page: "/fake/", clicks: ["/cv.pdf"] };
+    const counts = count(first, next, fake, { ...next, from: "/fake/" });
+    const known = keepKnownPages(counts, ["/", "/projects/"]);
+    assert.ok(!JSON.stringify(known).includes("fake"));
+    assert.equal(known["view /projects/"], 2);
+    assert.equal(keepKnownPages(count({ ...first, clicks: ["/cv.pdf"] }), ["/"])["click / /cv.pdf"], 1);
+  });
+  test("the report of some days", () => {
+    const short = { ...first, stayed: 10 };
+    const { visits, views, average, pages, moves, countries, devices } = makeReport(
+      sumCounts([count(first, next), count(short)]),
+    );
+    assert.deepEqual([visits, views, average], [2, 3, 55]);
+    assert.deepEqual(pages, [
+      { page: "/", views: 2, average: 20, longest: 30, shortest: 10 },
+      { page: "/projects/", views: 1, average: 70, longest: 70, shortest: 70 },
+    ]);
+    assert.deepEqual(moves, [
+      { from: "google.com", to: "/", clicked: false, count: 2 },
+      { from: "/", to: "github.com/a", clicked: true, count: 2 },
+      { from: "/", to: "/projects/", clicked: false, count: 1 },
+    ]);
+    assert.deepEqual([countries, devices], [[{ name: "VN", count: 2 }], [{ name: "phone", count: 2 }]]);
+  });
+  test("the report of one page", () => {
+    const { views, pages, moves, sources } = makeReport(keepPage(count(first, next), "/projects/"));
+    assert.deepEqual([views, pages.length, sources], [1, 1, []]);
+    assert.deepEqual(moves, [{ from: "/", to: "/projects/", clicked: false, count: 1 }]);
+    assert.deepEqual(makeReport(keepPage(count(first, next), "/")).sources, [{ name: "google.com", count: 1 }]);
+  });
+  test("the scale of the chart ends at a round number", () =>
+    assert.deepEqual([0, 1, 3, 7, 11, 41, 100, 101].map(topOfScale), [2, 2, 4, 8, 20, 60, 100, 200]));
+  test("which links count as a click", () => {
+    const name = (href) => nameLink(new URL(href, "https://a.b"), "a.b");
+    assert.equal(name("https://www.github.com/me/?tab=1#x"), "github.com/me");
+    assert.equal(name("https://github.com"), "github.com");
+    assert.equal(name("mailto:me@a.b"), "email");
+    assert.equal(name("tel:+84"), "phone");
+    assert.equal(name(site.cv), site.cv);
+    assert.equal(name("/projects/"), undefined);
+    assert.equal(name("#contact"), undefined);
+  });
+  test("the country of a time zone", () => {
+    const zones = ["Asia/Saigon", "Asia/Ho_Chi_Minh", "Asia/Tokyo", "Europe/London", "Asia/Kolkata"];
+    assert.deepEqual(zones.map(countryOf), ["VN", "VN", "JP", "GB", "IN"]);
+    ["UTC", "Mars/Base", ""].forEach((zone) => assert.equal(countryOf(zone), "unknown", zone));
+  });
+});
+
+// Only what is refused: a real one would be in the numbers of the site that is checked
+describe("The address that counts", () => {
+  const send = (body, headers = {}) => client.fetch("/api/visit/", { method: "POST", body, headers });
+
+  test("refuses what is no visit", async () => {
+    for (const body of ["", "text", "{}", "x".repeat(20_000)]) assert.equal((await send(body)).status, 400);
+  });
+  test("refuses other sites", async () =>
+    assert.equal((await send("{}", { "sec-fetch-site": "cross-site" })).status, 403));
+});
+
 describe("Session", () => {
   const session = createSession(1, secret, 0);
 
@@ -367,6 +501,13 @@ describe("A hidden address of the admin", { skip: adminPath === "/admin/" && "it
     Promise.all(
       ["/", site.writing, "/robots.txt", "/sitemap.xml", site.feed, "/no-such-page/"].map((path) => isSilent(path)),
     ));
+  test("the scripts of the public pages do not name it", async () => {
+    const paths = ["/", site.writing, site.projects, "/projects/tw-fuse/", "/no-such-page/"];
+    const pages = await Promise.all(paths.map(async (path) => (await client.fetch(path)).text()));
+    const scripts = new Set(pages.flatMap((html) => html.match(/\/_next\/static\/[\w./~-]+\.js/g) ?? []));
+    assert.ok(scripts.size);
+    await Promise.all(Array.from(scripts, (path) => isSilent(path)));
+  });
   // Every visitor can open this file, and Next writes the rewrites of next.config.ts into it
   test("the manifest of the build does not name it", async () => {
     const home = await client.fetch("/");

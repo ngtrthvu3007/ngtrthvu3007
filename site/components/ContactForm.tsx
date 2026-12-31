@@ -73,6 +73,7 @@ export function ContactForm({ children }: { children: ReactNode }) {
         </Button>
         {children}
       </div>
+      <p className="col-span-full text-tiny/[1.6] text-muted-foreground">{contact.privacy}</p>
       <Typography.Text
         ref={statusRef}
         role="status"
