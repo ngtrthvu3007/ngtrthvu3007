@@ -39,7 +39,7 @@ function sectionToRow({ id, hidden, values }: Entry): Row {
   return { ...row, hidden };
 }
 
-// Home was a list of sections before it was a page. Every section becomes a row with one block.
+// The first state of Home: every section becomes a row with one block.
 export function makeHomePage(sections: Entry[]): Page {
   return {
     id: homeId,

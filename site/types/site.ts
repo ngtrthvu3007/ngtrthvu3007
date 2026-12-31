@@ -3,7 +3,7 @@ import type { Palette, PaletteChanges } from "./colors";
 import type { Item } from "./item";
 import type { Row } from "./layout";
 import type { MasterData, MasterKey } from "./masterData";
-import type { Entry, Project } from "./project";
+import type { Project } from "./project";
 import type { SeoData } from "./seo";
 
 export type SaveResult = { etag?: string; problem?: string };
@@ -29,8 +29,5 @@ export type SavedSite = Parts & {
   master: Partial<Record<MasterKey, Item[]>>;
   colors: Partial<Record<PaletteKey, PaletteChanges>>;
 };
-
-// A file from before Home was a page
-export type OldSite = Omit<SavedSite, "pages"> & { home: Entry[] };
 
 export type DraftState = { data: SiteData; etag?: string; published: boolean; problem?: string };

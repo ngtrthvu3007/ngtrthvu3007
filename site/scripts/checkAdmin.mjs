@@ -126,33 +126,6 @@ describe("Pages", () => {
     assert.ok(hasRequired(siteWith(home, writing, { ...about, name: "", hidden: true })));
   });
 
-  test("a site saved when Home was a list keeps every section", () => {
-    const { pages: _pages, ...old } = toSavedSite(siteData);
-    const sections = [
-      { id: "intro", values: { greeting: "Hi" } },
-      { id: "writing", hidden: true, values: { title: "W", count: "2" } },
-      { id: "own", values: { title: "Mine", text: "T" } },
-    ];
-    const { pages } = fromSavedSite({ ...old, home: sections });
-    const [{ rows }] = pages;
-    assert.deepEqual(
-      pages.map(({ id }) => id),
-      ["home", "projects", "writing"],
-    );
-    assert.deepEqual(
-      blocksOf(rows).map(({ kind }) => kind),
-      ["intro", "writing", "section"],
-    );
-    assert.deepEqual(
-      blocksOf(rows).map(({ values }) => values),
-      sections.map(({ values }) => values),
-    );
-    assert.deepEqual(
-      rows.map(({ hidden }) => Boolean(hidden)),
-      [false, true, false],
-    );
-    assert.ok(isSavedSite(toSavedSite(fromSavedSite({ ...old, home: sections }))));
-  });
   test("a site saved now comes back the same", () =>
     assert.deepEqual(fromSavedSite(toSavedSite(siteData)).pages, siteData.pages));
 });

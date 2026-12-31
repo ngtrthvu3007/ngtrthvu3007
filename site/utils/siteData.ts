@@ -1,9 +1,8 @@
 import { siteSeo } from "@/constants/seo";
 import { siteData } from "@/constants/siteData";
-import type { OldSite, SavedSite, SiteData } from "@/types/site";
+import type { SavedSite, SiteData } from "@/types/site";
 import { applyColorChanges, findColorChanges } from "./colors";
 import { mapValues } from "./object";
-import { makeHomePage } from "./page";
 
 export function toSavedSite(site: SiteData): SavedSite {
   const master: SavedSite["master"] = mapValues(site.master, ({ items }) => items);
@@ -14,16 +13,8 @@ export function toSavedSite(site: SiteData): SavedSite {
   return { ...site, master, colors: mapValues(site.colors, findColorChanges) };
 }
 
-function findPages(saved: SavedSite | OldSite) {
-  if ("pages" in saved) return saved.pages;
-
-  const otherPages = siteData.pages.slice(1);
-
-  return [makeHomePage(saved.home)].concat(otherPages);
-}
-
 // A part that is newer than the saved file starts with its first state
-export function fromSavedSite(saved: SavedSite | OldSite): SiteData {
+export function fromSavedSite(saved: SavedSite): SiteData {
   const master = mapValues(siteData.master, (type, key) => ({
     ...type,
     items: saved.master[key] ?? type.items,
@@ -39,7 +30,7 @@ export function fromSavedSite(saved: SavedSite | OldSite): SiteData {
   return {
     master,
     rows: saved.rows ?? siteData.rows,
-    pages: findPages(saved),
+    pages: saved.pages ?? siteData.pages,
     projects: saved.projects ?? siteData.projects,
     announcements: saved.announcements ?? siteData.announcements,
     writing: saved.writing ?? siteData.writing,
