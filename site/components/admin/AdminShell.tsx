@@ -1,6 +1,7 @@
 "use client";
 import {
   AppstoreOutlined,
+  BarChartOutlined,
   BgColorsOutlined,
   DatabaseOutlined,
   ExportOutlined,
@@ -39,6 +40,7 @@ const screens = [
   { path: `${adminPath}images/`, label: nav.images, icon: <PictureOutlined /> },
   { path: `${adminPath}colors/`, label: nav.colors, icon: <BgColorsOutlined /> },
   { path: `${adminPath}seo/`, label: nav.seo, icon: <SearchOutlined /> },
+  { path: `${adminPath}stats/`, label: nav.stats, icon: <BarChartOutlined /> },
 ];
 const menuClass = "border-e-0 bg-transparent font-mono text-sm";
 

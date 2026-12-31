@@ -5,6 +5,7 @@ import { adminMessages } from "@/constants/adminMessages";
 import { startAddress } from "@/constants/adminPath";
 import type { AdminStart } from "@/types/admin";
 import { readAdminData } from "@/utils/browser";
+import { markOwnBrowser } from "@/utils/visitBrowser";
 import { AdminScreens } from "./AdminScreens";
 import { AdminShell } from "./AdminShell";
 import { ColorsProvider } from "./ColorsProvider";
@@ -16,6 +17,9 @@ import { SaveProvider } from "./SaveProvider";
 export function AdminApp() {
   const [start, setStart] = useState<AdminStart>();
   const [failed, setFailed] = useState(false);
+
+  // The visits of the owner are not counted
+  useEffect(markOwnBrowser, []);
 
   useEffect(() => {
     readAdminData<AdminStart>(startAddress)

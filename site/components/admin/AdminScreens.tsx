@@ -15,6 +15,7 @@ const loadNotes = () => import("./screens/NotesScreen").then((module) => ({ defa
 const loadPage = () => import("./PageEditor").then((module) => ({ default: module.PageEditor }));
 const loadProject = () => import("./ProjectEditor").then((module) => ({ default: module.ProjectEditor }));
 const loadProjects = () => import("./ProjectList").then((module) => ({ default: module.ProjectList }));
+const loadStats = () => import("./screens/StatsScreen").then((module) => ({ default: module.StatsScreen }));
 const loadSeo = () => import("./SeoEditor").then((module) => ({ default: module.SeoEditor }));
 
 const loadAll = [
@@ -26,6 +27,7 @@ const loadAll = [
   loadImages,
   loadColors,
   loadSeo,
+  loadStats,
   loadPage,
   loadProject,
   loadNote,
@@ -42,6 +44,7 @@ const PageScreen = lazy(loadPage);
 const ProjectScreen = lazy(loadProject);
 const ProjectsScreen = lazy(loadProjects);
 const SeoScreen = lazy(loadSeo);
+const StatsScreen = lazy(loadStats);
 
 type AdminScreensProps = { savedCvDay?: string; live: boolean };
 
@@ -78,6 +81,8 @@ export function AdminScreens({ savedCvDay, live }: AdminScreensProps) {
         return <ColorsScreen />;
       case "seo":
         return <SeoScreen live={live} />;
+      case "stats":
+        return <StatsScreen />;
       default:
         return notFound();
     }
