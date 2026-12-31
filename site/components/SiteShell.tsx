@@ -6,6 +6,7 @@ import type { Item } from "@/types/item";
 import type { Row } from "@/types/layout";
 import { paletteCss } from "@/utils/colors";
 import { ScrollEffects } from "./ScrollEffects";
+import { SeasonPicker } from "./SeasonPicker";
 import { SiteRows } from "./SiteRows";
 import { VisitCounter } from "./VisitCounter";
 
@@ -28,7 +29,7 @@ function openHomeContact(link: Item): Item {
 type SiteShellProps = { isFound?: boolean; children: ReactNode };
 
 export async function SiteShell({ isFound = true, children }: SiteShellProps) {
-  const { rows, master, colors } = await getSiteData();
+  const { rows, master, colors, season } = await getSiteData();
   const notes = await readNotes();
 
   const links = { ...master.links, items: master.links.items.map(openHomeContact) };
@@ -50,6 +51,7 @@ export async function SiteShell({ isFound = true, children }: SiteShellProps) {
         <main id="main">{children}</main>
       </SiteRows>
       <ScrollEffects />
+      <SeasonPicker choice={season} />
       {isFound && <VisitCounter />}
     </>
   );

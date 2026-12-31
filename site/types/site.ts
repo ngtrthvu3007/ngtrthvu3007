@@ -4,6 +4,7 @@ import type { Item } from "./item";
 import type { Row } from "./layout";
 import type { MasterData, MasterKey } from "./masterData";
 import type { Project } from "./project";
+import type { SeasonChoice } from "./season";
 import type { SeoData } from "./seo";
 
 export type SaveResult = { etag?: string; problem?: string };
@@ -21,6 +22,9 @@ type Parts = {
   projects: Project[];
   announcements: Announcement[];
   writing: WritingSettings;
+  season: SeasonChoice;
+  // Whether visitors see when the owner was last on GitHub
+  presence: boolean;
   seo: SeoData;
 };
 export type SiteData = Parts & { master: MasterData; colors: Record<PaletteKey, Palette> };

@@ -23,7 +23,7 @@ type SaveControl = {
 
 const SaveContext = createContext<SaveControl | null>(null);
 
-// Pages, Projects, Layout, Master data, Colors, SEO and the settings of Writing are one draft:
+// Pages, Projects, Layout, Master data, Colors, Seasons, SEO and the settings of Writing are one draft:
 // saved together and published together
 export function SaveProvider({ state, children }: { state: Omit<DraftState, "data">; children: ReactNode }) {
   const { parts } = useDraft();

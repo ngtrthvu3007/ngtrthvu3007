@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       data-mode="light"
       className={`${geist.variable} ${mono.variable} scroll-pt-8`}
       suppressHydrationWarning>
-      <body className="min-h-dvh leading-[1.7] antialiased">
+      <body className="relative min-h-dvh leading-[1.7] antialiased">
         <FuseProvider>{children}</FuseProvider>
       </body>
     </html>

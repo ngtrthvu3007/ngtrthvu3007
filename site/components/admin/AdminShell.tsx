@@ -6,6 +6,7 @@ import {
   DatabaseOutlined,
   ExportOutlined,
   FileTextOutlined,
+  GiftOutlined,
   GlobalOutlined,
   LayoutOutlined,
   LogoutOutlined,
@@ -39,6 +40,7 @@ const screens = [
   { path: `${adminPath}master/`, label: nav.master, icon: <DatabaseOutlined /> },
   { path: `${adminPath}images/`, label: nav.images, icon: <PictureOutlined /> },
   { path: `${adminPath}colors/`, label: nav.colors, icon: <BgColorsOutlined /> },
+  { path: `${adminPath}seasons/`, label: nav.seasons, icon: <GiftOutlined /> },
   { path: `${adminPath}seo/`, label: nav.seo, icon: <SearchOutlined /> },
   { path: `${adminPath}stats/`, label: nav.stats, icon: <BarChartOutlined /> },
 ];

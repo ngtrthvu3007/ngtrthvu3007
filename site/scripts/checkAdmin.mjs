@@ -23,9 +23,12 @@ import { blocksOf, changeBlock, gridStyle, placeBlock, resizeRow } from "@/utils
 import { isDay, today } from "@/utils/note";
 import { pack, unpack } from "@/utils/pack";
 import { hasHiddenInfo } from "@/utils/picture";
+import { findNight, findPresence } from "@/utils/presence";
+import { findSeason } from "@/utils/season";
 import { createSession, isSession } from "@/utils/session";
 import { fromSavedSite, toSavedSite } from "@/utils/siteData";
 import { slugOf } from "@/utils/slug";
+import { wrapText } from "@/utils/text";
 import { countVisit, keepKnownPages, keepPage, makeReport, nameLink, readVisit, sumCounts } from "@/utils/visit";
 import { admin, sampleProject, sampleReleases, sampleRows, sampleSite, samples, textBlock } from "./constants.mjs";
 import { SiteClient } from "./siteClient.mjs";
@@ -128,6 +131,46 @@ describe("Pages", () => {
 
   test("a site saved now comes back the same", () =>
     assert.deepEqual(fromSavedSite(toSavedSite(siteData)).pages, siteData.pages));
+});
+
+test("a season starts and ends on its days, also over New Year", () => {
+  const days = ["2026-12-09", "2026-12-10", "2026-12-26", "2026-12-27", "2027-01-07", "2027-01-08"];
+  const found = days.map((day) => findSeason(day, "auto"));
+  assert.deepEqual(found, ["everyday", "christmas", "christmas", "newYear", "newYear", "everyday"]);
+  assert.equal(findSeason("2027-06-01", "christmas"), "christmas");
+  assert.equal(findSeason("2026-12-31", "off"), undefined);
+  const { season: _season, ...old } = toSavedSite(siteData);
+  assert.equal(fromSavedSite(old).season, "auto");
+  assert.ok(isSavedSite({ ...sampleSite, season: "everyday" }));
+  assert.ok(!isSavedSite({ ...sampleSite, season: "easter" }));
+});
+
+describe("Am I around?", () => {
+  const at = (hour, minute = 0) => Date.parse("2026-12-30T00:00:00+07:00") + (hour * 60 + minute) * 60_000;
+  // Ten things in every hour from 9 to 23, and one late night
+  const awake = Array.from({ length: 15 }, (_, hour) => Array(10).fill(at(9 + hour))).flat();
+  const times = awake.concat(at(2));
+  const stateAt = (now) => findPresence(times, now).state;
+
+  test("the night is found, also with one late night", () =>
+    assert.deepEqual(findNight(times), [0, 1, 2, 3, 4, 5, 6, 7, 8]));
+  test("too little is no habit", () => assert.deepEqual(findNight(times.slice(0, 20)), []));
+  test("active, asleep, away", () => {
+    assert.equal(stateAt(at(23, 40)), "active");
+    assert.equal(stateAt(at(24 + 3)), "asleep");
+    assert.equal(stateAt(at(24 + 12)), "away");
+    assert.equal(findPresence([], at(12)), undefined);
+  });
+  test("nobody can ask while it is switched off", async () => {
+    const activity = await (await client.fetch("/api/activity/")).json();
+    assert.equal(activity.presence, undefined);
+    assert.ok(Array.isArray(activity.work));
+  });
+  test("a long title is wrapped, and cut at the end", () => {
+    assert.deepEqual(wrapText("fix: a b", 30, 3), ["fix: a b"]);
+    assert.deepEqual(wrapText("one two three four", 7, 2), ["one two", "three…"]);
+    assert.deepEqual(wrapText("abcdefghij", 5, 2), ["abcd…"]);
+  });
 });
 
 describe("Announcements", () => {

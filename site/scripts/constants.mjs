@@ -22,6 +22,7 @@ export const admin = {
     "projects/",
     "projects/tw-fuse/",
     "announcements/",
+    "seasons/",
     "notes/",
     "notes/new/",
     "notes/the-bugs-between-requests/",

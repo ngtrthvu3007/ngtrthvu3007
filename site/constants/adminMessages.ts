@@ -10,6 +10,7 @@ export const adminMessages = {
     master: "Master data",
     images: "Images",
     colors: "Colors",
+    seasons: "Seasons",
     seo: "SEO",
     stats: "Stats",
     site: "View site",
@@ -291,6 +292,20 @@ export const adminMessages = {
       "accent-soft": "The logo, the typing cursor and the Send link",
     },
     preview: "The public site with these colors, before you apply them",
+  },
+  seasons: {
+    title: "Seasons",
+    lead: "A garland at the top, snow or fireworks behind the text of every public page, and the character in the corner on screens from 1280 pixels wide.",
+    show: "Show",
+    choices: { auto: "By date", off: "Nothing", christmas: "Christmas", newYear: "New Year", everyday: "Every day" },
+    presence: "Am I around?",
+    presenceSwitch: "Show visitors when I was last on GitHub",
+    presenceHint:
+      "Worked out from your public activity on GitHub. On ordinary days the character works, waits or sleeps with you. Everybody can see it then, also at work hours and at night.",
+    preview: "Preview",
+    previewHint: "Click the character to see its show again. The days are the ones for By date, as month-day.",
+    days: "{from} to {to}",
+    otherDays: "all other days",
   },
   images: {
     title: "Images",

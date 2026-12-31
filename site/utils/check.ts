@@ -1,4 +1,5 @@
 import { patterns } from "@/constants/patterns";
+import { seasonChoices } from "@/constants/seasons";
 import type { Announcement } from "@/types/announcement";
 import type { Item } from "@/types/item";
 import type { Block, Row } from "@/types/layout";
@@ -124,6 +125,11 @@ function isSeo(value: unknown) {
   return isRecord(value) && isRecord(value.site) && isRecord(value.pages) && Object.values(value.pages).every(isRecord);
 }
 
+// Nothing: saved from before there were any
+function isSeasonChoice(value: unknown) {
+  return value === undefined || (isText(value) && seasonChoices.includes(value));
+}
+
 // Only what would break the public pages. The rest is one person writing about themselves.
 export function isSavedSite(value: unknown): value is SavedSite {
   return (
@@ -135,6 +141,7 @@ export function isSavedSite(value: unknown): value is SavedSite {
     areProjects(value.projects) &&
     isListOf(value.announcements, isAnnouncement) &&
     isRecord(value.writing) &&
+    isSeasonChoice(value.season) &&
     isRecord(value.colors) &&
     isSeo(value.seo)
   );

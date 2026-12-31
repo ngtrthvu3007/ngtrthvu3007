@@ -19,6 +19,24 @@ export const messages = {
     github: "GitHub",
     linkedin: "LinkedIn",
   },
+  seasons: { christmas: "Greet the snowman", newYear: "Light the firework", everyday: "Say hello" },
+  presence: {
+    active: "On GitHub {time}",
+    asleep: "Probably asleep",
+    away: "Last on GitHub {time}",
+  },
+  greetings: { christmas: "Merry Christmas", newYear: "Happy New Year" },
+  character: {
+    open: "open",
+    openCommit: "Commit: {title}",
+    openPull: "Pull request: {title}",
+    close: "Hide the character",
+    show: "Show the character",
+    effectsOff: "Turn effects off",
+    effectsOn: "Turn effects on",
+  },
+  // Said when somebody points at the character
+  hellos: ["Hi!", "Hello!", "Nice to see you", "Thanks for visiting"],
   intro: {
     greeting: "Hi, I’m Vũ.",
     say: "/vuː/, say “voo”, or call me Vincent",

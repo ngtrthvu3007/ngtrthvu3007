@@ -103,6 +103,8 @@ export const siteData: SiteData = {
   projects: firstProjects,
   announcements: [],
   writing: { search: true, filter: true, sorter: true, sort: "newest", pageSize: "10" },
+  season: "auto",
+  presence: false,
   colors: { draft: originalPalette, public: originalPalette, admin: originalPalette },
   seo: { site: siteSeo, pages: {} },
 };

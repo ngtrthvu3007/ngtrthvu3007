@@ -31,6 +31,9 @@
 @layer base {
   :root {
     --fuse-accent-soft: #8b9bb0;
+    /* The drawing in the corner, for a few days a year */
+    --season-gold: #dc9a2c;
+    --season-skin: #f6dcc0;
   }
   /* Folding a long list in the admin must not move the page sideways */
   html:has(.ant-layout-sider) {

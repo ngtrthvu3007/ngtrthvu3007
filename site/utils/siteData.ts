@@ -34,6 +34,8 @@ export function fromSavedSite(saved: SavedSite): SiteData {
     projects: saved.projects ?? siteData.projects,
     announcements: saved.announcements ?? siteData.announcements,
     writing: saved.writing ?? siteData.writing,
+    season: saved.season ?? siteData.season,
+    presence: saved.presence ?? siteData.presence,
     seo,
     colors,
   };
