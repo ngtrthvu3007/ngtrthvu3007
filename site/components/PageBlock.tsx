@@ -66,7 +66,7 @@ function Intro({ values, master, stack }: IntroProps) {
 
   return (
     <section aria-labelledby="intro-h" className="pt-[clamp(4rem,12vw,7rem)]">
-      <p className="font-mono text-sm/[1.4] text-muted-foreground motion-safe:animate-rise">
+      <p data-prompt className="font-mono text-sm/[1.4] text-muted-foreground motion-safe:animate-rise">
         <span className="text-primary">ngtrthvu</span> ~ % whoami
       </p>
       <div className="mt-5 flex items-center gap-10">

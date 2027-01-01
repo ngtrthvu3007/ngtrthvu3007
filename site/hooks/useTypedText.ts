@@ -28,9 +28,16 @@ export function useTypedText(text: string) {
       timer = setTimeout(() => typeUpTo(count + 1), pauseAfter(text, count));
     };
 
-    typeUpTo(0);
+    const start = () => typeUpTo(0);
 
-    return () => clearTimeout(timer);
+    // Behind the loader nobody would see it
+    if (document.documentElement.dataset.loader === "waiting") addEventListener("loader-leaves", start, { once: true });
+    else start();
+
+    return () => {
+      clearTimeout(timer);
+      removeEventListener("loader-leaves", start);
+    };
   }, [text]);
 
   return typed;

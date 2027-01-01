@@ -9,6 +9,7 @@
   --color-flag-yellow: #ffcd00;
   --animate-rise: rise calc(var(--fuse-duration) * 3.5) var(--fuse-easing) both;
   --animate-caret: caret 1s steps(1) infinite;
+  --animate-command: command 0.6s steps(6) 0.3s both;
 }
 
 @keyframes rise {
@@ -20,6 +21,11 @@
 @keyframes caret {
   50% {
     opacity: 0;
+  }
+}
+@keyframes command {
+  from {
+    width: 0;
   }
 }
 @keyframes grow {
@@ -105,4 +111,38 @@
       animation-timeline: scroll(root);
     }
   }
+}
+
+/* HomeLoader.tsx: waiting, then leaving, then done. Without its script it is never there. */
+@utility loader {
+  :root:not([data-loader="waiting"], [data-loader="leaving"]) & {
+    display: none;
+  }
+}
+@utility loader-fade {
+  transition: opacity 0.6s ease-out 0.2s;
+  :root[data-loader="leaving"] & {
+    opacity: 0;
+  }
+}
+/* In the middle and larger, then to the place of the same line on the page */
+@utility loader-line {
+  scale: 1.4;
+  transition:
+    translate 0.8s cubic-bezier(0.76, 0, 0.24, 1),
+    scale 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+  :root[data-loader="leaving"] & {
+    scale: 1;
+  }
+}
+/* What arrives waits until it can be seen */
+:root[data-loader="waiting"] [class*="animate-rise"] {
+  animation-play-state: paused;
+}
+/* The line of the loader takes its place, so it does not arrive a second time */
+:root[data-loader] [data-prompt] {
+  animation: none;
+}
+:root[data-loader="leaving"] [data-prompt] {
+  visibility: hidden;
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { HomeLoader } from "@/components/HomeLoader";
 import { JsonLd } from "@/components/JsonLd";
 import { SitePage } from "@/components/SitePage";
 import { SiteShell } from "@/components/SiteShell";
@@ -58,9 +59,12 @@ export default async function Home() {
   const page = data.pages.find(({ id }) => id === homeId) ?? notFound();
 
   return (
-    <SiteShell>
-      <JsonLd data={describeSite(data)} />
-      <SitePage page={page} data={data} />
-    </SiteShell>
+    <>
+      <HomeLoader hasCharacter={data.season !== "off"} />
+      <SiteShell>
+        <JsonLd data={describeSite(data)} />
+        <SitePage page={page} data={data} />
+      </SiteShell>
+    </>
   );
 }

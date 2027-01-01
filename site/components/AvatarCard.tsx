@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { portraitImage, portraitPreview } from "@/constants/images";
+import { portraitImage } from "@/constants/images";
 import { messages } from "@/constants/messages";
 import { site } from "@/constants/site";
 
@@ -10,7 +10,7 @@ const ProfileModal = dynamic(() => import("./ProfileModal").then((module) => mod
 const { intro, profile } = messages;
 
 const card =
-  "group/card absolute inset-0 size-full overflow-hidden rounded-2xl bg-surface bg-cover ring-2 ring-background transition-transform duration-500 ease-(--fuse-easing) active:scale-95 motion-reduce:transition-none";
+  "group/card absolute inset-0 size-full overflow-hidden rounded-2xl bg-surface ring-2 ring-background transition-transform duration-500 ease-(--fuse-easing) active:scale-95 motion-reduce:transition-none";
 
 const badge =
   "absolute right-1.5 bottom-1.5 grid size-6 place-items-center rounded-md bg-background text-foreground transition-colors group-hover/card:bg-foreground group-hover/card:text-background group-focus-visible/card:bg-foreground group-focus-visible/card:text-background";
@@ -46,7 +46,6 @@ export function AvatarCard() {
         aria-haspopup="dialog"
         aria-label={profile.open}
         title={profile.open}
-        style={{ backgroundImage: `url(${portraitPreview})` }}
         className={`${card} cursor-pointer group-hover:-rotate-6 group-has-focus-visible:-rotate-6`}>
         <img
           src={portraitImage}
