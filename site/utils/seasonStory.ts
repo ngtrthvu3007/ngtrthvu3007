@@ -1,6 +1,6 @@
 import { messages } from "@/constants/messages";
 import { codeBits, type Snippet, seasonSnippets } from "@/constants/seasons";
-import type { Activity, PresenceState, Work } from "@/types/activity";
+import type { PresenceState, Work } from "@/types/activity";
 import type { Season } from "@/types/season";
 import { fillText, wrapText } from "./text";
 
@@ -65,8 +65,7 @@ type Story = Generator<void, void, void>;
 
 const between = (least: number, most: number) => least + Math.random() * (most - least);
 
-export function makeScene(season: Season, isStill: boolean, activity?: Activity): Scene {
-  const presence = activity?.presence?.state;
+export function makeScene(season: Season, isStill: boolean): Scene {
   const isChristmas = season === "christmas";
 
   const flakes = Array.from({ length: isChristmas ? flakeCount : 0 }, () => ({
@@ -77,8 +76,7 @@ export function makeScene(season: Season, isStill: boolean, activity?: Activity)
 
   return {
     tick: 0,
-    presence,
-    work: activity?.work ?? [],
+    work: [],
     typedCount: 0,
     isWanted: season !== "everyday",
     isPoked: false,
@@ -334,6 +332,9 @@ function* live(season: Season, scene: Scene): Story {
 }
 
 export function* tellStory(season: Season, scene: Scene): Story {
+  // A sip first: by then GitHub has mostly said what there is to type, and if the owner is asleep
+  if (season === "everyday") yield* hold(scene, "sip", 35);
+
   const life = live(season, scene);
 
   while (true) {

@@ -28,7 +28,7 @@ export function useSeasonScene(season: Season, activity?: Activity) {
     if (!corner) return;
 
     const isStill = prefersReducedMotion();
-    const scene = makeScene(season, isStill, activity);
+    const scene = makeScene(season, isStill);
     const story = tellStory(season, scene);
     sceneRef.current = scene;
 
@@ -64,6 +64,15 @@ export function useSeasonScene(season: Season, activity?: Activity) {
     const timer = setInterval(tick, frameMs);
 
     return () => clearInterval(timer);
+  }, [season]);
+
+  // GitHub answers later than the first drawing, and that must not start the story again
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another season makes a new scene, which has to hear it too
+  useEffect(() => {
+    if (!sceneRef.current) return;
+
+    sceneRef.current.presence = activity?.presence?.state;
+    sceneRef.current.work = activity?.work ?? [];
   }, [season, activity]);
 
   const sayHello = () => {

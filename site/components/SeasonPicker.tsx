@@ -20,31 +20,30 @@ async function readActivity(): Promise<Activity | undefined> {
   return response.ok ? response.json() : undefined;
 }
 
-type Shown = { season: Season; activity?: Activity };
-
 export function SeasonPicker({ choice }: { choice: SeasonChoice }) {
-  const [shown, setShown] = useState<Shown>();
+  const [season, setSeason] = useState<Season>();
+  const [activity, setActivity] = useState<Activity>();
   const [hasEffects, setHasEffects] = useState(true);
   const [isOpen, setIsOpen] = useState(true);
 
   useEffect(() => {
     // The day of the visitor, which the server does not know
     const day = new Date().toLocaleDateString("sv-SE");
-    const season = findSeason(day, choice);
+    const found = findSeason(day, choice);
 
-    if (!season) return;
+    setSeason(found);
+
+    if (!found) return;
 
     setHasEffects(!isSwitchedOff("effects"));
     setIsOpen(!isSwitchedOff("character"));
 
-    const show = (activity?: Activity) => setShown({ season, activity });
-
-    readActivity().then(show, () => show());
+    // The character does not wait for it
+    readActivity().then(setActivity, () => {});
   }, [choice]);
 
-  if (!shown) return null;
+  if (!season) return null;
 
-  const { season, activity } = shown;
   // Only a season has something for the whole page
   const isFestive = season !== "everyday";
 

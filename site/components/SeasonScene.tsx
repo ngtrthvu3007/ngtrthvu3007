@@ -31,7 +31,9 @@ export function SeasonScene({ season, activity, onSite, hasEffects, isOpen = tru
     activity,
   );
   // Only where there is room beside the column: on a small screen it would lie on the text
-  const place = onSite ? `fixed right-0 bottom-0 hidden print:hidden ${isOpen ? "xl:block" : ""}` : "relative";
+  const place = onSite
+    ? `fixed right-0 bottom-0 hidden motion-safe:animate-rise print:hidden ${isOpen ? "xl:block" : ""}`
+    : "relative";
   // Hidden and not taken away, or the story would start again with every switch
   const effects = `pointer-events-none -z-10 print:hidden ${hasEffects ? "" : "hidden"}`;
 
